@@ -45,12 +45,24 @@ Trạng thái triển khai (cập nhật 2026-12-14). Đánh dấu `[x]` khi xon
 - [ ] Tạo tài khoản lãnh đạo (`dept_leader`) / cán bộ (`officer`) + gắn
       Zalo User ID để nhận thông báo giao việc.
 
-## 3. Zalo (bắt buộc cho thông báo & "Phản ánh của tôi")
+## 3. Zalo (cập nhật 2026-12-14)
 
-- [ ] `ZALO_APP_ID` / `ZALO_APP_SECRET` (app Zalo Developers của Mini App) —
-      thiếu `ZALO_APP_SECRET` thì "Phản ánh của tôi" trả 503.
-- [ ] `ZALO_OA_TOKEN` / `ZALO_REFRESH_TOKEN` của OA Quế Phước — thiếu thì không
-      gửi được tin cảm ơn/kết quả xử lý cho dân (phản ánh vẫn lưu bình thường).
+- [x] `ZALO_APP_ID` / `ZALO_APP_SECRET` (app Zalo Developers "Xã Quế Phước",
+      ID 2119399243633485285) — "Phản ánh của tôi" đã xác thực token (401 với
+      token giả, không còn 503).
+- [x] `ZALO_OA_TOKEN` hợp lệ: OA "Xã Quế Phước - Tp Đà Nẵng"
+      (3464948016957654453), 245 người quan tâm, đồng bộ danh sách OK.
+- [ ] **`ZALO_REFRESH_TOKEN` KHÔNG hợp lệ** (Zalo trả -14014 "Invalid refresh
+      token" ở lần dùng đầu tiên). Access token hiện tại hết hạn trong ≤ 25h, sau
+      đó OA ngừng gửi tin. Cần lấy CẶP token mới (Zalo Developers → app → Official
+      Account → lấy Access Token) và KHÔNG dùng refresh token đó ở nơi khác.
+      Cập nhật: sửa `Backend/.env` **và** xoá các khoá `quephuoc_zalo_*` trong
+      collection `Setting` (Backend ưu tiên token đã lưu trong DB), rồi
+      `pm2 restart quephuoc-backend`.
+- [ ] Tự động gửi thẻ tin cho người quan tâm OA: đang **TẮT** (mặc định) — bật ở
+      AdminWeb → Gửi tin nhắn Zalo → Thẻ tin khi xã sẵn sàng; chỉ gửi tin mới cào
+      SAU lúc bật. Gắn Zalo User ID cho admin để dùng "Gửi thử cho tôi" trước.
+- [ ] `ZALO_OA_SECRET_KEY` (tuỳ chọn — xác thực chữ ký webhook OA).
 - [ ] Thẻ `zalo-platform-site-verification` cho domain (Backend `src/app.js`,
       `Frontend/AdminWeb/index.html`) — lấy mã ở Zalo Developers → Xác thực domain.
 - [ ] Trang `/dieu-khoan-su-dung`: bổ sung **SĐT UBND xã** trước khi gửi duyệt.
