@@ -196,21 +196,39 @@ router.get("/site-info", async (req, res) => {
 // comment đầu newsScrapeService.js). MiniApp chỉ cần gọi domain Backend đã
 // khai báo sẵn.
 //
-// Chỉ lấy phần chi tiết nhỏ (thôn/đường) từ Nominatim rồi tự ghép "xã Nông
-// Sơn, TP. Đà Nẵng" — KHÔNG dùng thẳng field hành chính cấp huyện/tỉnh của
-// Nominatim vì dữ liệu OSM cho khu vực mới sáp nhập (2025) nhiều khả năng
-// chưa cập nhật, có thể vẫn ghi tên xã/huyện cũ trước sáp nhập gây nhầm lẫn
-// cho người dân.
-function pickLocalDetail(address = {}) {
-  const candidates = [
-    address.hamlet,
-    address.village,
-    address.suburb,
-    address.quarter,
-    address.hamlet_ward,
-    address.road,
-  ].filter(Boolean);
-  return candidates[0] || "";
+// Địa chỉ ghép ĐÚNG theo toạ độ GPS của máy (không gắn cứng tên xã): số nhà +
+// đường, thôn/tổ dân phố, xã/phường, tỉnh/thành. Người dân đứng ở đâu thì ra
+// địa chỉ ở đó — kể cả ngoài xã (dữ liệu OSM đã có đơn vị hành chính mới sau
+// sáp nhập 2025, đối chiếu 2026-12-14: "Xã Quế Phước", "Phường Hải Châu"...).
+// Một số nơi OSM còn giữ tên thành phố/huyện CŨ ở trường `city` (vd. "Hội An")
+// nên tỉnh/thành lấy theo thứ tự: state → "Thành phố/Tỉnh ..." cuối cùng trong
+// display_name → city.
+const ADMIN_UNIT = /^(xã|phường|đặc khu|thị trấn)\s/i;
+const PROVINCE = /^(thành phố|tỉnh)\s/i;
+
+function buildAddress(data = {}) {
+  const a = data.address || {};
+  const street = [a.house_number, a.road].filter(Boolean).join(" ");
+  const ward =
+    [a.city_district, a.suburb, a.town, a.village, a.municipality, a.quarter].find(
+      (v) => v && ADMIN_UNIT.test(v)
+    ) || "";
+  const local =
+    [a.neighbourhood, a.hamlet, a.quarter, a.suburb, a.village].find(
+      (v) => v && !ADMIN_UNIT.test(v)
+    ) || "";
+  const fromDisplay = String(data.display_name || "")
+    .split(",")
+    .map((x) => x.trim())
+    .filter((x) => PROVINCE.test(x))
+    .pop();
+  const province = a.state || a.province || fromDisplay || a.city || "";
+
+  const seen = new Set();
+  const parts = [street, local, ward || a.city_district || a.suburb || a.town || a.village, province]
+    .filter(Boolean)
+    .filter((x) => !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase()));
+  return parts.join(", ");
 }
 
 // ===== Đổi token vị trí của zmp-sdk getLocation() thành toạ độ =====
@@ -251,21 +269,21 @@ router.get("/reverse-geocode", async (req, res) => {
     return res.status(400).json({ error: "Thiếu hoặc sai toạ độ lat/lng" });
   }
 
-  const FALLBACK = `xã Quế Phước, TP. Đà Nẵng`;
   try {
-    const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=jsonv2&accept-language=vi&zoom=16`;
+    const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=jsonv2&accept-language=vi&zoom=18&addressdetails=1`;
     const r = await fetch(url, {
       // TODO: thêm "(contact: <email UBND xã Quế Phước>)" khi có email chính thức
       // — chính sách Nominatim khuyến nghị User-Agent kèm thông tin liên hệ.
       headers: { "User-Agent": "UBND-QuePhuoc-GopY/1.0" },
+      signal: AbortSignal.timeout(8000),
     });
     const data = await r.json();
-    const detail = pickLocalDetail(data.address);
-    const address = detail ? `${detail}, ${FALLBACK}` : data.display_name || FALLBACK;
+    const address = buildAddress(data);
+    // Không dịch được thì KHÔNG đoán tên xã — trả rỗng để MiniApp hiển thị toạ độ thật.
     res.json({ address });
   } catch (err) {
     console.warn("[ReverseGeocode] Lỗi:", err.message);
-    res.json({ address: FALLBACK });
+    res.status(502).json({ address: "", error: "Không dịch được toạ độ thành địa chỉ" });
   }
 });
 
