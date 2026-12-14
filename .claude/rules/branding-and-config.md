@@ -15,7 +15,7 @@ tin `MiniApp/scripts/scrape-quephuoc.js`):
 | `Backend/.env.example` | tên database trong `MONGO_URI`, `NEWS_SOURCE_URL`, `CGY1022_DEFAULT_EMAIL`, ghi chú cổng `PORT` trên VPS dùng chung |
 | `Backend/src/config/index.js` | `jwtSecret` fallback, `publicUrl` fallback, `vanBanSourceUrl`, `newsSourceUrl`, `evncpc.*`, `cgy1022.defaultEmail` — **không đoán URL/mã của xã mới, để rỗng + TODO nếu chưa xác nhận** |
 | `Backend/src/app.js` | thẻ `zalo-platform-site-verification` (riêng theo domain, không tái dùng), `<title>`, **trang `/dieu-khoan-su-dung`** (tên app, tên xã, địa chỉ/hotline/email/website — Zalo bắt buộc khi duyệt bản phát hành) |
-| `Backend/src/routes/publicLookup.js` | địa chỉ `FALLBACK` + User-Agent (kèm email liên hệ) của `/reverse-geocode` |
+| `Backend/src/routes/publicLookup.js` | User-Agent (kèm email liên hệ) của `/reverse-geocode` (địa chỉ lấy theo GPS thật, không gắn tên xã) |
 | `Backend/src/routes/publicFeedback.js` | lời cảm ơn gửi dân qua Zalo, thư mục upload ảnh (`<xa>-feedback`) |
 | `Backend/src/services/cgy1022Service.js` | `tenDayDu`/`noiDienRa` mặc định gửi lên 1022 |
 | `Backend/src/services/newsScrapeService.js`, `vanBanService.js` | User-Agent, nhãn nguồn; **parser phụ thuộc loại CMS của cổng TTĐT xã** (VNPT portal vs CMS14) — kiểm tra trước khi dùng |
