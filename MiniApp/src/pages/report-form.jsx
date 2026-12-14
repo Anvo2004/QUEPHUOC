@@ -1,13 +1,24 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Page, Header, Box } from "zmp-ui";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Page } from "zmp-ui";
 import { getUserInfo, chooseImage, getLocation, getAccessToken, authorize } from "zmp-sdk/apis";
 import API_BASE_URL from "../data/api-config.js";
 import { isLinked, openCitizen } from "../data/citizen.js";
 import { useSite } from "../data/site-context.jsx";
+// Font Nunito của bản thiết kế, tự host (WebView Zalo chặn Google Fonts).
+import "@fontsource/nunito/vietnamese-600.css";
+import "@fontsource/nunito/vietnamese-700.css";
+import "@fontsource/nunito/vietnamese-800.css";
+import "@fontsource/nunito/vietnamese-900.css";
+import "@fontsource/nunito/latin-600.css";
+import "@fontsource/nunito/latin-700.css";
+import "@fontsource/nunito/latin-800.css";
+import "@fontsource/nunito/latin-900.css";
+import "../css/report-form.css";
 
 const PHONE_RE = /^(0|\+84)[3-9]\d{8}$/;
 const MAX_IMAGES = 5;
+const MAX_CONTENT = 1000;
 
 // Ảnh chụp điện thoại thường 4–10MB, vượt giới hạn 5MB/ảnh của Backend → nén trước
 // khi gửi: cạnh dài tối đa 1920px, JPEG 0.82 (thường còn 200–600KB). Vẽ từ blob:
@@ -108,11 +119,57 @@ async function reverseGeocode(lat, lng) {
   }
 }
 
+// ---------- Icon nét (SVG, không dùng emoji) ----------
+const Svg = ({ size = 18, stroke = "#3E6B10", width = 2, children }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={width}
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+);
+
+// Icon cho lĩnh vực — chọn theo TÊN lĩnh vực thật trong database (AdminWeb → Danh mục),
+// không có danh sách cứng: lĩnh vực mới thêm mà không khớp từ khoá nào dùng icon chung.
+const CATEGORY_ICONS = [
+  [/giao thông|hạ tầng|đường/i, <><path d="M10 3h4l4 16H6Z" /><path d="M8.2 10h7.6M7.2 14h9.6M4 21h16" /></>],
+  [/môi trường|rác|cây/i, <><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z" /><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12" /></>],
+  [/điện|chiếu sáng/i, <path d="M13 2 4 14h7l-1 8 9-12h-7Z" />],
+  [/an ninh|trật tự/i, <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />],
+  [/y tế|sức khỏe|sức khoẻ/i, <><rect x="3" y="3" width="18" height="18" rx="5" /><path d="M12 8v8M8 12h8" /></>],
+  [/giáo dục|trường|học/i, <><path d="M22 10 12 5 2 10l10 5 10-5Z" /><path d="M6 12v5c3 2 9 2 12 0v-5" /></>],
+  [/đất đai|địa chính/i, <><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z" /><path d="M9 3v15M15 6v15" /></>],
+];
+const ICON_OTHER = <><circle cx="12" cy="12" r="9" /><path d="M8 12h.01M12 12h.01M16 12h.01" /></>;
+const categoryIcon = (name = "") => (CATEGORY_ICONS.find(([re]) => re.test(name)) || [null, ICON_OTHER])[1];
+
+const STEPS = ["Chủ đề", "Nội dung", "Gửi"];
+
+const Steps = ({ current }) => (
+  <ol className="qp-rf__steps" aria-label="Các bước gửi phản ánh">
+    {STEPS.map((label, i) => {
+      const step = i + 1;
+      const state = step < current ? "is-done" : step === current ? "is-current" : "";
+      return (
+        <React.Fragment key={label}>
+          {i > 0 && <li className="qp-rf__step-line" aria-hidden="true" />}
+          <li className={`qp-rf__step ${state}`} aria-current={step === current ? "step" : undefined}>
+            <span className="qp-rf__step-num">
+              {step < current ? (
+                <Svg size={14} stroke="#16300A" width={3}><path d="M5 12.5l4.5 4.5L19 7.5" /></Svg>
+              ) : step}
+            </span>
+            {label}
+          </li>
+        </React.Fragment>
+      );
+    })}
+  </ol>
+);
+
 const ReportFormPage = () => {
   const { names: n } = useSite();
   const navigate = useNavigate();
+  const location = useLocation();
   const [zaloUser, setZaloUser] = useState(null);
   const [categories, setCategories] = useState([]);
+  const [categoriesLoaded, setCategoriesLoaded] = useState(false);
   const [categoryId, setCategoryId] = useState("");
   const [contact, setContact] = useState("");
   const [linkedPhone, setLinkedPhone] = useState(""); // SĐT của hồ sơ Công dân đã liên kết
@@ -144,11 +201,15 @@ const ReportFormPage = () => {
         .catch(() => {});
     }
 
+    // Lĩnh vực THẬT từ database (AdminWeb → Danh mục) — cũng là lĩnh vực đẩy lên 1022.
     fetch(`${API_BASE_URL}/api/public/categories`)
       .then((res) => res.json())
       .then((data) => setCategories(data.categories || []))
-      .catch(() => setCategories([]));
+      .catch(() => setCategories([]))
+      .finally(() => setCategoriesLoaded(true));
   }, []);
+
+  const goBack = () => (location.key === "default" ? navigate("/") : navigate(-1));
 
   const handleChooseImage = async () => {
     if (images.length >= MAX_IMAGES) return;
@@ -261,212 +322,313 @@ const ReportFormPage = () => {
     setSubmitted(false);
   };
 
+  // Bước hiện tại: 1 chưa chọn lĩnh vực · 2 đang nhập nội dung · 3 đủ thông tin, sẵn sàng gửi.
+  const contentReady = PHONE_RE.test(contact.trim()) && content.trim().length >= 5;
+  const currentStep = submitted ? 4 : !categoryId ? 1 : contentReady ? 3 : 2;
+
+  const head = (
+    <header className="qp-rf__head">
+      <div className="qp-rf__bar">
+        <button type="button" className="qp-rf__back" aria-label="Quay lại" onClick={goBack}>
+          <Svg size={22} stroke="#16300A" width={2.4}><path d="M15 18l-6-6 6-6" /></Svg>
+        </button>
+        <div className="qp-rf__brand">
+          <span className="qp-rf__eyebrow">Công dân số</span>
+          <span className="qp-rf__app">{n.appName || n.title}</span>
+        </div>
+        <button type="button" className="qp-rf__sent" onClick={() => navigate("/phan-anh-cua-toi")}>
+          <Svg stroke="#FFFFFF" width={2.2}><rect x="5" y="3" width="14" height="18" rx="3" /><path d="M9 8h6M9 12h6M9 16h3" /></Svg>
+          Đã gửi
+        </button>
+      </div>
+      <div>
+        <h1 className="qp-rf__title">Phản ánh – Kiến nghị</h1>
+        <p className="qp-rf__sub">Gửi ý kiến tới chính quyền xã nhanh chóng.</p>
+      </div>
+      <Steps current={currentStep} />
+    </header>
+  );
+
   if (submitted) {
     const selectedCategory = categories.find((cat) => cat._id === categoryId);
     return (
-      <Page className="page-report-form">
-        <Header title="Phản ánh - Kiến nghị" />
-        <div className="report-success">
-          <div className="report-success__banner">
-            <div className="report-success__banner-icon">✅</div>
-            <div className="report-success__banner-title">Đã tiếp nhận phản ánh</div>
-            <div className="report-success__banner-desc">
-              Mã tra cứu do hệ thống 1022 cấp sẽ được nhắn cho bạn qua Zalo ngay khi tiếp nhận,
-              cùng phản hồi của {n.office}.
-            </div>
+      <Page className="qp-rf">
+        {head}
+        <div className="qp-rf__body">
+          <div className="qp-rf__done">
+            <span className="qp-rf__done-mark">
+              <Svg size={34} stroke="#16300A" width={2.6}><path d="M5 12.5l4.5 4.5L19 7.5" /></Svg>
+            </span>
+            <h2 className="qp-rf__done-title">Đã tiếp nhận phản ánh</h2>
+            <p className="qp-rf__done-desc">
+              Mã tra cứu do hệ thống 1022 cấp sẽ được nhắn cho bạn qua Zalo ngay khi tiếp nhận, cùng
+              phản hồi của {n.office}.
+            </p>
           </div>
 
-          <div className="report-success__card">
-            <div className="report-success__card-title">📋 THÔNG TIN GÓP Ý</div>
-
-            <div className="report-success__row">
-              <span className="report-success__row-label">🆔 Mã phản ánh</span>
-              <span className="report-success__row-value report-success__row-value--pending">
-                Sẽ gửi qua Zalo
-              </span>
+          <div className="qp-rf__card">
+            <div className="qp-rf__row">
+              <span className="qp-rf__row-label">Mã phản ánh</span>
+              <span className="qp-rf__row-value qp-rf__row-value--pending">Sẽ gửi qua Zalo</span>
             </div>
-
-            <div className="report-success__row">
-              <span className="report-success__row-label">📞 Liên hệ</span>
-              <span className="report-success__row-value">{contact}</span>
+            <div className="qp-rf__row">
+              <span className="qp-rf__row-label">Liên hệ</span>
+              <span className="qp-rf__row-value">{contact}</span>
             </div>
-
             {selectedCategory && (
-              <div className="report-success__row">
-                <span className="report-success__row-label">🏷️ Loại góp ý</span>
-                <span className="report-success__row-value">
-                  {selectedCategory.icon} {selectedCategory.name}
-                </span>
+              <div className="qp-rf__row">
+                <span className="qp-rf__row-label">Lĩnh vực</span>
+                <span className="qp-rf__row-value">{selectedCategory.name}</span>
               </div>
             )}
-
-            <div className="report-success__row report-success__row--block">
-              <span className="report-success__row-label">💬 Nội dung</span>
-              <p className="report-success__row-text">{content}</p>
+            <div className="qp-rf__row qp-rf__row--block">
+              <span className="qp-rf__row-label">Nội dung</span>
+              <span className="qp-rf__row-value">{content}</span>
             </div>
-
             {address && (
-              <div className="report-success__row report-success__row--block">
-                <span className="report-success__row-label">📍 Địa chỉ</span>
-                <p className="report-success__row-text">{address}</p>
+              <div className="qp-rf__row qp-rf__row--block">
+                <span className="qp-rf__row-label">Địa điểm</span>
+                <span className="qp-rf__row-value">{address}</span>
               </div>
             )}
-
             {images.length > 0 && (
-              <div className="report-success__row">
-                <span className="report-success__row-label">🖼️ Hình ảnh</span>
-                <span className="report-success__row-value">{images.length} ảnh đính kèm</span>
+              <div className="qp-rf__row">
+                <span className="qp-rf__row-label">Hình ảnh</span>
+                <span className="qp-rf__row-value">{images.length} ảnh đính kèm</span>
               </div>
             )}
           </div>
 
-          <div className="report-success__thanks">
-            🙏 Cảm ơn bạn đã tin tưởng gửi phản ánh tới {n.office}!
+          <div className="qp-rf__submit-wrap">
+            <button type="button" className="qp-rf__submit" onClick={() => navigate("/phan-anh-cua-toi")}>
+              Theo dõi phản ánh của tôi
+              <Svg size={20} stroke="#FFFFFF" width={2.4}><path d="M5 12h14M13 6l6 6-6 6" /></Svg>
+            </button>
+            <button type="button" className="qp-rf__btn-ghost" onClick={resetForm}>
+              Gửi phản ánh khác
+            </button>
           </div>
-
-          <button
-            type="button"
-            className="report-success__track"
-            onClick={() => navigate("/phan-anh-cua-toi")}
-          >
-            📋 Theo dõi phản ánh của tôi
-          </button>
-
-          <button type="button" className="report-success__again" onClick={resetForm}>
-            Gửi phản ánh khác
-          </button>
         </div>
       </Page>
     );
   }
 
   return (
-    <Page className="page-report-form">
-      <Header title="Phản ánh - Kiến nghị" />
-      <Box className="section">
-        <form className="report-form" onSubmit={handleSubmit}>
-          <label>
-            🏷️ Lĩnh vực
-            <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-              <option value="">-- Chọn lĩnh vực --</option>
-              {categories.map((cat) => (
-                <option key={cat._id} value={cat._id}>
-                  {cat.icon} {cat.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label>
-            📞 Số điện thoại *
-            <input
-              value={contact}
-              onChange={(e) => setContact(e.target.value)}
-              placeholder="0912345678"
-              inputMode="tel"
-              required
-            />
-            {linkedPhone && contact === linkedPhone && (
-              <small className="report-form__hint">✓ Lấy từ tài khoản Zalo đã liên kết — bạn có thể sửa nếu cần</small>
+    <Page className="qp-rf">
+      {head}
+      <form className="qp-rf__body" onSubmit={handleSubmit} noValidate>
+        <section className="qp-rf__section">
+          <h2 className="qp-rf__h2">Lĩnh vực phản ánh</h2>
+          <div className="qp-rf__chips" role="radiogroup" aria-label="Lĩnh vực phản ánh">
+            {categories.map((cat) => {
+              const on = cat._id === categoryId;
+              return (
+                <button
+                  key={cat._id}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  className={`qp-rf__chip${on ? " is-on" : ""}`}
+                  onClick={() => setCategoryId(on ? "" : cat._id)}
+                >
+                  <Svg>{categoryIcon(cat.name)}</Svg>
+                  {cat.name}
+                </button>
+              );
+            })}
+            {categoriesLoaded && categories.length === 0 && (
+              <span className="qp-rf__chips-empty">Chưa tải được danh sách lĩnh vực — bạn vẫn gửi được phản ánh.</span>
             )}
-          </label>
+          </div>
+        </section>
 
-          <label>
-            📌 Tiêu đề (tùy chọn)
-            <input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="VD: Phản ánh đèn đường hỏng tại thôn..."
-              maxLength={120}
-            />
-          </label>
+        <section className="qp-rf__section" style={{ gap: 14 }}>
+          <h2 className="qp-rf__h2">Thông tin phản ánh</h2>
 
-          <label>
-            💬 Nội dung phản ánh *
-            <textarea
-              rows={5}
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder="Mô tả chi tiết vấn đề bạn muốn phản ánh..."
-              required
-            />
-          </label>
+          <div className="qp-rf__field">
+            <label htmlFor="qp-phone" className="qp-rf__label">
+              Số điện thoại liên hệ <span className="qp-rf__req">*</span>
+            </label>
+            <div className="qp-rf__control">
+              <span className="qp-rf__icon" aria-hidden="true">
+                <Svg><rect x="6" y="2" width="12" height="20" rx="3" /><path d="M11 18h2" /></Svg>
+              </span>
+              <input
+                id="qp-phone"
+                className="qp-rf__input"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="Nhập số điện thoại"
+                value={contact}
+                onChange={(e) => setContact(e.target.value)}
+                required
+              />
+            </div>
+            {linkedPhone && contact === linkedPhone && (
+              <span className="qp-rf__hint">Lấy từ tài khoản đã liên kết — bạn có thể sửa nếu cần</span>
+            )}
+          </div>
 
-          <div className="report-form__location">
-            <div className="report-form__location-label">📍 Địa chỉ (tùy chọn)</div>
+          <div className="qp-rf__field">
+            <label htmlFor="qp-title" className="qp-rf__label">
+              Tiêu đề <span className="qp-rf__opt">(không bắt buộc)</span>
+            </label>
+            <div className="qp-rf__control">
+              <span className="qp-rf__icon" aria-hidden="true">
+                <Svg><path d="M4 7V5h16v2M9 19h6M12 5v14" /></Svg>
+              </span>
+              <input
+                id="qp-title"
+                className="qp-rf__input"
+                type="text"
+                placeholder="VD: Đèn đường bị hỏng tại thôn…"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                maxLength={120}
+              />
+            </div>
+          </div>
 
-            {locationMode === "" && (
-              <div className="report-form__location-buttons">
+          <div className="qp-rf__field">
+            <label htmlFor="qp-desc" className="qp-rf__label">
+              Nội dung phản ánh <span className="qp-rf__req">*</span>
+            </label>
+            <div className="qp-rf__control qp-rf__control--area">
+              <span className="qp-rf__icon" aria-hidden="true">
+                <Svg><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" /><path d="M8 8h8M8 12h5" /></Svg>
+              </span>
+              <textarea
+                id="qp-desc"
+                className="qp-rf__textarea"
+                placeholder="Mô tả rõ sự việc: ở đâu, khi nào, ảnh hưởng thế nào…"
+                value={content}
+                onChange={(e) => setContent(e.target.value.slice(0, MAX_CONTENT))}
+                maxLength={MAX_CONTENT}
+                required
+              />
+            </div>
+            <span className="qp-rf__chars">{content.length}/{MAX_CONTENT} ký tự</span>
+          </div>
+        </section>
+
+        <section className="qp-rf__section">
+          <h2 className="qp-rf__h2">
+            Địa điểm <span className="qp-rf__opt">(không bắt buộc)</span>
+          </h2>
+          <div className="qp-rf__place">
+            <div className="qp-rf__place-row">
+              <span className="qp-rf__place-pin" aria-hidden="true">
+                <Svg size={22} stroke="#16300A" width={2.2}>
+                  <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" />
+                </Svg>
+              </span>
+              <div className="qp-rf__place-text">
+                <span className="qp-rf__place-title">
+                  {locationLoading
+                    ? "Đang lấy vị trí…"
+                    : locationMode === "auto"
+                    ? "Đã lấy vị trí hiện tại"
+                    : locationMode === "manual"
+                    ? "Nhập địa chỉ"
+                    : "Chưa chọn vị trí"}
+                </span>
+                <span className="qp-rf__place-desc">Giúp cán bộ đến đúng nơi cần xử lý</span>
+              </div>
+            </div>
+
+            {locationMode === "" ? (
+              <div className="qp-rf__place-btns">
                 <button
                   type="button"
-                  className="report-form__location-btn"
+                  className="qp-rf__place-btn qp-rf__place-btn--auto"
                   onClick={handleAutoLocation}
                   disabled={locationLoading}
                 >
-                  {locationLoading ? "Đang lấy vị trí..." : "📍 Lấy vị trí tự động"}
+                  <Svg stroke="#B44A06" width={2.2}><path d="M3 11 22 2l-9 19-2-8Z" /></Svg>
+                  {locationLoading ? "Đang định vị…" : "Định vị tự động"}
                 </button>
-                <button
-                  type="button"
-                  className="report-form__location-btn"
-                  onClick={handleManualMode}
-                >
-                  ✏️ Nhập địa chỉ
+                <button type="button" className="qp-rf__place-btn" onClick={handleManualMode}>
+                  <Svg width={2.2}><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></Svg>
+                  Nhập địa chỉ
                 </button>
               </div>
-            )}
-
-            {locationMode !== "" && (
-              <div className="report-form__location-result">
-                <input
+            ) : (
+              <>
+                <label htmlFor="qp-address" className="qp-rf__label">Địa chỉ</label>
+                <textarea
+                  id="qp-address"
+                  className="qp-rf__place-input"
+                  rows={2}
                   value={address}
                   onChange={(e) => {
                     setAddress(e.target.value);
                     setLocationMode("manual");
                   }}
-                  placeholder={`Số nhà, thôn${n.phrase ? `, ${n.phrase}` : ""}...`}
+                  placeholder={`Số nhà, thôn${n.phrase ? `, ${n.phrase}` : ""}…`}
                 />
-                {coords && (
-                  <div className="report-form__location-gps">
-                    GPS: {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
-                  </div>
-                )}
-                <button
-                  type="button"
-                  className="report-form__location-clear"
-                  onClick={clearLocation}
-                >
-                  Xoá địa chỉ
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div className="report-form__images">
-            <div className="report-form__images-label">📷 Hình ảnh (tối đa {MAX_IMAGES})</div>
-            <div className="report-form__images-grid">
-              {images.map((img, index) => (
-                <div key={img.previewUrl} className="report-form__image-item">
-                  <img src={img.previewUrl} alt="Ảnh đính kèm" />
-                  <button type="button" onClick={() => removeImage(index)}>
-                    ✕
+                <div className="qp-rf__place-meta">
+                  <span>{coords ? `GPS: ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}` : ""}</span>
+                  <button type="button" className="qp-rf__link" onClick={clearLocation}>
+                    Xoá địa điểm
                   </button>
                 </div>
-              ))}
-              {images.length < MAX_IMAGES && (
-                <button type="button" className="report-form__add-image" onClick={handleChooseImage}>
-                  +
-                </button>
-              )}
-            </div>
+              </>
+            )}
           </div>
+        </section>
 
-          {error && <div className="report-form__error">{error}</div>}
+        <section className="qp-rf__section">
+          <div className="qp-rf__h2-row">
+            <h2 className="qp-rf__h2">Hình ảnh đính kèm</h2>
+            <span className="qp-rf__count">{images.length} / {MAX_IMAGES}</span>
+          </div>
+          <div className="qp-rf__grid">
+            {images.map((img, index) => (
+              <div key={img.previewUrl} className="qp-rf__tile">
+                <img src={img.previewUrl} alt={`Ảnh đính kèm ${index + 1}`} />
+                <button
+                  type="button"
+                  className="qp-rf__tile-x"
+                  aria-label={`Xoá ảnh ${index + 1}`}
+                  onClick={() => removeImage(index)}
+                >
+                  <Svg size={14} stroke="#FFFFFF" width={2.6}><path d="M6 6l12 12M18 6 6 18" /></Svg>
+                </button>
+              </div>
+            ))}
+            {images.length < MAX_IMAGES && (
+              <button type="button" className="qp-rf__add" aria-label="Thêm ảnh" onClick={handleChooseImage}>
+                <Svg size={22} stroke="#B44A06" width={2.2}>
+                  <path d="M13.5 4h-3L8 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5" /><circle cx="12" cy="13" r="3" /><path d="M19 2v6M16 5h6" />
+                </Svg>
+                Thêm
+              </button>
+            )}
+            {Array.from({ length: Math.max(0, MAX_IMAGES - images.length - 1) }).map((_, i) => (
+              <span key={`slot-${i}`} className="qp-rf__slot" aria-hidden="true">
+                <Svg size={20} stroke="#B9D78A"><rect x="3" y="3" width="18" height="18" rx="4" /><circle cx="9" cy="9" r="2" /><path d="m21 15-5-5L5 21" /></Svg>
+              </span>
+            ))}
+          </div>
+          <span className="qp-rf__note">Chụp trực tiếp hoặc chọn từ thư viện ảnh.</span>
+        </section>
 
-          <button type="submit" className="report-form__submit" disabled={submitting}>
-            {submitting ? "Đang gửi..." : "Gửi phản ánh"}
+        {error && <div className="qp-rf__error" role="alert">{error}</div>}
+
+        <div className="qp-rf__submit-wrap">
+          <button type="submit" className="qp-rf__submit" disabled={submitting}>
+            {submitting ? "Đang gửi…" : "Gửi phản ánh"}
+            {!submitting && (
+              <Svg size={20} stroke="#FFFFFF" width={2.4}><path d="M5 12h14M13 6l6 6-6 6" /></Svg>
+            )}
           </button>
-        </form>
-      </Box>
+          <span className="qp-rf__secure">
+            <Svg size={14} stroke="#5B6B4C" width={2.2}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /></Svg>
+            Thông tin cá nhân được bảo mật
+          </span>
+        </div>
+      </form>
     </Page>
   );
 };
