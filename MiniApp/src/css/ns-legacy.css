@@ -15,14 +15,15 @@ body .zaui-header,body .zaui-header-bar{background:rgba(255,255,255,.9);-webkit-
 body .zaui-header .zaui-header-title,body .zaui-header-title{font-weight:800;color:#0B2540}
 body .section{padding-left:16px;padding-right:16px}
 body .section__title,body .sec-title{font-weight:800;color:#0B2540}
-
+/* ---------- Hero các trang tra cứu: ảnh phong cảnh thật của xã (static/hero) + lớp phủ xanh ---------- */
 /* ---------- Hero các trang tra cứu (có cảnh núi - sông - lúa) ---------- */
 body .lookup-hero,body .culture-hero,body .tourism-hero{
   position:relative;overflow:hidden;color:#fff;border-radius:0;
   padding:calc(var(--zaui-safe-area-inset-top,0px) + 44px + 22px) 20px 78px;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 80' preserveAspectRatio='none'%3E%3Cpath d='M70 80 L125 28 L190 80Z' fill='%231458A8'/%3E%3Cpath d='M125 28 L158 80 L190 80Z' fill='%232272C6'/%3E%3Cpath d='M165 80 L245 8 L330 80Z' fill='%230E4A92'/%3E%3Cpath d='M245 8 L285 80 L330 80Z' fill='%231A66B8'/%3E%3Cpath d='M186 72 L243 20' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-opacity='.85'/%3E%3Cpath d='M300 80 L360 38 L430 80Z' fill='%231D6DBD'/%3E%3Cg fill='%23fff'%3E%3Cellipse cx='120' cy='66' rx='30' ry='6'/%3E%3Ccircle cx='108' cy='62' r='6'/%3E%3Ccircle cx='126' cy='59' r='8'/%3E%3Cellipse cx='300' cy='68' rx='24' ry='5'/%3E%3Ccircle cx='308' cy='62' r='7'/%3E%3C/g%3E%3Cpath d='M0 56 Q100 46 215 54 T430 48 V80 H0Z' fill='%23D2D43F'/%3E%3Cpath d='M0 64 Q110 54 225 62 T430 57 V80 H0Z' fill='%23AFC23B'/%3E%3Cpath d='M0 72 Q120 62 235 70 T430 65 V80 H0Z' fill='%238DA836'/%3E%3Cpath d='M340 52 C310 58 280 58 270 66 S286 76 272 82' fill='none' stroke='%2329A8DE' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M0 76 Q110 68 220 74 T430 70 V80 H0Z' fill='%23EEF4FA'/%3E%3C/svg%3E") bottom center/100% 64px no-repeat,
-    linear-gradient(180deg,#0F4388 0%,#1A68B6 58%,#52AAE3 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 24' preserveAspectRatio='none'%3E%3Cpath d='M0 14 Q110 2 220 10 T430 6 V24 H0Z' fill='%23EEF4FA'/%3E%3C/svg%3E") bottom center/100% 18px no-repeat,
+    linear-gradient(180deg,rgba(9,45,100,.88) 0%,rgba(14,62,128,.68) 45%,rgba(16,74,148,.32) 100%),
+    url("../static/hero/que-phuoc-1.jpg") center/cover no-repeat #1A5FA8;
 }
 body .lookup-hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.2) 1px,transparent 1.3px);background-size:18px 18px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 75%);mask-image:linear-gradient(180deg,#000,transparent 75%);pointer-events:none}
 body .lookup-hero > *,body .culture-hero > *,body .tourism-hero > *{position:relative}

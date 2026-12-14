@@ -78,6 +78,12 @@
 .ns-root .ns-dots{position:absolute;left:0;top:0;right:0;bottom:0;background-image:radial-gradient(rgba(255,255,255,.2) 1px,transparent 1.3px);background-size:18px 18px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 75%);mask-image:linear-gradient(180deg,#000,transparent 75%)}
 .ns-root .ns-sun{position:absolute;right:38px;top:104px;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFE08A,#F6B93B 60%,#E59A12);box-shadow:0 0 50px 14px rgba(246,185,59,.35);animation:ns-glow 5s ease-in-out infinite}
 .ns-root .ns-nd{position:absolute;width:5px;height:5px;border-radius:50%;background:#8AD6F7;box-shadow:0 0 10px #8AD6F7;animation:ns-twinkle 3.2s ease-in-out infinite}
+.ns-root .ns-photo{position:absolute;inset:0;overflow:hidden;background:#1A5FA8}
+.ns-root .ns-photo__img{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;transform:scale(1);transition:opacity 1.4s ease}
+.ns-root .ns-photo__img.is-on{opacity:1;animation:ns-kenburns 7s ease-out forwards}
+.ns-root .ns-photo__shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,45,100,.88) 0%,rgba(14,62,128,.66) 38%,rgba(16,74,148,.28) 70%,rgba(16,74,148,.08) 100%)}
+.ns-root .ns-photo__edge{position:absolute;left:0;right:0;bottom:-1px;width:100%;display:block}
+@keyframes ns-kenburns{from{transform:scale(1)}to{transform:scale(1.07)}}
 .ns-root .ns-scene{position:absolute;left:50%;bottom:-1px;width:430px;margin-left:-215px}
 .ns-root .ns-r1{animation:ns-drift 9s ease-in-out infinite alternate}
 .ns-root .ns-r2{animation:ns-drift 6.5s ease-in-out infinite alternate-reverse}
