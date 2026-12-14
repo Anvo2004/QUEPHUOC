@@ -70,9 +70,12 @@ Trạng thái triển khai (cập nhật 2026-12-14). Đánh dấu `[x]` khi xon
 
 ## 4. Tích hợp thành phố
 
-- [ ] **Cổng góp ý 1022** (`CGY1022_*`): chưa cấu hình — phản ánh hiện chỉ lưu ở
-      AdminWeb, chưa đẩy lên 1022. Có tài khoản thì chạy
-      `node scripts/probe-cgy1022.js` rồi `node scripts/cgy1022-map-categories.js`.
+- [x] **Cổng góp ý 1022** (`CGY1022_*`, bật 2026-12-14): dùng tài khoản chung
+      của thành phố trên `https://gopy.danang.gov.vn` (giống Nông Sơn, Trà Liên),
+      Basic Auth + `POST /api/gopy` (khác tài liệu API 2022). Probe chỉ-đọc OK.
+      Mỗi phản ánh tự đẩy lên 1022, dân nhận mã qua Zalo, lỗi thì retry 10 phút/lần.
+      ⚠️ Từ nay **KHÔNG gửi phản ánh test lên production** — sẽ vào thẳng hệ
+      thống thành phố. Nên xác nhận với đơn vị quản lý 1022 việc dùng chung tài khoản.
 - [x] Tiện ích "Tra cứu hồ sơ (TTHC)" (lối tắt + mục dịch vụ + quét QR mã hồ
       sơ) mở Cổng DVC Quốc gia
       `https://vpcp.dichvucong.gov.vn/p/home/dvc-tra-cuu-ho-so.html` (2026-12-14).
