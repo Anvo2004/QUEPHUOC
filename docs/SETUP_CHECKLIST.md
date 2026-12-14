@@ -52,13 +52,13 @@ Trạng thái triển khai (cập nhật 2026-12-14). Đánh dấu `[x]` khi xon
       token giả, không còn 503).
 - [x] `ZALO_OA_TOKEN` hợp lệ: OA "Xã Quế Phước - Tp Đà Nẵng"
       (3464948016957654453), 245 người quan tâm, đồng bộ danh sách OK.
-- [ ] **`ZALO_REFRESH_TOKEN` KHÔNG hợp lệ** (Zalo trả -14014 "Invalid refresh
-      token" ở lần dùng đầu tiên). Access token hiện tại hết hạn trong ≤ 25h, sau
-      đó OA ngừng gửi tin. Cần lấy CẶP token mới (Zalo Developers → app → Official
-      Account → lấy Access Token) và KHÔNG dùng refresh token đó ở nơi khác.
-      Cập nhật: sửa `Backend/.env` **và** xoá các khoá `quephuoc_zalo_*` trong
-      collection `Setting` (Backend ưu tiên token đã lưu trong DB), rồi
-      `pm2 restart quephuoc-backend`.
+- [x] `ZALO_REFRESH_TOKEN` hợp lệ (cặp token thứ 2, 2026-12-14): đã làm mới
+      thành công 1 lần; Backend tự làm mới ~23h/lần. Bản đang dùng luôn nằm
+      trong collection `Setting` (khoá `quephuoc_zalo_*`), ưu tiên hơn `.env`.
+      Refresh token chỉ dùng được 1 lần — KHÔNG đem dùng ở công cụ/máy khác.
+      Nếu Zalo báo -14014 (token bị đổi ở nơi khác): lấy CẶP token mới ở Zalo
+      Developers → app → Official Account, sửa `Backend/.env`, xoá các khoá
+      `quephuoc_zalo_*` trong `Setting`, rồi `pm2 restart quephuoc-backend`.
 - [ ] Tự động gửi thẻ tin cho người quan tâm OA: đang **TẮT** (mặc định) — bật ở
       AdminWeb → Gửi tin nhắn Zalo → Thẻ tin khi xã sẵn sàng; chỉ gửi tin mới cào
       SAU lúc bật. Gắn Zalo User ID cho admin để dùng "Gửi thử cho tôi" trước.
@@ -73,7 +73,11 @@ Trạng thái triển khai (cập nhật 2026-12-14). Đánh dấu `[x]` khi xon
 - [ ] **Cổng góp ý 1022** (`CGY1022_*`): chưa cấu hình — phản ánh hiện chỉ lưu ở
       AdminWeb, chưa đẩy lên 1022. Có tài khoản thì chạy
       `node scripts/probe-cgy1022.js` rồi `node scripts/cgy1022-map-categories.js`.
-- [ ] **IOCTC** (`IOCTC_USERNAME/PASSWORD`): tra cứu hồ sơ TTHC.
+- [x] Tiện ích "Tra cứu hồ sơ (TTHC)" (lối tắt + mục dịch vụ + quét QR mã hồ
+      sơ) mở Cổng DVC Quốc gia
+      `https://vpcp.dichvucong.gov.vn/p/home/dvc-tra-cuu-ho-so.html` (2026-12-14).
+- [ ] **IOCTC** (`IOCTC_USERNAME/PASSWORD`, tuỳ chọn): chỉ cần nếu muốn tra cứu
+      hồ sơ TTHC ngay trong MiniApp thay vì mở Cổng DVC Quốc gia.
 - [ ] **Văn bản** (`VAN_BAN_SOURCE_URL`): cổng hiện chỉ có 2 văn bản "(demo)" —
       điền `https://quephuoc.danang.gov.vn/van-ban` khi xã đăng văn bản thật.
 - [ ] `ANTHROPIC_API_KEY` cho Trợ lý số (trống thì chatbot tắt).
