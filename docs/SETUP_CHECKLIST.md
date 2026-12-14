@@ -67,6 +67,10 @@ Trạng thái triển khai (cập nhật 2026-12-14). Đánh dấu `[x]` khi xon
       `Frontend/AdminWeb/index.html`) — lấy mã ở Zalo Developers → Xác thực domain.
 - [ ] Trang `/dieu-khoan-su-dung`: bổ sung **SĐT UBND xã** trước khi gửi duyệt.
 - [ ] Deploy MiniApp lên Zalo (`zmp deploy`) và gửi duyệt bản phát hành.
+- [ ] Zalo Mini App Console → Cấu hình → **Domain**: khai báo
+      `messenger.svc.chative.io` để bong bóng chat "Trợ lý Công dân số" hiện trong
+      app Zalo thật (nút "Bắt đầu trò chuyện" mở trang chat bằng openWebview, chạy
+      được cả khi chưa khai báo).
 
 ## 4. Tích hợp thành phố
 
@@ -83,7 +87,10 @@ Trạng thái triển khai (cập nhật 2026-12-14). Đánh dấu `[x]` khi xon
       hồ sơ TTHC ngay trong MiniApp thay vì mở Cổng DVC Quốc gia.
 - [ ] **Văn bản** (`VAN_BAN_SOURCE_URL`): cổng hiện chỉ có 2 văn bản "(demo)" —
       điền `https://quephuoc.danang.gov.vn/van-ban` khi xã đăng văn bản thật.
-- [ ] `ANTHROPIC_API_KEY` cho Trợ lý số (trống thì chatbot tắt).
+- [x] Trợ lý Công dân số (MiniApp `/tro-ly-so`) dùng chatbot Chative "Danang AI"
+      (kênh `scb775aa9-bba8-4cdb-8ae2-4dd283959fb3`, 2026-12-14) — form Tên/Email
+      trước khi chat cấu hình bên Chative. `ANTHROPIC_API_KEY` không còn cần cho
+      MiniApp (route `/api/public/assistant/ask` vẫn giữ, tự tắt khi thiếu key).
 - [ ] Bản đồ số `bando.danang.gov.vn/?ward=Quế Phước`: kiểm tra lọc đúng địa giới.
 
 ## 5. Nội dung (sửa qua AdminWeb → Nội dung MiniApp)

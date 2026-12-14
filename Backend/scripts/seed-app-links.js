@@ -63,8 +63,8 @@ const PORTAL_LINKS = [
     icon: "smart_toy",
     color: "v",
     label: "Trợ lý Công dân số",
-    description: "Hỏi đáp thủ tục hành chính bằng AI",
-    badge: "Đang hoàn thiện",
+    description: "Hỏi đáp cùng Danang AI (chatbot Chative)",
+    badge: "",
     path: "/tro-ly-so",
   },
   {
