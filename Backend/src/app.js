@@ -161,7 +161,18 @@ app.get("/dieu-khoan-su-dung", (req, res) => res.send(`
 
 app.use("/api", routes);
 
+// Lỗi upload (multer) là lỗi của dữ liệu gửi lên, không phải lỗi máy chủ → 400 kèm
+// thông báo tiếng Việt để MiniApp hiện thẳng cho người dân (trước đây trả 500
+// "File too large"/"Too many files").
+const UPLOAD_ERRORS = {
+  LIMIT_FILE_SIZE: "Ảnh quá lớn (tối đa 5MB mỗi ảnh). Vui lòng chọn ảnh khác hoặc chụp lại.",
+  LIMIT_FILE_COUNT: "Chỉ được đính kèm tối đa 5 ảnh.",
+  LIMIT_UNEXPECTED_FILE: "Chỉ được đính kèm tối đa 5 ảnh.",
+};
 app.use((err, req, res, next) => {
+  if (err && err.name === "MulterError") {
+    return res.status(400).json({ error: UPLOAD_ERRORS[err.code] || "Tệp đính kèm không hợp lệ." });
+  }
   console.error(err);
   res.status(err.status || 500).json({ error: err.message || "Internal server error" });
 });

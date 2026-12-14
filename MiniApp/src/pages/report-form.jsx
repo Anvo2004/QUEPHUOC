@@ -9,6 +9,36 @@ import { useSite } from "../data/site-context.jsx";
 const PHONE_RE = /^(0|\+84)[3-9]\d{8}$/;
 const MAX_IMAGES = 5;
 
+// Ảnh chụp điện thoại thường 4–10MB, vượt giới hạn 5MB/ảnh của Backend → nén trước
+// khi gửi: cạnh dài tối đa 1920px, JPEG 0.82 (thường còn 200–600KB). Vẽ từ blob:
+// URL (cùng origin) để canvas không bị "tainted". Lỗi/không nhỏ hơn thì gửi ảnh gốc.
+const COMPRESS_OVER_BYTES = 1024 * 1024;
+const MAX_IMAGE_SIDE = 1920;
+async function toUploadBlob(previewUrl) {
+  const original = await fetch(previewUrl).then((r) => r.blob());
+  if (original.size <= COMPRESS_OVER_BYTES) return original;
+  const objectUrl = URL.createObjectURL(original);
+  try {
+    const el = await new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+      image.src = objectUrl;
+    });
+    const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(el.naturalWidth, el.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(el.naturalWidth * scale);
+    canvas.height = Math.round(el.naturalHeight * scale);
+    canvas.getContext("2d").drawImage(el, 0, 0, canvas.width, canvas.height);
+    const out = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+    return out && out.size < original.size ? out : original;
+  } catch {
+    return original;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 // Lấy toạ độ — 2 đường, thử lần lượt:
 // 1) Định vị của Zalo (zmp-sdk getLocation): chạy trong app Zalo thật, kể cả iOS/Android nơi
 //    WebView KHÔNG cho navigator.geolocation. API này chỉ trả `token`; toạ độ do Backend đổi
@@ -199,7 +229,7 @@ const ReportFormPage = () => {
       }
 
       for (const img of images) {
-        const blob = await fetch(img.previewUrl).then((r) => r.blob());
+        const blob = await toUploadBlob(img.previewUrl);
         formData.append("images", blob, "photo.jpg");
       }
 
