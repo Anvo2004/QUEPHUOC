@@ -8,6 +8,9 @@ import { openExternal } from "../utils/open-external.js";
 // Mã hồ sơ TTHC dạng "H01.99-250101-0001" (xem placeholder ở tra-cuu-ho-so.jsx)
 // — QR trên biên nhận giấy in mã này, khác QR dẫn tới 1 URL.
 const MA_HO_SO_RE = /^[A-Z0-9]+\.[A-Z0-9]+-\d{6}-\d+$/i;
+// Tra cứu hồ sơ dùng trang của Cổng DVC Quốc gia (cùng link với tiện ích "Tra cứu hồ sơ"
+// trong AppLink) — không dùng trang nội bộ /tra-cuu-ho-so (IOCTC, cần tài khoản riêng).
+const TRA_CUU_HO_SO_URL = "https://vpcp.dichvucong.gov.vn/p/home/dvc-tra-cuu-ho-so.html";
 
 function matches(text, q) {
   return (text || "").toLowerCase().includes(q);
@@ -108,7 +111,7 @@ const HomeSearch = () => {
       if (/^https?:\/\//i.test(value)) {
         openExternal(value);
       } else if (MA_HO_SO_RE.test(value)) {
-        navigate("/tra-cuu-ho-so", { state: { prefillMaHoSo: value } });
+        openExternal(TRA_CUU_HO_SO_URL);
       } else {
         setQuery(value);
         setFocused(true);

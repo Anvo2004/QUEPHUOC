@@ -41,14 +41,15 @@ const QUICK_LINKS = [
   // TỰ ẨN mục này cho tới khi thêm "1022.vn" vào ALLOWED_LINK_DOMAINS (chỉ làm sau khi Zalo chấp
   // nhận 1022.vn là tên miền do CQNN đăng ký). Xem utils/linkPolicy.js.
   { icon: "auto_awesome", color: "p", label: "DaNang AI", href: "https://danangai.1022.vn/" },
-  { icon: "search", color: "b", label: "Tra cứu hồ sơ", href: "https://dichvucong.gov.vn/tra-cuu-ho-so" },
+  // Trang tra cứu hồ sơ của Cổng DVC Quốc gia (kiểm tra 2026-12-14: HTTP 200, "Cổng Dịch vụ công Quốc gia").
+  { icon: "search", color: "b", label: "Tra cứu hồ sơ", href: "https://vpcp.dichvucong.gov.vn/p/home/dvc-tra-cuu-ho-so.html" },
   { icon: "description", color: "g", label: "Danh mục TTHC", path: "/thu-tuc-hanh-chinh" },
 ];
 
 // Sao y nguyên MiniApp/src/data/services.js — SERVICES (section=service)
 const SERVICES = [
   { icon: "campaign", color: "o", label: "Phản ánh - Kiến nghị", type: "online", path: "/phan-anh" },
-  { icon: "folder_open", color: "b", label: "Tra cứu hồ sơ TTHC", type: "online", href: "https://dichvucong.gov.vn/tra-cuu-ho-so" },
+  { icon: "folder_open", color: "b", label: "Tra cứu hồ sơ TTHC", type: "online", href: "https://vpcp.dichvucong.gov.vn/p/home/dvc-tra-cuu-ho-so.html" },
   { icon: "description", color: "a", label: "Văn bản - Chính sách", type: "online", path: "/van-ban" },
   { icon: "bolt", color: "v", label: "Lịch cắt điện", type: "online", path: "/lich-cup-dien" },
   { icon: "vaccines", color: "g", label: "Lịch y tế - Tiêm chủng", type: "online", path: "/lich-y-te" },
