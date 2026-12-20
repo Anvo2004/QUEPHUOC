@@ -5,5 +5,17 @@ import "zmp-ui/zaui.css";
 import "./css/app.scss";
 import "./css/ns.css";
 import "./css/ns-legacy.css";
+// Bộ giao diện "Quế Phước Số – Giao diện mới" + font Nunito tự host (WebView Zalo chặn Google Fonts).
+import "@fontsource/nunito/vietnamese-400.css";
+import "@fontsource/nunito/vietnamese-600.css";
+import "@fontsource/nunito/vietnamese-700.css";
+import "@fontsource/nunito/vietnamese-800.css";
+import "@fontsource/nunito/vietnamese-900.css";
+import "@fontsource/nunito/latin-400.css";
+import "@fontsource/nunito/latin-600.css";
+import "@fontsource/nunito/latin-700.css";
+import "@fontsource/nunito/latin-800.css";
+import "@fontsource/nunito/latin-900.css";
+import "./css/qp.css";
 
 createRoot(document.getElementById("app")).render(<App />);

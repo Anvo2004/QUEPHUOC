@@ -12,9 +12,7 @@ import {
 import API_BASE_URL from "../data/api-config.js";
 import logo from "../static/logo-quephuoc.png";
 import { useSite } from "../data/site-context.jsx";
-import XIcon, { xTone } from "../components/ns/ns-extra-icons.jsx";
-import { HeroSceneSmall } from "../components/ns/ns-scenes.jsx";
-import Icon3 from "../components/ns/ns-icons3d.jsx";
+import { QpHero, QpBody, QpButton, QpIcon, QpLoading, QpPng, QpTile, QP } from "../components/qp/qp.jsx";
 import { css } from "../components/ns/ns-util.js";
 import {
   clearPendingReferral,
@@ -41,28 +39,6 @@ const setLocal = (k, v) => {
     /* WebView có thể chặn localStorage — bỏ qua */
   }
 };
-
-// Hàng menu của tab Công dân: icon · tiêu đề · mô tả · mũi tên.
-const MenuRow = ({ icon, title, sub, onClick }) => (
-  <button type="button" className={`ns-row ns-tn-${xTone(icon)}`} onClick={onClick}>
-    <span className="ns-ic ns-sm">
-      <XIcon name={icon} />
-    </span>
-    <span style={css("flex:1;display:flex;flex-direction:column")}>
-      <span className="ns-nm">{title}</span>
-      {sub && <span className="ns-sb">{sub}</span>}
-    </span>
-    <svg className="ns-sv" viewBox="0 0 24 24" width="18" height="18" style={css("color:#8196AD")}>
-      <path d="M9 6l6 6-6 6" />
-    </svg>
-  </button>
-);
-
-const Chevron = () => (
-  <svg className="ns-sv" viewBox="0 0 24 24" width="18" height="18" style={css("color:#8196AD")}>
-    <path d="M9 6l6 6-6 6" />
-  </svg>
-);
 
 const CitizenPage = () => {
   const navigate = useNavigate();
@@ -263,33 +239,17 @@ const CitizenPage = () => {
 
   const referrerPoints = program?.rules?.referrer?.points ?? 2;
 
-  const hero = (title, sub) => (
-    <div
-      className="ns-hero"
-      style={css("height:206px;padding:24px 20px 0;background:linear-gradient(180deg,#0F4388 0%,#1A68B6 58%,#52AAE3 100%)")}
-    >
-      <div className="ns-dots" />
-      <HeroSceneSmall />
-      <div style={css("position:relative;display:flex;align-items:center;gap:8px;color:#DCEBFA;font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase")}>
-        <span className="ns-live" />
-        {n.title}
-      </div>
-      <h1 style={css("position:relative;margin:10px 0 0;font-size:30px;font-weight:800;letter-spacing:-.025em;line-height:1.1;color:#fff")}>
-        {title}
-      </h1>
-      {sub && <p style={css("position:relative;margin:8px 0 0;font-size:13px;font-weight:500;color:#DCEBFA")}>{sub}</p>}
-    </div>
+  const hero = (sub) => (
+    <QpHero back={false} eyebrow={n.appName || "Quế Phước Số"} title="Cá nhân" desc={sub} photo={2} className="qp-hero--float" />
   );
 
   if (loading) {
     return (
-      <Page className="ns-page">
-        <div className="ns-root">
-          <div className="ns-scr">
-            {hero("Công dân số")}
-            <div className="ns-empty">Đang tải thông tin…</div>
-          </div>
-        </div>
+      <Page className="qp-page">
+        {hero("Quản lý thông tin và điểm thưởng")}
+        <QpBody className="qp-body--float">
+          <QpLoading text="Đang tải thông tin…" />
+        </QpBody>
       </Page>
     );
   }
@@ -297,223 +257,159 @@ const CitizenPage = () => {
   // ---- Chưa liên kết: màn xin phép
   if (!citizen) {
     return (
-      <Page className="ns-page">
-        <div className="ns-root">
-          <div className="ns-scr">
-            {hero("Công dân số", "Liên kết tài khoản Zalo để tích điểm")}
-            <div className="ns-card ns-rs" style={css("position:relative;z-index:2;margin:-20px 16px 0;padding:20px 18px")}>
-              <div style={css("display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid #E2EBF4")}>
-                <img
-                  src={n.logoUrl || logo}
-                  alt={`Logo ${n.phrase}`}
-                  width="56"
-                  height="56"
-                  style={css("flex:0 0 56px;border-radius:50%;box-shadow:0 8px 18px -6px rgba(10,47,94,.45)")}
-                />
-                <div>
-                  <h2 style={css("margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em")}>Liên kết tài khoản Zalo</h2>
-                  <span className="ns-cap">{n.appName} cần bạn cho phép:</span>
-                </div>
+      <Page className="qp-page">
+        {hero("Liên kết tài khoản Zalo để tích điểm")}
+        <QpBody className="qp-body--float">
+          <div className="qp-card qp-profile">
+            <div className="qp-profile__head">
+              <img src={n.logoUrl || logo} alt={`Logo ${n.phrase}`} width="56" height="56" className="qp-profile__logo" />
+              <div>
+                <h2 className="qp-profile__name">Liên kết tài khoản Zalo</h2>
+                <span className="qp-row__sub">{n.appName} cần bạn cho phép:</span>
               </div>
-              <div className="ns-cr ns-tn-teal">
-                <span className="ns-ic ns-sm"><XIcon name="user" /></span>
-                <span style={css("flex:1")}>
-                  <span className="ns-val">Tên và ảnh đại diện Zalo</span><br />
-                  <span className="ns-sb">Hiển thị trong hồ sơ công dân của bạn.</span>
-                </span>
-              </div>
-              <div className="ns-cr ns-tn-coral">
-                <span className="ns-ic ns-sm"><XIcon name="phone" /></span>
-                <span style={css("flex:1")}>
-                  <span className="ns-val">Số điện thoại</span><br />
-                  <span className="ns-sb">Để cán bộ liên hệ khi xử lý phản ánh và xác minh tài khoản tích điểm.</span>
-                </span>
-              </div>
-              <div className="ns-cr ns-tn-green">
-                <span className="ns-ic ns-sm"><XIcon name="pin" /></span>
-                <span style={css("flex:1")}>
-                  <span className="ns-val">Thôn/Tổ bạn sinh sống</span><br />
-                  <span className="ns-sb">Bạn sẽ chọn ngay sau khi liên kết.</span>
-                </span>
-              </div>
-              {error && <p className="ns-error">{error}</p>}
-              <div style={css("padding-top:10px")}>
-                <button type="button" className="ns-call" onClick={link} disabled={busy}>
-                  <span className="ns-ring" />
-                  Cho phép &amp; liên kết
-                </button>
-              </div>
-              <p className="ns-note">
-                Thông tin chỉ dùng cho dịch vụ của {n.office}. Bạn có thể từ chối cấp số điện thoại và vẫn sử
-                dụng ứng dụng. Liên kết lần đầu nhận +{program?.rules?.register?.points ?? 5} điểm.
-              </p>
             </div>
+            <div className="qp-perm">
+              <QpTile icon="user" tone="green" size={40} />
+              <span>
+                <b>Tên và ảnh đại diện Zalo</b>
+                <small>Hiển thị trong hồ sơ công dân của bạn.</small>
+              </span>
+            </div>
+            <div className="qp-perm">
+              <QpTile icon="phone" tone="orange" size={40} />
+              <span>
+                <b>Số điện thoại</b>
+                <small>Để cán bộ liên hệ khi xử lý phản ánh và xác minh tài khoản tích điểm.</small>
+              </span>
+            </div>
+            <div className="qp-perm">
+              <QpTile icon="pin" tone="leaf" size={40} />
+              <span>
+                <b>Thôn/Tổ bạn sinh sống</b>
+                <small>Bạn sẽ chọn ngay sau khi liên kết.</small>
+              </span>
+            </div>
+            {error && <p className="ns-error">{error}</p>}
+            <QpButton onClick={link} disabled={busy} icon="arrow">
+              Cho phép &amp; liên kết
+            </QpButton>
+            <p className="qp-note" style={{ margin: 0 }}>
+              Thông tin chỉ dùng cho dịch vụ của {n.office}. Bạn có thể từ chối cấp số điện thoại và vẫn sử
+              dụng ứng dụng. Liên kết lần đầu nhận +{program?.rules?.register?.points ?? 5} điểm.
+            </p>
           </div>
-        </div>
+        </QpBody>
       </Page>
     );
   }
 
   // ---- Đã liên kết: hồ sơ công dân
-  const tierIdx = Math.max(0, (program?.tiers || []).findIndex((t) => t.key === citizen.tier?.key));
-  const rankIcon = `rank${Math.min(3, tierIdx + 1)}`;
-
   return (
-    <Page className="ns-page">
-      <div className="ns-root">
-        <div className="ns-scr">
-          <div
-            className="ns-hero"
-            style={css("height:190px;padding:26px 20px 0;background:linear-gradient(180deg,#12508F 0%,#1F78C4 58%,#5BB5EA 100%)")}
-          >
-            <div className="ns-dots" />
-            <img
-              src={n.logoUrl || logo}
-              alt=""
-              width="150"
-              height="150"
-              aria-hidden="true"
-              style={css("position:absolute;right:-26px;top:-18px;opacity:.16")}
-            />
-            <div style={css("position:relative;display:flex;flex-direction:column;gap:6px")}>
-              <h1 style={css("margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em;color:#fff")}>Cá nhân</h1>
-              <span style={css("font-size:13.5px;font-weight:500;color:#DCEBFA")}>Quản lý thông tin và điểm thưởng</span>
-            </div>
+    <Page className="qp-page">
+      {hero("Quản lý thông tin và điểm thưởng")}
+      <QpBody className="qp-body--float">
+        <div className="qp-card qp-profile">
+          <div className="qp-profile__head qp-profile__head--line">
+            <span className="qp-avatar">
+              {citizen.avatar ? <img src={citizen.avatar} alt="" /> : <QpIcon name="user" size={30} color={QP.deep} />}
+            </span>
+            <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
+              <b className="qp-profile__name">{citizen.displayName || "Công dân"}</b>
+              <span className="qp-profile__meta">ID Zalo: {citizen.zaloUserId}</span>
+              <span className="qp-profile__meta">SĐT: {citizen.phone || "Chưa liên kết"}</span>
+            </span>
           </div>
+          <button type="button" className="qp-pbtn qp-pbtn--orange" onClick={() => navigate("/tich-diem")}>
+            <QpTile icon="medal" tone="orange" size={32} radius={10} />
+            <span className="qp-pbtn__t">
+              {citizen.tier ? citizen.tier.name : "Chưa xếp hạng"}
+              {citizen.points != null && <span className="qp-pbtn__s"> · {citizen.points} điểm</span>}
+            </span>
+            <QpIcon name="chevron" size={18} color={QP.orangeText} sw={2.4} />
+          </button>
+          <button type="button" className="qp-pbtn" onClick={openVillages}>
+            <QpTile icon="pin" tone="orange" size={32} radius={10} />
+            <span className="qp-pbtn__t">{citizen.village ? citizen.village.name : "Chọn thôn/tổ"}</span>
+            <QpIcon name="chevdown" size={18} color={QP.deep2} sw={2.4} />
+          </button>
+        </div>
 
-          <div className="ns-card ns-rs" style={css("position:relative;z-index:2;margin:-62px 16px 0;padding:18px")}>
-            <div style={css("display:flex;align-items:center;gap:14px")}>
-              <span className="ns-ph">
-                {citizen.avatar ? <img src={citizen.avatar} alt="" /> : <XIcon name="user" size={32} />}
-              </span>
-              <span style={css("flex:1;min-width:0;display:flex;flex-direction:column;gap:3px")}>
-                <b style={css("font-size:17px;font-weight:800;color:#0B2540")}>{citizen.displayName || "Công dân"}</b>
-                <span className="ns-cap">ID Zalo: {citizen.zaloUserId}</span>
-                <span className="ns-cap">SĐT: {citizen.phone || "Chưa liên kết"}</span>
-              </span>
-            </div>
-            <div style={css("margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px")}>
-              <button type="button" className="ns-rankpill" onClick={() => navigate("/tich-diem")}>
-                <Icon3 name={rankIcon} />
-                {citizen.tier ? citizen.tier.name : "Chưa xếp hạng"}
-                <svg className="ns-sv" viewBox="0 0 24 24" width="16" height="16" style={css("width:16px;height:16px")}>
-                  <path d="M9 6l6 6-6 6" />
-                </svg>
-              </button>
-              <button type="button" className="ns-fld" onClick={openVillages} style={css("flex:1;min-height:44px")}>
-                <XIcon name="pin" size={18} />
-                <span style={css("flex:1;font-size:13px;text-align:left")}>
-                  {citizen.village ? citizen.village.name : "Chọn thôn/tổ"}
-                </span>
-                <svg className="ns-sv" viewBox="0 0 24 24" width="16" height="16" style={css("color:#8196AD")}>
-                  <path d="M6 9l6 6 6-6" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          {oaId && (
-            <div style={css("padding:14px 16px 0")}>
-              <div
-                className="ns-rs"
-                style={css(
-                  `animation-delay:.08s;display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;border-radius:24px;color:#fff;${
-                    citizen.followedOA
-                      ? "background:linear-gradient(120deg,#0E6B4B,#1FA36B);box-shadow:0 16px 30px -18px #0E6B4B"
-                      : "background:linear-gradient(120deg,#0A2F5E,#1666B0);box-shadow:0 16px 30px -18px #0A2F5E"
-                  }`
-                )}
-              >
-                <span style={css("flex:0 0 44px;height:44px;border-radius:15px;background:rgba(255,255,255,.18);display:grid;place-items:center")}>
-                  <XIcon name="chat" size={24} />
-                </span>
-                <span style={css("flex:1;font-size:13.5px;font-weight:700;line-height:1.35")}>
-                  {citizen.followedOA ? "Đã quan tâm" : "Chưa quan tâm"} Zalo OA {n.office}
-                </span>
-                <button
-                  type="button"
-                  className="ns-oab"
-                  onClick={toggleFollow}
-                  style={css("background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4)")}
-                >
-                  {citizen.followedOA ? "Bỏ quan tâm" : "Quan tâm"}
-                </button>
-              </div>
-            </div>
-          )}
-
-          <div style={css("padding:14px 16px 0")}>
-            <div className="ns-card ns-rs" style={css("animation-delay:.14s;padding:16px 18px")}>
-              <div className="ns-lab">Mã giới thiệu của tôi</div>
-              <div style={css("display:flex;align-items:center;justify-content:space-between;margin-top:6px")}>
-                <b style={css("font-family:'Space Grotesk',sans-serif;font-size:30px;letter-spacing:.08em;color:#0F4C93")}>
-                  {citizen.referralCode}
-                </b>
-                <button type="button" className="ns-chip" onClick={copyCode} style={css("background:#EAF2FC")}>
-                  <XIcon name="copy" size={16} />
-                  <span>Sao chép</span>
-                </button>
-              </div>
-              <div className="ns-cap" style={css("margin-top:4px")}>
-                Mời người thân dùng {n.appName} để cùng nhận điểm thưởng
-              </div>
-            </div>
-          </div>
-
-          <div style={css("padding:14px 16px 0")}>
-            <div className="ns-card ns-rs" style={css("animation-delay:.2s;overflow:hidden")}>
-              <button type="button" className="ns-row" onClick={share}>
-                <span className="ns-gi y"><XIcon name="send" size={24} /></span>
-                <span style={css("flex:1;display:flex;flex-direction:column")}>
-                  <span className="ns-nm">Chia sẻ Mini App</span>
-                  <span className="ns-sb">Mời người thân cùng sử dụng</span>
-                </span>
-                <span className="ns-beta" style={css("background:#DCF3E6;color:#18633F")}>+{referrerPoints} điểm</span>
-              </button>
-              <button
-                type="button"
-                className="ns-row"
-                onClick={() => {
-                  setReferralError("");
-                  setReferralSheet(true);
-                }}
-              >
-                <span className="ns-gi b"><XIcon name="adduser" size={24} /></span>
-                <span style={css("flex:1;display:flex;flex-direction:column")}>
-                  <span className="ns-nm">Nhập mã giới thiệu ứng dụng</span>
-                  {citizen.referredBy && <span className="ns-sb">Bạn đã nhập mã giới thiệu</span>}
-                </span>
-                <Chevron />
-              </button>
-              <button type="button" className="ns-row" onClick={() => navigate("/phan-anh-cua-toi")}>
-                <span className="ns-gi o"><XIcon name="megaphone" size={24} /></span>
-                <span className="ns-nm" style={css("flex:1")}>Phản ánh của bạn</span>
-                <Chevron />
-              </button>
-              <button type="button" className="ns-row" onClick={pin}>
-                <span className="ns-gi v"><XIcon name="pin" size={24} /></span>
-                <span style={css("flex:1;display:flex;flex-direction:column")}>
-                  <span className="ns-nm">Ghim ứng dụng ra màn hình</span>
-                  <span className="ns-sb">Thêm lối tắt vào màn hình chính</span>
-                </span>
-                <Chevron />
-              </button>
-              <button type="button" className="ns-row" onClick={() => navigate("/tich-diem", { state: { tab: "the-le" } })}>
-                <span className="ns-gi s"><XIcon name="info" size={24} /></span>
-                <span className="ns-nm" style={css("flex:1")}>Giới thiệu chung</span>
-                <Chevron />
-              </button>
-            </div>
-          </div>
-
-          <div style={css("padding:14px 16px 110px")}>
-            <button type="button" className="ns-bt o" style={css("width:100%")} onClick={relink} disabled={busy}>
-              <XIcon name="refresh" size={20} />
-              Liên kết lại
+        {oaId && (
+          <div className="qp-oabar">
+            <QpPng name="chat" size={44} radius={12} />
+            <span className="qp-oabar__t">
+              {citizen.followedOA ? "Đã quan tâm" : "Chưa quan tâm"} Zalo OA {n.office}
+            </span>
+            <button type="button" className={`qp-oabar__btn${citizen.followedOA ? "" : " is-cta"}`} onClick={toggleFollow}>
+              {citizen.followedOA ? "Bỏ quan tâm" : "Quan tâm"}
             </button>
           </div>
+        )}
+
+        <div className="qp-card qp-pad qp-refcode">
+          <span className="qp-refcode__lab">Mã giới thiệu của tôi</span>
+          <div className="qp-refcode__row">
+            <b className="qp-refcode__code">{citizen.referralCode}</b>
+            <button type="button" className="qp-refcode__copy" onClick={copyCode}>
+              <QpIcon name="copy" size={18} color={QP.deep2} />
+              Sao chép
+            </button>
+          </div>
+          <span className="qp-row__sub">Mời người thân dùng {n.appName} để cùng nhận điểm thưởng.</span>
         </div>
-      </div>
+
+        <div className="qp-card qp-list">
+          <button type="button" className="qp-row" onClick={share}>
+            <QpTile icon="share" tone="orange" size={44} />
+            <span className="qp-row__text">
+              <span className="qp-row__title">Chia sẻ Mini App</span>
+              <span className="qp-row__sub">Mời người thân cùng sử dụng</span>
+            </span>
+            <span className="qp-pill qp-pill--orange">+{referrerPoints} điểm</span>
+          </button>
+          <button
+            type="button"
+            className="qp-row"
+            onClick={() => {
+              setReferralError("");
+              setReferralSheet(true);
+            }}
+          >
+            <QpTile icon="userplus" tone="green" size={44} />
+            <span className="qp-row__text">
+              <span className="qp-row__title">Nhập mã giới thiệu ứng dụng</span>
+              {citizen.referredBy && <span className="qp-row__sub">Bạn đã nhập mã giới thiệu</span>}
+            </span>
+            <QpIcon name="chevron" size={20} color="#8A9A7A" sw={2.2} />
+          </button>
+          <button type="button" className="qp-row" onClick={() => navigate("/phan-anh-cua-toi")}>
+            <QpPng name="megaphone" size={44} radius={14} />
+            <span className="qp-row__text">
+              <span className="qp-row__title">Phản ánh của bạn</span>
+            </span>
+            <QpIcon name="chevron" size={20} color="#8A9A7A" sw={2.2} />
+          </button>
+          <button type="button" className="qp-row" onClick={pin}>
+            <QpTile icon="pushpin" tone="green" size={44} />
+            <span className="qp-row__text">
+              <span className="qp-row__title">Ghim ứng dụng ra màn hình</span>
+              <span className="qp-row__sub">Thêm lối tắt vào màn hình chính</span>
+            </span>
+            <QpIcon name="chevron" size={20} color="#8A9A7A" sw={2.2} />
+          </button>
+          <button type="button" className="qp-row" onClick={() => navigate("/tich-diem", { state: { tab: "the-le" } })}>
+            <QpTile icon="info" tone="leaf" size={44} />
+            <span className="qp-row__text">
+              <span className="qp-row__title">Giới thiệu chung</span>
+            </span>
+            <QpIcon name="chevron" size={20} color="#8A9A7A" sw={2.2} />
+          </button>
+        </div>
+
+        <QpButton variant="ghost" icon="refresh" onClick={relink} disabled={busy}>
+          Liên kết lại
+        </QpButton>
+      </QpBody>
 
       {toast && <div className="ns-toast">{toast}</div>}
 
@@ -534,9 +430,7 @@ const CitizenPage = () => {
               >
                 <span>{v.ten}</span>
                 {citizen.village?.id === v._id && (
-                  <svg className="ns-sv" viewBox="0 0 24 24" width="20" height="20" style={css("color:#1F7FD0")}>
-                    <path d="M5 12.5l4.5 4.5L19 7.5" />
-                  </svg>
+                  <QpIcon name="check" size={20} color={QP.deep} sw={2.6} />
                 )}
               </button>
             ))}
@@ -547,7 +441,7 @@ const CitizenPage = () => {
       <Sheet visible={referralSheet} onClose={() => setReferralSheet(false)} autoHeight swipeToClose>
         <div className="ns-sheet">
           <div style={css("display:flex;align-items:center;gap:12px")}>
-            <span className="ns-gi b"><XIcon name="adduser" size={24} /></span>
+            <QpTile icon="userplus" tone="green" size={44} />
             <h2 style={css("margin:0;font-size:18px;font-weight:800")}>Nhập mã giới thiệu</h2>
           </div>
           <p className="ns-sheet__desc">Nhập mã của người đã mời bạn để cả hai cùng nhận điểm thưởng.</p>

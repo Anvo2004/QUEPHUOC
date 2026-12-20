@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { scanQRCode } from "zmp-sdk/apis";
 import Icon from "./icon.jsx";
+import { QpIcon, QP } from "./qp/qp.jsx";
 import API_BASE_URL from "../data/api-config.js";
 import { openExternal } from "../utils/open-external.js";
 
@@ -122,26 +123,20 @@ const HomeSearch = () => {
   }
 
   return (
-    <div className="ns-search" ref={boxRef}>
-      <label className="ns-glass ns-search__box">
-        <svg className="ns-sv" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-          <circle cx="10.5" cy="10.5" r="6.5" />
-          <path d="M15.5 15.5L20 20" />
-        </svg>
+    <div className="qp-hs" ref={boxRef}>
+      <label className="qp-hs__box">
+        <QpIcon name="search" size={20} color={QP.muted} />
         <input
+          type="search"
+          aria-label="Tìm kiếm"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => setFocused(true)}
           placeholder="Tìm dịch vụ, thủ tục, thông báo…"
         />
       </label>
-      <button type="button" className="ns-qrb" aria-label="Quét mã QR" onClick={handleScanQR}>
-        <svg className="ns-sv" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-          <rect x="4" y="4" width="6.5" height="6.5" rx="1.3" />
-          <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.3" />
-          <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.3" />
-          <path d="M14 14h2.5v2.5H14zM19.5 14v.01M14 19.5h2.5M19.5 17v3.5" />
-        </svg>
+      <button type="button" className="qp-hs__qr" aria-label="Quét mã QR" onClick={handleScanQR}>
+        <QpIcon name="qr" size={24} color="#FFFFFF" />
       </button>
 
       {focused && q && (

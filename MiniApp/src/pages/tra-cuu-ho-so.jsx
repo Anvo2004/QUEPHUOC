@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { Page, Header, Box } from "zmp-ui";
+import { Page, Box } from "zmp-ui";
+import { QpHero, QpBody } from "../components/qp/qp.jsx";
 import API_BASE_URL from "../data/api-config.js";
 import { useSite } from "../data/site-context.jsx";
-import HeroIcon from "../components/ns/hero-icon.jsx";
 
 function formatDate(iso) {
   if (!iso) return "—";
@@ -72,16 +72,9 @@ const TraCuuHoSoPage = () => {
   };
 
   return (
-    <Page className="page-lookup">
-      <Header title="Tra cứu hồ sơ TTHC" />
-
-      <div className="lookup-hero">
-        <span className="lookup-hero__icon"><HeroIcon e="📊" /></span>
-        <div className="lookup-hero__title">Tra cứu hồ sơ TTHC</div>
-        <div className="lookup-hero__desc">
-          Kiểm tra tiến độ xử lý hồ sơ thủ tục hành chính đã nộp tại {n.phrase}
-        </div>
-      </div>
+    <Page className="qp-page page-lookup">
+      <QpHero png="foldersearch" title="Tra cứu hồ sơ TTHC" desc={<>Kiểm tra tiến độ xử lý hồ sơ thủ tục hành chính đã nộp tại {n.phrase}</>} />
+      <QpBody>
 
       <Box className="section">
         <form className="lookup-form" onSubmit={handleSubmit}>
@@ -156,6 +149,7 @@ const TraCuuHoSoPage = () => {
           </div>
         )}
       </Box>
+      </QpBody>
     </Page>
   );
 };

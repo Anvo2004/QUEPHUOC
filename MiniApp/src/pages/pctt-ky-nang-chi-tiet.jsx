@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Page, Header } from "zmp-ui";
+import { Page } from "zmp-ui";
+import { QpHero, QpBody, QpLoading } from "../components/qp/qp.jsx";
 import API_BASE_URL from "../data/api-config.js";
 
 const PcttKyNangChiTietPage = () => {
@@ -16,9 +17,11 @@ const PcttKyNangChiTietPage = () => {
 
   if (skills === null) {
     return (
-      <Page className="page-lookup">
-        <Header title="Kỹ năng PCTT" />
-        <div className="lookup-empty">Đang tải...</div>
+      <Page className="qp-page">
+        <QpHero png="learn" title="Kỹ năng PCTT" />
+        <QpBody>
+          <QpLoading />
+        </QpBody>
       </Page>
     );
   }
@@ -26,16 +29,19 @@ const PcttKyNangChiTietPage = () => {
 
   if (!skill) {
     return (
-      <Page className="page-lookup">
-        <Header title="Kỹ năng PCTT" />
-        <div className="warning-box">Không tìm thấy nội dung cho mục này.</div>
+      <Page className="qp-page">
+        <QpHero png="learn" title="Kỹ năng PCTT" />
+        <QpBody>
+          <div className="warning-box">Không tìm thấy nội dung cho mục này.</div>
+        </QpBody>
       </Page>
     );
   }
 
   return (
-    <Page className="page-pctt-detail">
-      <Header title={skill.label} />
+    <Page className="qp-page page-pctt-detail">
+      <QpHero png="learn" title={skill.label} desc="Kỹ năng phòng chống thiên tai" />
+      <QpBody>
       <div className="pctt-detail">
         {skill.videos.length > 0 && (
           <div className="pctt-detail__videos">
@@ -57,6 +63,7 @@ const PcttKyNangChiTietPage = () => {
           ))}
         </div>
       </div>
+      </QpBody>
     </Page>
   );
 };

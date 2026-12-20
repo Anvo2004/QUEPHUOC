@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Page, Header, Box } from "zmp-ui";
+import { Page, Box } from "zmp-ui";
+import { QpHero, QpBody } from "../components/qp/qp.jsx";
 import API_BASE_URL from "../data/api-config.js";
 import { useSite } from "../data/site-context.jsx";
-import HeroIcon from "../components/ns/hero-icon.jsx";
 
 function fmt(n, opts) {
   if (n === null || n === undefined) return null;
@@ -30,24 +30,19 @@ const DanSoPage = () => {
 
   if (loading) {
     return (
-      <Page className="page-lookup">
-        <Header title="Thông tin dân số" />
+      <Page className="qp-page page-lookup">
+        <QpHero png="users" title="Thông tin dân số" />
+        <QpBody>
         <div className="lookup-empty">Đang tải...</div>
+        </QpBody>
       </Page>
     );
   }
 
   return (
-    <Page className="page-lookup">
-      <Header title="Thông tin dân số" />
-
-      <div className="lookup-hero">
-        <span className="lookup-hero__icon"><HeroIcon e="👥" /></span>
-        <div className="lookup-hero__title">Thông tin Dân số</div>
-        <div className="lookup-hero__desc">
-          Số liệu thống kê dân số {n.phrase}
-        </div>
-      </div>
+    <Page className="qp-page page-lookup">
+      <QpHero png="users" title="Thông tin Dân số" desc={<>Số liệu thống kê dân số {n.phrase}</>} />
+      <QpBody>
 
       <Box className="section">
         <div className="section__title">📊 Tổng quan dân số</div>
@@ -180,6 +175,7 @@ const DanSoPage = () => {
           </div>
         )}
       </Box>
+      </QpBody>
     </Page>
   );
 };

@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Page, Header, Box } from "zmp-ui";
+import { Page, Box } from "zmp-ui";
+import { QpHero, QpBody } from "../components/qp/qp.jsx";
 import API_BASE_URL from "../data/api-config.js";
 import { openExternal } from "../utils/open-external.js";
 import Icon from "../components/icon.jsx";
 import { useSite } from "../data/site-context.jsx";
-import HeroIcon from "../components/ns/hero-icon.jsx";
 
 const MUC_DO_LABEL = { "3": "Mức độ 3", "4": "Mức độ 4 (trực tuyến toàn trình)" };
 
@@ -36,16 +36,9 @@ const ThuTucHanhChinhPage = () => {
   }, [q]);
 
   return (
-    <Page className="page-lookup">
-      <Header title="Thủ tục hành chính" />
-
-      <div className="lookup-hero">
-        <span className="lookup-hero__icon"><HeroIcon e="📋" /></span>
-        <div className="lookup-hero__title">Danh mục thủ tục hành chính</div>
-        <div className="lookup-hero__desc">
-          Xem trước giấy tờ cần chuẩn bị, thời gian xử lý trước khi đi làm thủ tục tại {n.phrase}
-        </div>
-      </div>
+    <Page className="qp-page page-lookup">
+      <QpHero png="filelist" title="Danh mục thủ tục hành chính" desc={<>Xem trước giấy tờ cần chuẩn bị, thời gian xử lý trước khi đi làm thủ tục tại {n.phrase}</>} />
+      <QpBody>
 
       <Box className="section">
         <input
@@ -132,6 +125,7 @@ const ThuTucHanhChinhPage = () => {
           </div>
         )}
       </Box>
+      </QpBody>
     </Page>
   );
 };

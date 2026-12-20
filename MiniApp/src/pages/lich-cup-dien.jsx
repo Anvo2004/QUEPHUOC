@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Page, Header, Box } from "zmp-ui";
+import { Page, Box } from "zmp-ui";
+import { QpHero, QpBody } from "../components/qp/qp.jsx";
 import API_BASE_URL from "../data/api-config.js";
 import { useSite } from "../data/site-context.jsx";
-import HeroIcon from "../components/ns/hero-icon.jsx";
 
 function formatDate(iso, fallbackStr = "") {
   if (!iso) return fallbackStr ? fallbackStr.split(" ")[1] || fallbackStr : "";
@@ -92,16 +92,9 @@ const LichCupDienPage = () => {
   }, []);
 
   return (
-    <Page className="page-lookup">
-      <Header title="Lịch cắt điện" />
-
-      <div className="lookup-hero">
-        <span className="lookup-hero__icon"><HeroIcon e="⚡" /></span>
-        <div className="lookup-hero__title">Lịch cắt điện</div>
-        <div className="lookup-hero__desc">
-          Thông tin lịch tạm ngừng cung cấp điện trên địa bàn {n.phrase} (nguồn: EVN CPC)
-        </div>
-      </div>
+    <Page className="qp-page page-lookup">
+      <QpHero png="calbolt" title="Lịch cắt điện" desc={<>Thông tin lịch tạm ngừng cung cấp điện trên địa bàn {n.phrase} (nguồn: EVN CPC)</>} />
+      <QpBody>
 
       <Box className="section">
         <div className="dien-filter">
@@ -173,6 +166,7 @@ const LichCupDienPage = () => {
           </div>
         )}
       </Box>
+      </QpBody>
     </Page>
   );
 };

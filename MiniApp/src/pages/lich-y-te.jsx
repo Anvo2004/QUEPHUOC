@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Page, Header, Box } from "zmp-ui";
+import { Page, Box } from "zmp-ui";
+import { QpHero, QpBody } from "../components/qp/qp.jsx";
 import API_BASE_URL from "../data/api-config.js";
 import { useSite } from "../data/site-context.jsx";
-import HeroIcon from "../components/ns/hero-icon.jsx";
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
 const now = new Date();
@@ -51,14 +51,9 @@ const LichYTePage = () => {
   }, [thang, nam]);
 
   return (
-    <Page className="page-lookup">
-      <Header title="Lịch y tế" />
-
-      <div className="lookup-hero">
-        <span className="lookup-hero__icon"><HeroIcon e="🏥" /></span>
-        <div className="lookup-hero__title">Lịch y tế</div>
-        <div className="lookup-hero__desc">Lịch khám bệnh, tiêm chủng trên địa bàn {n.phrase}</div>
-      </div>
+    <Page className="qp-page page-lookup">
+      <QpHero png="calmed" title="Lịch y tế" desc={<>Lịch khám bệnh, tiêm chủng trên địa bàn {n.phrase}</>} />
+      <QpBody>
 
       <Box className="section">
         <div className="dien-filter">
@@ -112,6 +107,7 @@ const LichYTePage = () => {
           </div>
         )}
       </Box>
+      </QpBody>
     </Page>
   );
 };

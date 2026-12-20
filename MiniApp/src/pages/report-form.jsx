@@ -5,15 +5,6 @@ import { getUserInfo, chooseImage, getLocation, getAccessToken, authorize } from
 import API_BASE_URL from "../data/api-config.js";
 import { isLinked, openCitizen } from "../data/citizen.js";
 import { useSite } from "../data/site-context.jsx";
-// Font Nunito của bản thiết kế, tự host (WebView Zalo chặn Google Fonts).
-import "@fontsource/nunito/vietnamese-600.css";
-import "@fontsource/nunito/vietnamese-700.css";
-import "@fontsource/nunito/vietnamese-800.css";
-import "@fontsource/nunito/vietnamese-900.css";
-import "@fontsource/nunito/latin-600.css";
-import "@fontsource/nunito/latin-700.css";
-import "@fontsource/nunito/latin-800.css";
-import "@fontsource/nunito/latin-900.css";
 import "../css/report-form.css";
 
 const PHONE_RE = /^(0|\+84)[3-9]\d{8}$/;

@@ -43,3 +43,28 @@ export const HeroScene = () => <PhotoScene start={0} edge={24} />;
 
 // Trang Dịch vụ / Liên hệ / Công dân: hero thấp hơn, bắt đầu ảnh khác cho đỡ lặp.
 export const HeroSceneSmall = () => <PhotoScene start={1} edge={16} />;
+
+// Bộ giao diện "Quế Phước Số – Giao diện mới": cùng trình chiếu ảnh xã, phủ lớp xanh
+// lá #8CC63F đậm ở trên (chữ xanh đậm vẫn đọc rõ) nhạt dần xuống dưới để thấy ảnh.
+// Không có mép cong — viền núi + thân trang bo góc của .qp-hero lo phần đó. CSS: qp.css.
+export const QpPhotoScene = ({ start = 0 }) => {
+  const [active, setActive] = useState(start % PHOTOS.length);
+
+  useEffect(() => {
+    const t = setInterval(() => setActive((i) => (i + 1) % PHOTOS.length), INTERVAL_MS);
+    return () => clearInterval(t);
+  }, []);
+
+  return (
+    <div className="qp-photo" aria-hidden="true">
+      {PHOTOS.map((src, i) => (
+        <div
+          key={src}
+          className={`qp-photo__img${i === active ? " is-on" : ""}`}
+          style={{ backgroundImage: `url(${src})` }}
+        />
+      ))}
+      <div className="qp-photo__shade" />
+    </div>
+  );
+};

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Page, Header, Box } from "zmp-ui";
+import { Page, Box } from "zmp-ui";
+import { QpHero, QpBody } from "../components/qp/qp.jsx";
 import API_BASE_URL from "../data/api-config.js";
-import HeroIcon from "../components/ns/hero-icon.jsx";
 import {
   TRO_CAP_CATEGORIES,
   statusOf,
@@ -96,16 +96,9 @@ const ThongBaoPage = () => {
   }, []);
 
   return (
-    <Page className="page-lookup">
-      <Header title="Thông báo" />
-
-      <div className="lookup-hero">
-        <span className="lookup-hero__icon"><HeroIcon e="🔔" /></span>
-        <div className="lookup-hero__title">Thông báo</div>
-        <div className="lookup-hero__desc">
-          Thông báo nhận tiền trợ cấp xã hội hàng tháng và các thông báo khác của xã
-        </div>
-      </div>
+    <Page className="qp-page page-lookup">
+      <QpHero png="megaphone" title="Thông báo" desc="Thông báo nhận tiền trợ cấp xã hội hàng tháng và các thông báo khác của xã" />
+      <QpBody>
 
       <Box className="section">
         <div className="tabs-underline">
@@ -321,6 +314,7 @@ const ThongBaoPage = () => {
           </div>
         )}
       </Box>
+      </QpBody>
     </Page>
   );
 };

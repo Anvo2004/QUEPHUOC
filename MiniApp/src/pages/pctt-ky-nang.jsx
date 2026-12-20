@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Page, Header, Box } from "zmp-ui";
-import API_BASE_URL from "../data/api-config.js";
+import { Page, Box } from "zmp-ui";
+import { QpHero, QpBody } from "../components/qp/qp.jsx";
 import HeroIcon from "../components/ns/hero-icon.jsx";
+import API_BASE_URL from "../data/api-config.js";
 
 const PcttKyNangPage = () => {
   const navigate = useNavigate();
@@ -16,16 +17,9 @@ const PcttKyNangPage = () => {
   }, []);
 
   return (
-    <Page className="page-lookup">
-      <Header title="Kỹ năng PCTT" />
-
-      <div className="lookup-hero">
-        <span className="lookup-hero__icon"><HeroIcon e="🎓" /></span>
-        <div className="lookup-hero__title">Kỹ năng PCTT</div>
-        <div className="lookup-hero__desc">
-          Infographic và video hướng dẫn kỹ năng phòng chống thiên tai theo từng loại hình
-        </div>
-      </div>
+    <Page className="qp-page page-lookup">
+      <QpHero png="learn" title="Kỹ năng PCTT" desc="Infographic và video hướng dẫn kỹ năng phòng chống thiên tai theo từng loại hình" />
+      <QpBody>
 
       <Box className="section">
         <div className="quick-links">
@@ -42,6 +36,7 @@ const PcttKyNangPage = () => {
           ))}
         </div>
       </Box>
+      </QpBody>
     </Page>
   );
 };

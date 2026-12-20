@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Page, Header } from "zmp-ui";
+import { Page } from "zmp-ui";
+import { QpHero, QpBody, QpButton, QpIcon, QpPng, QP } from "../components/qp/qp.jsx";
 import { openExternal } from "../utils/open-external.js";
-import { css } from "../components/ns/ns-util.js";
 
 // ============================================================
 // Trợ lý Công dân số = chatbot Chative ("Danang AI"), nhúng bằng đoạn mã
@@ -44,7 +44,7 @@ function ensureChativeLoaded() {
     style.textContent = [
       "body:not(.cti-show) [data-cti-root],body:not(.cti-show) iframe[data-cti-id]{display:none!important}",
       // Trang Trợ lý: ẩn thanh tab dưới để bong bóng chat không đè lên.
-      "body.cti-show .ns-bar{display:none!important}",
+      "body.cti-show .qp-nav{display:none!important}",
     ].join("");
     document.head.appendChild(style);
   }
@@ -95,49 +95,40 @@ const AssistantPage = () => {
   }, []);
 
   return (
-    <Page className="ns-page">
-      <Header title="Trợ lý Công dân số" />
-      <div className="ns-root" style={css("min-height:auto;padding:calc(var(--zaui-safe-area-inset-top,0px) + 44px + 16px) 16px 140px")}>
-        <div
-          className="ns-card"
-          style={css("padding:22px 20px;background:linear-gradient(160deg,#0F4C93,#1F7FD0);color:#fff")}
-        >
-          <div style={css("font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#CFE3F8")}>
-            Danang AI
-          </div>
-          <h2 style={css("margin:8px 0 6px;font-size:22px;font-weight:800;line-height:1.2;color:#fff")}>
-            Xin chào! Bạn cần hỗ trợ gì?
-          </h2>
-          <p style={css("margin:0;font-size:13.5px;line-height:1.5;color:#DCEBFA")}>
-            Trợ lý số trả lời tự động 24/7, có thể chuyển sang cán bộ hỗ trợ khi cần.
-          </p>
-          <button
-            type="button"
-            className="ns-btn"
-            style={css("display:block;width:100%;margin-top:18px;text-align:center;background:#fff;color:#0F4C93")}
-            onClick={() => openExternal(CHATIVE_PAGE)}
-          >
+    <Page className="qp-page">
+      <QpHero png="sparkle" title="Trợ lý Công dân số" desc="Hỏi đáp thủ tục, dịch vụ công mọi lúc." />
+      <QpBody>
+        <div className="qp-ai">
+          <span className="qp-ai__eyebrow">Danang AI</span>
+          <h2 className="qp-ai__title">Xin chào! Bạn cần hỗ trợ gì?</h2>
+          <p className="qp-ai__desc">Trợ lý số trả lời tự động 24/7, có thể chuyển sang cán bộ hỗ trợ khi cần.</p>
+          <QpButton icon="chat" onClick={() => openExternal(CHATIVE_PAGE)}>
             Bắt đầu trò chuyện
-          </button>
+          </QpButton>
         </div>
 
-        <div className="ns-card" style={css("margin-top:14px;padding:18px 20px")}>
-          <div style={css("font-size:15px;font-weight:700;color:#0B2540")}>Bạn có thể hỏi về</div>
-          <ul style={css("margin:10px 0 0;padding-left:18px;font-size:13.5px;line-height:1.6;color:#3A5573")}>
-            {TOPICS.map((topic) => (
-              <li key={topic}>{topic}</li>
-            ))}
-          </ul>
+        <div className="qp-card qp-list">
+          <div className="qp-ai__lab">Bạn có thể hỏi về</div>
+          {TOPICS.map((topic) => (
+            <button key={topic} type="button" className="qp-row" onClick={() => openExternal(CHATIVE_PAGE)}>
+              <QpPng name="chat" size={44} radius={13} />
+              <span className="qp-row__text">
+                <span className="qp-row__title">{topic}</span>
+              </span>
+              <QpIcon name="arrow" size={20} color={QP.orange} sw={2.4} />
+            </button>
+          ))}
         </div>
 
-        <p style={css("margin:16px 4px 0;font-size:12.5px;line-height:1.5;color:#6B819A")}>
-          {ready
-            ? "Bạn cũng có thể bấm biểu tượng chat ở góc dưới màn hình. "
-            : ""}
-          Lần đầu trò chuyện, trợ lý sẽ hỏi tên và email để tiện liên hệ lại. Câu trả lời của AI
-          có thể chưa chính xác — với thủ tục quan trọng, vui lòng liên hệ trực tiếp UBND xã.
+        <p className="qp-note">
+          <QpIcon name="info" size={16} color={QP.muted} style={{ marginTop: 1 }} />
+          <span>
+            {ready ? "Bạn cũng có thể bấm biểu tượng chat ở góc dưới màn hình. " : ""}
+            Lần đầu trò chuyện, trợ lý sẽ hỏi tên và email để tiện liên hệ lại. Câu trả lời của AI có thể chưa
+            chính xác — với thủ tục quan trọng, vui lòng liên hệ trực tiếp UBND xã.
+          </span>
         </p>
-      </div>
+      </QpBody>
     </Page>
   );
 };

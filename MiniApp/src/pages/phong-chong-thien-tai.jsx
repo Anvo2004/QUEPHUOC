@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Page, Header, Box } from "zmp-ui";
+import { Page, Box } from "zmp-ui";
+import { QpHero, QpBody } from "../components/qp/qp.jsx";
+import HeroIcon from "../components/ns/hero-icon.jsx";
 import API_BASE_URL from "../data/api-config.js";
 import { openExternal } from "../utils/open-external.js";
 import { useSite } from "../data/site-context.jsx";
-import HeroIcon from "../components/ns/hero-icon.jsx";
 
 const PhongChongThienTaiPage = () => {
   const { names: n } = useSite();
@@ -30,16 +31,9 @@ const PhongChongThienTaiPage = () => {
   };
 
   return (
-    <Page className="page-lookup">
-      <Header title="Phòng chống thiên tai" />
-
-      <div className="lookup-hero">
-        <span className="lookup-hero__icon"><HeroIcon e="🌪️" /></span>
-        <div className="lookup-hero__title">Phòng chống thiên tai</div>
-        <div className="lookup-hero__desc">
-          Thông tin, kỹ năng và cảnh báo phòng chống thiên tai cho người dân {n.phrase}
-        </div>
-      </div>
+    <Page className="qp-page page-lookup">
+      <QpHero png="storm" title="Phòng chống thiên tai" desc={<>Thông tin, kỹ năng và cảnh báo phòng chống thiên tai cho người dân {n.phrase}</>} />
+      <QpBody>
 
       <Box className="section">
         <div className="quick-links">
@@ -63,6 +57,7 @@ const PhongChongThienTaiPage = () => {
           </div>
         )}
       </Box>
+      </QpBody>
     </Page>
   );
 };

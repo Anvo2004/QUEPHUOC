@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Page, Header, Box } from "zmp-ui";
+import { Page } from "zmp-ui";
+import { useNavigate } from "react-router-dom";
 import { getAccessToken } from "zmp-sdk/apis";
 import API_BASE_URL from "../data/api-config.js";
 import { useSite } from "../data/site-context.jsx";
+import { QpHero, QpBody, QpSegment, QpIcon, QpButton, QpFieldIcon, QpEmpty, QpLoading, QP } from "../components/qp/qp.jsx";
 
 // Backend nhận diện người dùng qua access token Zalo, không qua userId client
 // tự khai — nên trang này luôn chỉ thấy phản ánh của chính mình.
@@ -34,7 +36,19 @@ function deadlineText(deadline, status) {
   return { text: `còn ${days} ngày`, late: false };
 }
 
+// Icon nét theo tên lĩnh vực thật (danh mục lấy từ /api/public/categories).
+function categoryIcon(name = "") {
+  const v = name.toLowerCase();
+  if (/giao thông|hạ tầng|đường/.test(v)) return "cone";
+  if (/môi trường|rác|cây/.test(v)) return "leaf";
+  if (/y tế|sức khỏe/.test(v)) return "medplus";
+  if (/giáo dục|trường/.test(v)) return "learn";
+  if (/an ninh|trật tự/.test(v)) return "shield";
+  return "dots";
+}
+
 const MyReportsPage = () => {
+  const navigate = useNavigate();
   const { names: n } = useSite();
   const [tab, setTab] = useState("mine"); // "mine" | "code"
   const [reports, setReports] = useState([]);
@@ -113,20 +127,20 @@ const MyReportsPage = () => {
       {renderTimeline(item.timeline)}
 
       <div className="my-reports__block">
-        <div className="my-reports__block-title">📝 Nội dung đã gửi</div>
+        <div className="my-reports__block-title">Nội dung đã gửi</div>
         <p className="my-reports__block-text">{item.content}</p>
       </div>
 
       {item.address && (
         <div className="my-reports__block">
-          <div className="my-reports__block-title">📍 Địa chỉ</div>
+          <div className="my-reports__block-title">Địa chỉ</div>
           <p className="my-reports__block-text">{item.address}</p>
         </div>
       )}
 
       {item.imageUrls.length > 0 && (
         <div className="my-reports__block">
-          <div className="my-reports__block-title">🖼️ Ảnh đính kèm</div>
+          <div className="my-reports__block-title">Ảnh đính kèm</div>
           <div className="my-reports__images">
             {item.imageUrls.map((url) => (
               <img key={url} src={url} alt="Ảnh phản ánh" />
@@ -155,115 +169,133 @@ const MyReportsPage = () => {
     </div>
   );
 
+  // Thanh tiến độ ngang của thẻ (theo thiết kế): bước có thời gian = đã xong (xanh),
+  // bước kế tiếp khi chưa trả lời = đang xử lý (vòng cam), còn lại xám.
+  const renderStepper = (item) => {
+    const steps = item.timeline || [];
+    if (steps.length === 0) return null;
+    const doneCount = steps.filter((st) => st.at).length;
+    const current = item.status === "answered" ? -1 : doneCount;
+    const pct = steps.length > 1 ? (Math.max(doneCount - 1, 0) / (steps.length - 1)) * (100 - 100 / steps.length) : 0;
+    return (
+      <ol className="qp-steps" aria-label="Tiến độ xử lý">
+        <li aria-hidden="true" className="qp-steps__track" style={{ left: `${50 / steps.length}%`, right: `${50 / steps.length}%` }} />
+        <li aria-hidden="true" className="qp-steps__fill" style={{ left: `${50 / steps.length}%`, width: `${pct}%` }} />
+        {steps.map((st, i) => {
+          const state = st.at ? "done" : i === current ? "now" : "todo";
+          return (
+            <li key={st.key} className={`qp-steps__it is-${state}`}>
+              <span className="qp-steps__dot">{state === "done" && <QpIcon name="check" size={14} color={QP.inkGreen} sw={3} />}</span>
+              <span className="qp-steps__lb">{st.label}</span>
+            </li>
+          );
+        })}
+      </ol>
+    );
+  };
+
   const renderCard = (item, isOpen, onToggle) => {
     const dl = deadlineText(item.deadline, item.status);
     return (
-      <div key={item.id} className="my-reports__card">
-        <button type="button" className="my-reports__card-head" onClick={onToggle}>
-          <div className="my-reports__card-top">
-            <span className="my-reports__code">
-              {item.code ? `#${item.code}` : "chờ mã 1022"}
-            </span>
-            <span className={`my-reports__badge ${STATUS_CLASS[item.status]}`}>
+      <article key={item.id} className="qp-card qp-report">
+        <button type="button" className="qp-report__head" onClick={onToggle} aria-expanded={isOpen}>
+          <div className="qp-report__top">
+            <span className="qp-report__code">{item.code ? `#${item.code}` : "Chờ mã 1022"}</span>
+            <span className={`qp-pill ${item.status === "answered" ? "" : item.status === "processing" ? "qp-pill--orange" : ""}`}>
+              <i className="qp-pill__dot" />
               {item.statusLabel}
             </span>
           </div>
-
-          <div className="my-reports__title">{item.title || item.content}</div>
-
-          <div className="my-reports__meta">
+          <h2 className="qp-report__title">{item.title || item.content}</h2>
+          <div className="qp-report__meta">
             {item.category && (
               <span>
-                {item.category.icon} {item.category.name}
+                <QpIcon name={categoryIcon(item.category.name)} size={16} color={QP.deep} />
+                {item.category.name}
               </span>
             )}
             <span>{formatDate(item.createdAt)}</span>
-            {dl && <span className={dl.late ? "my-reports__deadline--late" : ""}>{dl.text}</span>}
-            <span className="my-reports__chevron">{isOpen ? "▲" : "▼"}</span>
+            <QpIcon name="chevdown" size={18} color={QP.muted} style={{ marginLeft: "auto", transform: isOpen ? "rotate(180deg)" : "none" }} />
           </div>
+          {dl && (
+            <span className={`qp-pill ${dl.late ? "qp-pill--orange" : "qp-pill--gray"}`} style={{ alignSelf: "flex-start" }}>
+              <QpIcon name="clock" size={14} color={dl.late ? "#A1420A" : QP.muted} sw={2.2} />
+              {dl.text.charAt(0).toUpperCase() + dl.text.slice(1)}
+            </span>
+          )}
+          {renderStepper(item)}
         </button>
 
         {isOpen && renderDetail(item)}
-      </div>
+      </article>
     );
   };
 
   return (
-    <Page className="page-my-reports">
-      <Header title="Phản ánh của tôi" />
-      <Box className="section">
-        <div className="my-reports__tabs">
-          <button
-            type="button"
-            className={`my-reports__tab ${tab === "mine" ? "my-reports__tab--active" : ""}`}
-            onClick={() => setTab("mine")}
-          >
-            Của tôi
-          </button>
-          <button
-            type="button"
-            className={`my-reports__tab ${tab === "code" ? "my-reports__tab--active" : ""}`}
-            onClick={() => setTab("code")}
-          >
-            Tra cứu theo mã
-          </button>
-        </div>
+    <Page className="qp-page page-my-reports">
+      <QpHero png="megaphone" title="Phản ánh của tôi" desc="Theo dõi tiến độ xử lý các phản ánh bạn đã gửi." />
+      <QpBody>
+        <QpSegment
+          options={[
+            { value: "mine", label: "Của tôi" },
+            { value: "code", label: "Tra cứu theo mã" },
+          ]}
+          value={tab}
+          onChange={setTab}
+          ariaLabel="Phản ánh của tôi"
+        />
 
         {tab === "code" && (
-          <div className="my-reports__code-lookup">
-            <div className="my-reports__code-lookup-row">
-              <input
-                type="text"
-                className="my-reports__code-input"
-                placeholder="Nhập mã phản ánh (VD: GY123456)"
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && searchByCode()}
-              />
-              <button type="button" className="my-reports__code-btn" onClick={searchByCode}>
-                🔍 Tra cứu
-              </button>
+          <>
+            <div className="qp-card qp-pad" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <div>
+                <label className="qp-label" htmlFor="lookup-code">Mã phản ánh</label>
+                <QpFieldIcon icon="search">
+                  <input
+                    id="lookup-code"
+                    type="text"
+                    className="qp-input"
+                    placeholder="VD: GY123456"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && searchByCode()}
+                  />
+                </QpFieldIcon>
+              </div>
+              <QpButton icon="search" onClick={searchByCode} disabled={!code.trim() || codeLoading}>
+                Tra cứu
+              </QpButton>
             </div>
 
-            {codeLoading && <div className="my-reports__state">Đang tra cứu…</div>}
-            {!codeLoading && codeError && (
-              <div className="my-reports__state my-reports__state--error">{codeError}</div>
-            )}
-            {!codeLoading &&
-              !codeError &&
-              codeResult &&
-              renderCard(codeResult, true, () => {})}
-          </div>
+            {codeLoading && <QpLoading text="Đang tra cứu…" />}
+            {!codeLoading && codeError && <QpEmpty tile={{ icon: "alert", tone: "orange" }} title={codeError} />}
+            {!codeLoading && !codeError && codeResult && renderCard(codeResult, true, () => {})}
+          </>
         )}
 
         {tab === "mine" && (
           <>
-            {loading && <div className="my-reports__state">Đang tải…</div>}
-
-            {!loading && error && (
-              <div className="my-reports__state my-reports__state--error">{error}</div>
-            )}
-
+            {loading && <QpLoading />}
+            {!loading && error && <QpEmpty tile={{ icon: "alert", tone: "orange" }} title={error} />}
             {!loading && !error && reports.length === 0 && (
-              <div className="my-reports__empty">
-                <div className="my-reports__empty-icon">📭</div>
-                <div className="my-reports__empty-title">Bạn chưa gửi phản ánh nào</div>
-                <div className="my-reports__empty-desc">
-                  Phản ánh gửi từ mục Góp ý sẽ hiện ở đây kèm tiến độ xử lý.
-                </div>
-              </div>
+              <QpEmpty
+                tile={{ icon: "inbox", tone: "green" }}
+                title="Bạn chưa gửi phản ánh nào"
+                desc="Phản ánh gửi từ mục Phản ánh sẽ hiện ở đây kèm tiến độ xử lý."
+              />
             )}
-
             {!loading &&
               !error &&
               reports.map((item) =>
-                renderCard(item, openId === item.id, () =>
-                  setOpenId(openId === item.id ? null : item.id)
-                )
+                renderCard(item, openId === item.id, () => setOpenId(openId === item.id ? null : item.id))
               )}
           </>
         )}
-      </Box>
+
+        <QpButton icon="plus" onClick={() => navigate("/phan-anh")} style={{ marginTop: 8 }}>
+          Gửi phản ánh mới
+        </QpButton>
+      </QpBody>
     </Page>
   );
 };

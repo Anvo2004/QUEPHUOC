@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { Page, Header, Box } from "zmp-ui";
+import { Page, Box } from "zmp-ui";
+import { QpHero, QpBody } from "../components/qp/qp.jsx";
 import API_BASE_URL from "../data/api-config.js";
 import { openExternal } from "../utils/open-external.js";
 import { useSite } from "../data/site-context.jsx";
-import HeroIcon from "../components/ns/hero-icon.jsx";
 
 const VAN_BAN_CATEGORIES = [
   { key: "all", label: "Tất cả" },
@@ -52,16 +52,9 @@ const VanBanPage = () => {
   }, [activeCategory, q]);
 
   return (
-    <Page className="page-lookup">
-      <Header title="Văn bản - Chính sách" />
-
-      <div className="lookup-hero">
-        <span className="lookup-hero__icon"><HeroIcon e="📜" /></span>
-        <div className="lookup-hero__title">Văn bản - Chính sách</div>
-        <div className="lookup-hero__desc">
-          Tra cứu văn bản, quy định, chính sách mới ban hành của {n.phrase}
-        </div>
-      </div>
+    <Page className="qp-page page-lookup">
+      <QpHero png="filelist" title="Văn bản - Chính sách" desc={<>Tra cứu văn bản, quy định, chính sách mới ban hành của {n.phrase}</>} />
+      <QpBody>
 
       <Box className="section">
         <input
@@ -117,6 +110,7 @@ const VanBanPage = () => {
           </div>
         )}
       </Box>
+      </QpBody>
     </Page>
   );
 };

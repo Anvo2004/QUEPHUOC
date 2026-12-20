@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Page, Header, Box } from "zmp-ui";
+import { Page, Box } from "zmp-ui";
+import { QpHero, QpBody } from "../components/qp/qp.jsx";
 import API_BASE_URL from "../data/api-config.js";
 import CardMedia from "../components/card-media.jsx";
 import DetailSheet from "../components/detail-sheet.jsx";
 import { openExternal } from "../utils/open-external.js";
-import HeroIcon from "../components/ns/hero-icon.jsx";
 
 const VanHoaPage = () => {
   const [vanHoa, setVanHoa] = useState(null);
@@ -21,9 +21,11 @@ const VanHoaPage = () => {
 
   if (loading) {
     return (
-      <Page className="page-culture">
-        <Header title="Văn hóa - Nghệ thuật" />
+      <Page className="qp-page page-culture">
+        <QpHero png="gong" title="Văn hóa - Nghệ thuật" />
+        <QpBody>
         <div className="lookup-empty">Đang tải...</div>
+        </QpBody>
       </Page>
     );
   }
@@ -35,14 +37,9 @@ const VanHoaPage = () => {
   const tinTuc = Array.isArray(VAN_HOA.tinTuc) ? VAN_HOA.tinTuc : [];
 
   return (
-    <Page className="page-culture">
-      <Header title="Văn hóa - Nghệ thuật" />
-
-      <div className="culture-hero">
-        <span className="culture-hero__icon"><HeroIcon e="🏯" /></span>
-        <div className="culture-hero__title">{VAN_HOA.title}</div>
-        <div className="culture-hero__desc">{VAN_HOA.subtitle}</div>
-      </div>
+    <Page className="qp-page page-culture">
+      <QpHero png="gong" title={VAN_HOA.title} desc={VAN_HOA.subtitle} />
+      <QpBody>
 
       {/* Hoạt động văn hóa */}
       <Box className="section">
@@ -148,6 +145,7 @@ const VanHoaPage = () => {
       </Box>
 
       <DetailSheet item={selected} fallbackIcon="🏯" onClose={() => setSelected(null)} />
+      </QpBody>
     </Page>
   );
 };

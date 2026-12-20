@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { Page, Header, Box } from "zmp-ui";
+import { Page, Box } from "zmp-ui";
+import { QpHero, QpBody } from "../components/qp/qp.jsx";
 import API_BASE_URL from "../data/api-config.js";
 import CardMedia from "../components/card-media.jsx";
 import DetailSheet from "../components/detail-sheet.jsx";
-import HeroIcon from "../components/ns/hero-icon.jsx";
 
 const DuLichPage = () => {
   const [duLich, setDuLich] = useState(null);
@@ -20,9 +20,11 @@ const DuLichPage = () => {
 
   if (loading) {
     return (
-      <Page className="page-tourism">
-        <Header title="Du lịch - Danh thắng" />
+      <Page className="qp-page page-tourism">
+        <QpHero png="mountain" title="Du lịch - Danh thắng" />
+        <QpBody>
         <div className="lookup-empty">Đang tải...</div>
+        </QpBody>
       </Page>
     );
   }
@@ -32,14 +34,9 @@ const DuLichPage = () => {
   const diemThamQuan = Array.isArray(DU_LICH.diemThamQuan) ? DU_LICH.diemThamQuan : [];
 
   return (
-    <Page className="page-tourism">
-      <Header title="Du lịch - Danh thắng" />
-
-      <div className="tourism-hero">
-        <span className="tourism-hero__icon"><HeroIcon e="⛰️" /></span>
-        <div className="tourism-hero__title">{DU_LICH.title}</div>
-        <div className="tourism-hero__desc">{DU_LICH.subtitle}</div>
-      </div>
+    <Page className="qp-page page-tourism">
+      <QpHero png="mountain" title={DU_LICH.title} desc={DU_LICH.subtitle} />
+      <QpBody>
 
       {/* Điểm nổi bật */}
       <Box className="section">
@@ -92,6 +89,7 @@ const DuLichPage = () => {
       </Box>
 
       <DetailSheet item={selected} fallbackIcon="⛰️" onClose={() => setSelected(null)} />
+      </QpBody>
     </Page>
   );
 };

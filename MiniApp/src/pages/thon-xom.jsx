@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Page, Header, Box } from "zmp-ui";
+import { Page, Box } from "zmp-ui";
+import { QpHero, QpBody } from "../components/qp/qp.jsx";
 import API_BASE_URL from "../data/api-config.js";
 import { useSite } from "../data/site-context.jsx";
-import HeroIcon from "../components/ns/hero-icon.jsx";
 
 function fmt(n) {
   if (n === null || n === undefined) return null;
@@ -42,14 +42,8 @@ const ThonXomPage = () => {
   }, [keyword, thonXom]);
 
   return (
-    <Page className="page-lookup">
-      <Header title="Thôn xóm" />
-
-      <div className="lookup-hero">
-        <span className="lookup-hero__icon"><HeroIcon e="🏘️" /></span>
-        <div className="lookup-hero__title">Thôn xóm</div>
-        <div className="lookup-hero__desc">Danh sách thôn thuộc {n.phrase}</div>
-
+    <Page className="qp-page page-lookup">
+      <QpHero png="village" title="Thôn xóm" desc={<>Danh sách thôn thuộc {n.phrase}</>}>
         <div className="lookup-hero__stats">
           <div className="lookup-hero__stat">
             <div className="lookup-hero__stat-value">
@@ -68,7 +62,8 @@ const ThonXomPage = () => {
             <div className="lookup-hero__stat-label">Nhân khẩu</div>
           </div>
         </div>
-      </div>
+      </QpHero>
+      <QpBody>
 
       <Box className="section">
         <input
@@ -113,6 +108,7 @@ const ThonXomPage = () => {
           </div>
         )}
       </Box>
+      </QpBody>
     </Page>
   );
 };

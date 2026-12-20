@@ -5,10 +5,9 @@ import { followOA, getUserInfo } from "zmp-sdk/apis";
 import { isLinked, updateProfile } from "../data/citizen.js";
 import Icon from "../components/icon.jsx";
 import HomeSearch from "../components/home-search.jsx";
-import { nsTone } from "../components/ns/ns-icons.jsx";
-import Glyph, { name3 } from "../components/ns/ns-glyph.jsx";
-import { HeroScene } from "../components/ns/ns-scenes.jsx";
-import { css, useCountUp, fmtInt, fmtDec } from "../components/ns/ns-util.js";
+import { QpPhotoScene } from "../components/ns/ns-scenes.jsx";
+import { useCountUp, fmtInt, fmtDec } from "../components/ns/ns-util.js";
+import { QpHills, QpIcon, QpPng, QpTile, QpSectionTitle, QP, pngForAppIcon } from "../components/qp/qp.jsx";
 import API_BASE_URL from "../data/api-config.js";
 import { openExternal } from "../utils/open-external.js";
 import useNews from "../data/use-news.js";
@@ -34,38 +33,23 @@ const writeFollowed = (v) => {
     /* WebView chặn localStorage — bỏ qua */
   }
 };
-const TAG_COLORS = ["#1664A8", "#5E7A14", "#5A3FD0", "#B8412A"];
-
-// Ô tiện ích: icon Quế Phước Số nếu có, không thì rơi về icon cũ (tên lạ do cán bộ tự thêm).
-const Tile = ({ item, className = "", onOpen }) => {
-  const known = Boolean(name3(item.icon));
+// Ô tiện ích: icon 3D (PNG) của bộ giao diện mới theo tên icon AppLink; tên lạ do cán bộ
+// tự thêm thì rơi về icon Material trong ô trắng cùng cỡ.
+const Tile = ({ item, onOpen }) => {
+  const png = pngForAppIcon(item.icon);
   return (
-    <button
-      type="button"
-      className={`ns-tile ns-tn-${nsTone(item.icon)} ${className}`}
-      onClick={() => onOpen(item)}
-    >
-      {known ? (
-        <Glyph name={item.icon} />
+    <button type="button" className="qp-qtile" onClick={() => onOpen(item)}>
+      {png ? (
+        <QpPng src={png} size={56} radius={16} />
       ) : (
-        <span className="ns-ic">
+        <span className="qp-qtile__fb">
           <Icon name={item.icon} className="i24" />
         </span>
       )}
-      <span className="ns-lb">{item.label}</span>
+      <span className="qp-qtile__lb">{item.label}</span>
     </button>
   );
 };
-
-const SectionTitle = ({ tone, icon, children, action }) => (
-  <div style={css("display:flex;align-items:center;justify-content:space-between;padding:24px 20px 12px")}>
-    <div style={css("display:flex;align-items:center;gap:10px")}>
-      <span className={`ns-ic ns-xs ns-tn-${tone}`}>{icon}</span>
-      <h2 style={css("margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em")}>{children}</h2>
-    </div>
-    {action}
-  </div>
-);
 
 const HomePage = () => {
   const navigate = useNavigate();
@@ -120,207 +104,151 @@ const HomePage = () => {
   }
 
   return (
-    <Page className="ns-page">
-      <div className="ns-root">
-        <div className="ns-scr">
-          <div
-            className="ns-hero"
-            style={css("height:300px;padding:22px 20px 0;background:linear-gradient(180deg,#124A94 0%,#1A6AB9 52%,#5AB3E8 100%)")}
-          >
-            <div className="ns-dots" />
-            <HeroScene />
-            <div style={css("position:relative;display:flex;align-items:center;gap:14px")}>
-              <img
-                src={n.logoUrl || logo}
-                alt={`Logo ${n.phrase}`}
-                width="60"
-                height="60"
-                style={css("flex:0 0 60px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.4),0 10px 22px -6px rgba(5,25,60,.55)")}
-              />
-              <div style={css("display:flex;flex-direction:column;gap:5px")}>
-                <h1 style={css("margin:0;font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:#fff")}>
-                  {n.title}
-                </h1>
-                <div style={css("display:flex;align-items:center;gap:8px;color:#DCEBFA;font-size:12.5px;font-weight:500")}>
-                  <span className="ns-live" />
-                  {[n.province, n.badge].filter(Boolean).join(" · ")}
-                </div>
-              </div>
-            </div>
-            <HomeSearch />
+    <Page className="qp-page">
+      {/* Phần đầu xanh của thiết kế, nền là ảnh xã chạy luân phiên (QpPhotoScene). */}
+      <header className="qp-home-hero">
+        <QpPhotoScene start={0} />
+        <QpHills />
+        <div className="qp-home-brand">
+          <img src={n.logoUrl || logo} alt={`Logo ${n.phrase}`} width="60" height="60" className="qp-home-logo" />
+          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            <h1 className="qp-home-title">{n.title}</h1>
+            <span className="qp-home-sub">
+              <i />
+              {[n.province, n.badge].filter(Boolean).join(" · ")}
+            </span>
           </div>
+        </div>
+        <HomeSearch />
+      </header>
 
-          <div
-            className="ns-card ns-rs"
-            style={css("position:relative;z-index:2;margin:14px 16px 0;padding:18px 4px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))")}
-          >
-            <div className="ns-stat"><b className="ns-num">{fmtInt(pop)}</b><span className="ns-cap">Dân số</span></div>
-            <div className="ns-stat"><b className="ns-num">{danSo.soThon != null ? fmtInt(danSo.soThon) : "—"}</b><span className="ns-cap">Thôn</span></div>
-            <div className="ns-stat"><b className="ns-num">{fmtDec(area)}</b><span className="ns-cap">Diện tích (km²)</span></div>
-            <div className="ns-stat"><b className="ns-num">{danSo.hoDan != null ? fmtInt(danSo.hoDan) : "—"}</b><span className="ns-cap">Hộ dân</span></div>
-          </div>
+      <div className="qp-stats">
+        <div><b>{fmtInt(pop)}</b><span>Dân số</span></div>
+        <div><b>{danSo.soThon != null ? fmtInt(danSo.soThon) : "—"}</b><span>Thôn</span></div>
+        <div><b>{fmtDec(area)}</b><span>Diện tích (km²)</span></div>
+        <div><b>{danSo.hoDan != null ? fmtInt(danSo.hoDan) : "—"}</b><span>Hộ dân</span></div>
+      </div>
 
-          <SectionTitle
-            tone="gold"
-            icon={
-              <svg className="ns-sv" viewBox="0 0 24 24" width="18" height="18">
-                <path className="ns-t" d="M13 3L5.5 13.5H11L10 21l7.5-10.5H12z" />
-              </svg>
-            }
-          >
-            Tiện ích nhanh
-          </SectionTitle>
-
-          <div className="ns-card" style={css("margin:0 16px;padding:14px 6px 10px")}>
-            <div className="ns-st" style={css("display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:10px")}>
+      <main className="qp-home-main">
+        <section>
+          <QpSectionTitle icon="zap" tone="orange">Tiện ích nhanh</QpSectionTitle>
+          {quickLinks.length > 0 && (
+            <div className="qp-qgrid">
               {quickLinks.map((item) => (
-                <Tile key={item._id} item={item} className="ns-rs" onOpen={openLink} />
+                <Tile key={item._id} item={item} onOpen={openLink} />
               ))}
             </div>
-          </div>
-
-          {(digitalTransform.title || digitalTransform.tags) && (
-            <div style={css("padding:20px 16px 0")}>
-              <button type="button" className="ns-banner ns-rs" style={css("animation-delay:.3s")} onClick={() => (digitalTransform.href ? openExternal(digitalTransform.href) : navigate("/tro-ly-so"))}>
-                <span className="ns-sh" />
-                <span className="ns-glass" style={css("flex:0 0 52px;height:52px;border-radius:18px;display:grid;place-items:center;color:#8AD6F7")}>
-                  <svg className="ns-sv" viewBox="0 0 24 24" width="26" height="26">
-                    <circle cx="12" cy="12" r="2.6" /><circle cx="5" cy="6" r="1.8" /><circle cx="19" cy="6" r="1.8" />
-                    <circle cx="5" cy="18" r="1.8" /><circle cx="19" cy="18" r="1.8" />
-                    <path d="M10 10.2L6.3 7.2M14 10.2l3.7-3M10 13.8l-3.7 3M14 13.8l3.7 3" />
-                  </svg>
-                </span>
-                <span style={css("flex:1;display:flex;flex-direction:column;gap:3px")}>
-                  <span style={css("font-size:16px;font-weight:800;letter-spacing:-.01em")}>{digitalTransform.title}</span>
-                  <span style={css("font-size:12.5px;font-weight:500;color:#DCEBFA")}>{(digitalTransform.tags || []).join(" · ")}</span>
-                </span>
-                <svg className="ns-sv" viewBox="0 0 24 24" width="22" height="22"><path d="M9 6l6 6-6 6" /></svg>
-              </button>
-            </div>
           )}
+        </section>
 
-          <SectionTitle
-            tone="blue"
-            icon={
-              <svg className="ns-sv" viewBox="0 0 24 24" width="18" height="18">
-                <rect className="ns-t" x="4" y="4.5" width="16" height="15" rx="2.5" />
-                <path d="M4 9h16M8 13h5M8 16h8" />
-              </svg>
-            }
+        {(digitalTransform.title || digitalTransform.tags) && (
+          <button
+            type="button"
+            className="qp-banner"
+            onClick={() => (digitalTransform.href ? openExternal(digitalTransform.href) : navigate("/tro-ly-so"))}
+          >
+            <QpTile icon="network" tone="amber" size={48} />
+            <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }}>
+              <span className="qp-banner__t">{digitalTransform.title}</span>
+              <span className="qp-banner__s">{(digitalTransform.tags || []).join(" · ")}</span>
+            </span>
+            <QpIcon name="chevron" size={20} color="#FFFFFF" sw={2.4} />
+          </button>
+        )}
+
+        <section>
+          <QpSectionTitle
+            icon="news"
+            tone="green"
             action={
-              <button type="button" className="ns-chip" style={css("color:#1664A8")} onClick={() => navigate("/tin-tuc")}>
-                <span>Xem thêm</span>
+              <button type="button" className="qp-link" onClick={() => navigate("/tin-tuc")}>
+                Xem thêm
               </button>
             }
           >
             Tin tức mới nhất
-          </SectionTitle>
-          <div className="ns-news">
+          </QpSectionTitle>
+          <div className="qp-news">
             {news.slice(0, 6).map((item, i) => (
               <article
-                className="ns-nc"
+                className="qp-nc"
                 key={item.id}
                 onClick={item.link ? () => openExternal(item.link) : undefined}
                 role={item.link ? "button" : undefined}
                 tabIndex={item.link ? 0 : undefined}
                 style={item.link ? { cursor: "pointer" } : undefined}
               >
-                <div style={css("position:relative;height:128px;background:linear-gradient(135deg,#CFE3F7,#EAF3FC);overflow:hidden")}>
-                  {item.image && (
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      loading="lazy"
-                      style={css("position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover")}
-                    />
-                  )}
-                  {item.tag && (
-                    <span className="ns-tag" style={{ background: TAG_COLORS[i % TAG_COLORS.length] }}>
-                      {item.tag}
-                    </span>
-                  )}
+                <div className="qp-nc__img">
+                  {item.image && <img src={item.image} alt={item.title} loading="lazy" />}
                 </div>
-                <div style={css("padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px")}>
-                  <h3 style={css("margin:0;font-size:14.5px;font-weight:700;line-height:1.4")}>{item.title}</h3>
-                  <span className="ns-cap" style={css("display:flex;align-items:center;gap:6px")}>
-                    <svg className="ns-sv" viewBox="0 0 24 24" width="14" height="14">
-                      <circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" />
-                    </svg>
+                <div className="qp-nc__body">
+                  {item.tag && <span className={`qp-nc__tag${i % 2 ? " qp-nc__tag--g" : ""}`}>{item.tag}</span>}
+                  <h3 className="qp-nc__title">{item.title}</h3>
+                  <span className="qp-meta">
+                    <QpIcon name="clock" size={14} color={QP.muted} />
                     {item.date || "—"}
                   </span>
                 </div>
               </article>
             ))}
           </div>
+        </section>
 
-          <div style={css("padding:14px 16px 0")}>
-            <div className="ns-oa">
-              <span style={css("flex:0 0 50px;height:50px;border-radius:17px;background:rgba(255,255,255,.1);display:grid;place-items:center;color:#8AD6F7")}>
-                <svg className="ns-sv" viewBox="0 0 24 24" width="25" height="25">
-                  <path className="ns-t" d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H11l-4.5 4v-4h-1A1.5 1.5 0 0 1 4 14.5z" />
-                  <path d="M8 8.5h8M8 12h5" />
-                </svg>
-              </span>
-              <span style={css("flex:1;display:flex;flex-direction:column;gap:3px")}>
-                <span style={css("font-size:14.5px;font-weight:700;line-height:1.3")}>Theo dõi {oa.name || "Zalo OA"}</span>
-                <span style={css("font-size:12px;font-weight:500;color:#BFD6EE;line-height:1.4")}>
-                  {oa.description}
-                </span>
-              </span>
-              <button
-                type="button"
-                className="ns-oab"
-                onClick={followed ? undefined : handleFollowOA}
-                disabled={followed}
-                style={css(followed ? "background:rgba(255,255,255,.14);color:#fff" : "background:#3DDC97;color:#04281A")}
-              >
-                {followed ? "Đã quan tâm" : "Quan tâm"}
-              </button>
+        <div className="qp-oa">
+          <div className="qp-oa__head">
+            <QpPng name="chat" size={48} radius={13} />
+            <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              <span className="qp-oa__t">Theo dõi {oa.name || "Zalo OA"}</span>
+              {oa.description && <span className="qp-oa__s">{oa.description}</span>}
             </div>
           </div>
-
-          <SectionTitle
-            tone="coral"
-            icon={
-              <svg className="ns-sv" viewBox="0 0 24 24" width="18" height="18">
-                <path className="ns-t" d="M12 3.5l9 16H3z" /><path d="M12 10v4.2M12 17v.01" />
-              </svg>
-            }
+          <button
+            type="button"
+            className={`qp-oa__btn${followed ? "" : " qp-oa__btn--follow"}`}
+            onClick={followed ? undefined : handleFollowOA}
+            disabled={followed}
           >
-            Thông báo quan trọng
-          </SectionTitle>
-          <div className="ns-card" style={css("margin:0 16px 110px;overflow:hidden")}>
-            <button type="button" className="ns-row ns-tn-teal" onClick={() => navigate("/lien-he")}>
-              <span className="ns-ic ns-sm">
-                <svg className="ns-sv" viewBox="0 0 24 24" width="25" height="25">
-                  <path className="ns-t" d="M4 13a8 8 0 0 1 16 0v3.5a1.5 1.5 0 0 1-1.5 1.5H17v-5h3M4 13h3v5H5.5A1.5 1.5 0 0 1 4 16.5z" />
-                </svg>
-              </span>
-              <span style={css("flex:1;display:flex;flex-direction:column")}>
-                <span className="ns-nm">Cần hỗ trợ từ UBND xã?</span>
-                <span className="ns-sb">
+            {followed && <QpIcon name="check" size={18} color={QP.deep} sw={2.6} />}
+            {followed ? "Đã quan tâm" : "Quan tâm"}
+          </button>
+        </div>
+
+        <section>
+          <QpSectionTitle icon="alert" tone="orange">Thông báo quan trọng</QpSectionTitle>
+          <div className="qp-card qp-list">
+            <button type="button" className="qp-row" onClick={() => navigate("/lien-he")}>
+              <QpTile icon="headset" tone="green" size={44} />
+              <span className="qp-row__text">
+                <span className="qp-row__title">Cần hỗ trợ từ UBND xã?</span>
+                <span className="qp-row__sub">
                   {contact.hotline || contact.phone ? `Hotline: ${contact.hotline || contact.phone}` : "Nhấn để xem thông tin liên hệ"}
                 </span>
               </span>
-              <svg className="ns-sv" viewBox="0 0 24 24" width="18" height="18" style={css("color:#8196AD")}><path d="M9 6l6 6-6 6" /></svg>
+              <QpIcon name="chevron" size={20} color="#8A9A7A" sw={2.2} />
             </button>
-            {notices.map((n) => (
-              <button type="button" className="ns-row ns-tn-gold" key={n._id} onClick={() => navigate("/thong-bao")}>
-                <span className="ns-ic ns-sm">
-                  <svg className="ns-sv" viewBox="0 0 24 24" width="25" height="25">
-                    <path className="ns-t" d="M12 3.5l9 16H3z" /><path d="M12 10v4.2M12 17v.01" />
-                  </svg>
+            {notices.length === 0 && (
+              <button type="button" className="qp-row" onClick={() => navigate("/thong-bao")}>
+                <QpTile icon="bell" tone="orange" size={44} />
+                <span className="qp-row__text">
+                  <span className="qp-row__title">Thông báo của xã</span>
+                  <span className="qp-row__sub">Trợ cấp xã hội và các thông báo khác</span>
                 </span>
-                <span style={css("flex:1;display:flex;flex-direction:column")}>
-                  <span className="ns-nm">{n.title}</span>
-                  <span className="ns-sb">{n.content}</span>
+                <QpIcon name="chevron" size={20} color="#8A9A7A" sw={2.2} />
+              </button>
+            )}
+            {notices.map((it) => (
+              <button type="button" className="qp-row" key={it._id} onClick={() => navigate("/thong-bao")}>
+                <QpTile icon="bell" tone="orange" size={44} />
+                <span className="qp-row__text">
+                  <span className="qp-row__title qp-clamp2">{it.title}</span>
+                  {it.content && <span className="qp-row__sub qp-clamp2">{it.content}</span>}
                 </span>
-                <svg className="ns-sv" viewBox="0 0 24 24" width="18" height="18" style={css("color:#8196AD")}><path d="M9 6l6 6-6 6" /></svg>
+                <QpIcon name="chevron" size={20} color="#8A9A7A" sw={2.2} />
               </button>
             ))}
           </div>
-        </div>
-      </div>
+        </section>
+      </main>
     </Page>
   );
 };
