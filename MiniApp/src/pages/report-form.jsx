@@ -6,6 +6,7 @@ import API_BASE_URL from "../data/api-config.js";
 import { isLinked, openCitizen } from "../data/citizen.js";
 import { useSite } from "../data/site-context.jsx";
 import "../css/report-form.css";
+import { QpPhotoScene } from "../components/ns/ns-scenes.jsx";
 
 const PHONE_RE = /^(0|\+84)[3-9]\d{8}$/;
 const MAX_IMAGES = 5;
@@ -319,9 +320,10 @@ const ReportFormPage = () => {
 
   const head = (
     <header className="qp-rf__head">
+      <QpPhotoScene start={0} edgeFill="#FFFFFF" />
       <div className="qp-rf__bar">
         <button type="button" className="qp-rf__back" aria-label="Quay lại" onClick={goBack}>
-          <Svg size={22} stroke="#16300A" width={2.4}><path d="M15 18l-6-6 6-6" /></Svg>
+          <Svg size={22} stroke="#FFFFFF" width={2.4}><path d="M15 18l-6-6 6-6" /></Svg>
         </button>
         <div className="qp-rf__brand">
           <span className="qp-rf__eyebrow">Công dân số</span>

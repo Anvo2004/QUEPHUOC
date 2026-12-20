@@ -5,9 +5,9 @@ import { followOA, getUserInfo } from "zmp-sdk/apis";
 import { isLinked, updateProfile } from "../data/citizen.js";
 import Icon from "../components/icon.jsx";
 import HomeSearch from "../components/home-search.jsx";
-import { QpPhotoScene } from "../components/ns/ns-scenes.jsx";
-import { useCountUp, fmtInt, fmtDec } from "../components/ns/ns-util.js";
-import { QpHills, QpIcon, QpPng, QpTile, QpSectionTitle, QP, pngForAppIcon } from "../components/qp/qp.jsx";
+import { HeroScene } from "../components/ns/ns-scenes.jsx";
+import { css, useCountUp, fmtInt, fmtDec } from "../components/ns/ns-util.js";
+import { QpIcon, QpPng, QpTile, QpSectionTitle, QP, pngForAppIcon } from "../components/qp/qp.jsx";
 import API_BASE_URL from "../data/api-config.js";
 import { openExternal } from "../utils/open-external.js";
 import useNews from "../data/use-news.js";
@@ -105,24 +105,38 @@ const HomePage = () => {
 
   return (
     <Page className="qp-page">
-      {/* Phần đầu xanh của thiết kế, nền là ảnh xã chạy luân phiên (QpPhotoScene). */}
-      <header className="qp-home-hero">
-        <QpPhotoScene start={0} />
-        <QpHills />
-        <div className="qp-home-brand">
-          <img src={n.logoUrl || logo} alt={`Logo ${n.phrase}`} width="60" height="60" className="qp-home-logo" />
-          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <h1 className="qp-home-title">{n.title}</h1>
-            <span className="qp-home-sub">
-              <i />
-              {[n.province, n.badge].filter(Boolean).join(" · ")}
-            </span>
+      {/* Phần đầu giữ kiểu cũ (theo yêu cầu xã): ảnh xã chạy luân phiên hiện rõ, KHÔNG phủ
+          lớp xanh lá / viền đồi của bộ giao diện mới. Bọc .ns-root để dùng lại CSS cũ trong ns.css. */}
+      <div className="ns-root qp-home-top">
+        <header
+          className="ns-hero"
+          style={css("height:300px;padding:22px 20px 0;background:linear-gradient(180deg,#124A94 0%,#1A6AB9 52%,#5AB3E8 100%)")}
+        >
+          <div className="ns-dots" />
+          <HeroScene />
+          <div style={css("position:relative;display:flex;align-items:center;gap:14px")}>
+            <img
+              src={n.logoUrl || logo}
+              alt={`Logo ${n.phrase}`}
+              width="60"
+              height="60"
+              style={css("flex:0 0 60px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.4),0 10px 22px -6px rgba(5,25,60,.55)")}
+            />
+            <div style={css("display:flex;flex-direction:column;gap:5px")}>
+              <h1 style={css("margin:0;font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:#fff")}>
+                {n.title}
+              </h1>
+              <div style={css("display:flex;align-items:center;gap:8px;color:#DCEBFA;font-size:12.5px;font-weight:500")}>
+                <span className="ns-live" />
+                {[n.province, n.badge].filter(Boolean).join(" · ")}
+              </div>
+            </div>
           </div>
-        </div>
-        <HomeSearch />
-      </header>
+          <HomeSearch />
+        </header>
+      </div>
 
-      <div className="qp-stats">
+      <div className="qp-stats qp-stats--below">
         <div><b>{fmtInt(pop)}</b><span>Dân số</span></div>
         <div><b>{danSo.soThon != null ? fmtInt(danSo.soThon) : "—"}</b><span>Thôn</span></div>
         <div><b>{fmtDec(area)}</b><span>Diện tích (km²)</span></div>

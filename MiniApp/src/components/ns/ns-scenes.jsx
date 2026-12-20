@@ -8,7 +8,7 @@ import photo5 from "../../static/hero/que-phuoc-5.jpg";
 // Nền hero = ảnh phong cảnh thật của xã Quế Phước (sông Thu Bồn, núi rừng,
 // khu dân cư — nguồn: docs/Images), chạy trình chiếu mờ dần + phóng chậm.
 // Lớp phủ xanh phía trên giữ chữ trắng dễ đọc; mép dưới là đường cong màu nền
-// trang (#EEF4FA) như bản thiết kế cũ. CSS: .ns-photo* trong ns.css.
+// trang (#F6F9F0, nền .qp-page) như bản thiết kế cũ. CSS: .ns-photo* trong ns.css.
 // Thêm/bớt ảnh: chép vào src/static/hero/ rồi sửa mảng PHOTOS.
 export const PHOTOS = [photo1, photo3, photo4, photo2, photo5];
 const INTERVAL_MS = 5500;
@@ -32,7 +32,7 @@ const PhotoScene = ({ start = 0, edge = 22 }) => {
       ))}
       <div className="ns-photo__shade" />
       <svg className="ns-photo__edge" viewBox="0 0 430 24" preserveAspectRatio="none" style={{ height: edge }}>
-        <path d="M0 14 Q110 2 220 10 T430 6 V24 H0Z" fill="#EEF4FA" />
+        <path d="M0 14 Q110 2 220 10 T430 6 V24 H0Z" fill="#F6F9F0" />
       </svg>
     </div>
   );
@@ -44,10 +44,11 @@ export const HeroScene = () => <PhotoScene start={0} edge={24} />;
 // Trang Dịch vụ / Liên hệ / Công dân: hero thấp hơn, bắt đầu ảnh khác cho đỡ lặp.
 export const HeroSceneSmall = () => <PhotoScene start={1} edge={16} />;
 
-// Bộ giao diện "Quế Phước Số – Giao diện mới": cùng trình chiếu ảnh xã, phủ lớp xanh
-// lá #8CC63F đậm ở trên (chữ xanh đậm vẫn đọc rõ) nhạt dần xuống dưới để thấy ảnh.
-// Không có mép cong — viền núi + thân trang bo góc của .qp-hero lo phần đó. CSS: qp.css.
-export const QpPhotoScene = ({ start = 0 }) => {
+// Phần đầu các trang bộ giao diện mới (QpHero, trang Phản ánh): ảnh xã hiện rõ như trang
+// chủ — lớp phủ xanh đậm nhẹ ở trên cho chữ trắng dễ đọc, nhạt dần xuống dưới; mép cong
+// đáy cùng màu thân trang (edgeFill). KHÔNG phủ xanh lá / viền đồi đè lên ảnh (xã yêu cầu
+// 2026-12-21). CSS: .qp-photo* trong qp.css.
+export const QpPhotoScene = ({ start = 0, edge = 18, edgeFill = "#F6F9F0" }) => {
   const [active, setActive] = useState(start % PHOTOS.length);
 
   useEffect(() => {
@@ -65,6 +66,9 @@ export const QpPhotoScene = ({ start = 0 }) => {
         />
       ))}
       <div className="qp-photo__shade" />
+      <svg className="qp-photo__edge" viewBox="0 0 430 24" preserveAspectRatio="none" style={{ height: edge }}>
+        <path d="M0 14 Q110 2 220 10 T430 6 V24 H0Z" fill={edgeFill} />
+      </svg>
     </div>
   );
 };

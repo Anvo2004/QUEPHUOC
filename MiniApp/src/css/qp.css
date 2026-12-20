@@ -736,6 +736,15 @@ body .zaui-page.qp-page {
   color: var(--qp-muted);
   text-align: center;
 }
+.ns-root.qp-home-top {
+  /* .ns-root mặc định min-height:100vh — ở đây chỉ bọc phần đầu trang chủ. */
+  min-height: 0;
+  background: transparent;
+}
+.qp-stats.qp-stats--below {
+  /* Trang chủ giữ ảnh đầu trang kiểu cũ: thẻ thống kê nằm dưới ảnh, không đè lên ảnh. */
+  margin-top: 14px;
+}
 .qp-home-main {
   padding: 24px 16px calc(var(--qp-nav-h) + 28px + var(--zaui-safe-area-inset-bottom, 0px));
   display: flex;
@@ -1570,4 +1579,137 @@ body .qp-body .news-list,
 body .qp-body .pctt-detail,
 body .qp-body .section--first {
   padding: 0;
+}
+
+/* =====================================================================
+   Phần đầu trang = ẢNH XÃ HIỆN RÕ như trang chủ (xã yêu cầu 2026-12-21)
+   Áp cho mọi QpHero + đầu trang Phản ánh: thay lớp phủ xanh lá + viền đồi
+   bằng lớp phủ xanh đậm nhẹ của bản cũ (chữ trắng), mép cong đáy, thân trang
+   KHÔNG trồi lên đè ảnh. Đặt cuối file để thắng các quy tắc phía trên.
+   ===================================================================== */
+.qp-photo {
+  background: #1a5fa8;
+}
+.qp-photo__shade {
+  background: linear-gradient(
+    180deg,
+    rgba(9, 45, 100, 0.82) 0%,
+    rgba(14, 62, 128, 0.55) 40%,
+    rgba(16, 74, 148, 0.2) 75%,
+    rgba(16, 74, 148, 0.05) 100%
+  );
+}
+.qp-photo__edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  display: block;
+}
+.qp-hero,
+.qp-hero.qp-hero--photo,
+.qp-hero.qp-hero--float {
+  background: #1a5fa8;
+  min-height: 190px;
+  padding-bottom: 40px;
+}
+.qp-hero .qp-hero__eyebrow {
+  color: #dcebfa;
+}
+.qp-hero .qp-hero__brand,
+.qp-hero .qp-hero__title {
+  color: #fff;
+}
+.qp-hero .qp-hero__desc {
+  color: #dcebfa;
+  font-weight: 600;
+}
+.qp-hero .qp-hero__back {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+/* Ô số liệu trong phần đầu: kính mờ chữ trắng (Tiện ích, Dân số, Thôn xóm…) */
+.qp-hero .qp-hero-stat,
+body .qp-page .qp-hero .lookup-hero__stat {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.qp-hero .qp-hero-stat b,
+body .qp-page .qp-hero .lookup-hero__stat-value {
+  color: #fff;
+}
+.qp-hero .qp-hero-stat span,
+body .qp-page .qp-hero .lookup-hero__stat-label {
+  color: #dcebfa;
+}
+/* Tích điểm: thẻ điểm trên ảnh */
+.qp-hero .qp-points__lab,
+.qp-hero .qp-points__next {
+  color: #dcebfa;
+}
+.qp-hero .qp-points__val,
+.qp-hero .qp-points__next b {
+  color: #fff;
+}
+.qp-hero .qp-prog {
+  background: rgba(255, 255, 255, 0.3);
+}
+/* Thân trang nằm dưới ảnh, không đè lên ảnh */
+.qp-body,
+.qp-body.qp-body--float {
+  margin-top: 0;
+  border-radius: 0;
+}
+.qp-body.qp-body--float {
+  padding-top: 14px;
+}
+
+/* Trang Phản ánh – Kiến nghị: cùng kiểu ảnh xã */
+.qp-rf .qp-rf__head {
+  position: relative;
+  overflow: hidden;
+  background: #1a5fa8;
+}
+.qp-rf .qp-rf__head > *:not(.qp-photo) {
+  position: relative;
+}
+.qp-rf .qp-rf__eyebrow {
+  color: #dcebfa;
+}
+.qp-rf .qp-rf__app,
+.qp-rf .qp-rf__title {
+  color: #fff;
+}
+.qp-rf .qp-rf__sub {
+  color: #dcebfa;
+}
+.qp-rf .qp-rf__back {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.qp-rf .qp-rf__sent {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+}
+.qp-rf .qp-rf__step {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.qp-rf .qp-rf__step-num {
+  background: rgba(255, 255, 255, 0.25);
+}
+.qp-rf .qp-rf__step-line {
+  background: rgba(255, 255, 255, 0.4);
+}
+.qp-rf .qp-rf__body {
+  margin-top: 0;
+  border-radius: 0;
+}
+.qp-rf .qp-rf__step.is-current,
+.qp-rf .qp-rf__step.is-done {
+  background: #fff;
+  color: #2c4e0a;
 }

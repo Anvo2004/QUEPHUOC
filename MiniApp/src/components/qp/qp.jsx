@@ -216,19 +216,20 @@ export function useQpBack(fallback = "/") {
 // ---------- Phần đầu trang con ----------
 // png: tên icon 3D (QP_PNG) hoặc tile: { icon, tone } cho icon gradient; children: khối
 // thêm trong phần đầu (vd. 3 ô thống kê, thanh điểm). Trang tab (back=false) dùng
-// eyebrow "QUẾ PHƯỚC SỐ" thay nút quay lại; photo={n} = nền ảnh xã chạy luân phiên.
+// eyebrow "QUẾ PHƯỚC SỐ" thay nút quay lại; photo={n} = ảnh bắt đầu của trình chiếu.
+// MỌI phần đầu đều là ảnh xã hiện rõ như trang chủ (không nền xanh lá, không viền đồi —
+// xã yêu cầu 2026-12-21); trang không truyền photo bắt đầu từ ảnh 1.
 export const QpHero = ({ title, desc, png, tile, back = true, onBack, children, right, eyebrow, photo, className = "" }) => {
   const goBack = useQpBack();
   const { names: n } = useSite();
   return (
-    <header className={`qp-hero${photo != null ? " qp-hero--photo" : ""} ${className}`}>
-      {photo != null && <QpPhotoScene start={photo} />}
-      <QpHills />
+    <header className={`qp-hero qp-hero--photo ${className}`}>
+      <QpPhotoScene start={photo ?? 1} />
       {!back && eyebrow && <span className="qp-hero__eyebrow">{eyebrow}</span>}
       {back && (
         <div className="qp-hero__bar">
           <button type="button" className="qp-hero__back" aria-label="Quay lại" onClick={onBack || goBack}>
-            <QpIcon name="back" size={22} color={QP.inkGreen} sw={2.4} />
+            <QpIcon name="back" size={22} color="#FFFFFF" sw={2.4} />
           </button>
           <span className="qp-hero__brand">{n.appName || "Quế Phước Số"}</span>
           {right && <span style={{ marginLeft: "auto" }}>{right}</span>}

@@ -129,7 +129,7 @@ const ContactPage = () => {
       />
       <div className="ns-root qp-nsbody">
         <div className="ns-scr">
-          <div className="ns-card ns-rs" style={css("position:relative;z-index:2;margin:-64px 16px 0;padding:18px 18px 18px")}>
+          <div className="ns-card ns-rs" style={css("position:relative;z-index:2;margin:14px 16px 0;padding:18px 18px 18px")}>
             <div style={css("display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid #EEF3E6")}>
               <img
                 src={n.logoUrl || logo}
