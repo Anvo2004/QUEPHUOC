@@ -1,7 +1,7 @@
 const Feedback = require("../models/Feedback");
 const cgy1022 = require("./cgy1022Service");
 const { sendZaloText } = require("../utils/zaloApi");
-const { feedbackCode } = require("./feedbackNotifyService");
+const { feedbackCode, notifyGroupResult } = require("./feedbackNotifyService");
 
 // ============================================================
 // Đọc ngược tình trạng xử lý từ Cổng góp ý 1022 → cập nhật Feedback + báo
@@ -103,6 +103,8 @@ async function checkFeedbackStatus(feedbackId) {
     // của tôi" / tra cứu theo mã nếu lỡ không nhận được tin Zalo.
     console.error(`[CGY1022Status] Gửi Zalo báo kết quả thất bại cho ${feedbackId}:`, err.message);
   }
+  // Báo luôn nhóm cán bộ phụ trách lĩnh vực (tự bỏ qua nếu lĩnh vực chưa gắn nhóm Zalo).
+  await notifyGroupResult(feedbackId, "Cổng góp ý 1022 thành phố");
 
   return true;
 }

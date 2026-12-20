@@ -4,7 +4,7 @@ const AdminUser = require("../models/AdminUser");
 const Category = require("../models/Category");
 const { requireRole } = require("../middleware/auth");
 const { sendZaloText } = require("../utils/zaloApi");
-const { feedbackCode } = require("../services/feedbackNotifyService");
+const { feedbackCode, notifyGroupResult } = require("../services/feedbackNotifyService");
 const cgy1022StatusService = require("../services/cgy1022StatusService");
 const citizenService = require("../services/citizenService");
 
@@ -138,14 +138,27 @@ router.post("/:id/draft", requireRole(...OFFICER_ROLES, ...LEADER_ROLES), async 
 
 router.post("/:id/approve", requireRole(...LEADER_ROLES), async (req, res) => {
   const { finalResponse } = req.body;
-  const feedback = await Feedback.findById(req.params.id);
-  if (!feedback) return res.status(404).json({ error: "Not found" });
+  const current = await Feedback.findById(req.params.id).select("draftResponse status").lean();
+  if (!current) return res.status(404).json({ error: "Not found" });
 
-  feedback.finalResponse = finalResponse || feedback.draftResponse;
-  feedback.approvedBy = req.user.id;
-  feedback.status = "resolved";
-  feedback.sentAt = new Date();
-  await feedback.save();
+  // Atomic như cgy1022StatusService: chỉ 1 nơi được chốt "resolved" (duyệt tay hoặc
+  // kết quả 1022 về) — tránh gửi trùng tin cho dân + nhóm cán bộ khi duyệt lại hoặc
+  // 1022 vừa trả kết quả lúc cán bộ đang mở trang.
+  const feedback = await Feedback.findOneAndUpdate(
+    { _id: req.params.id, status: { $ne: "resolved" } },
+    {
+      $set: {
+        finalResponse: finalResponse || current.draftResponse,
+        approvedBy: req.user.id,
+        status: "resolved",
+        sentAt: new Date(),
+      },
+    },
+    { new: true }
+  );
+  if (!feedback) {
+    return res.status(400).json({ error: "Phản ánh đã được giải quyết" });
+  }
 
   // Phản ánh được phản hồi → cộng điểm công dân (một lần/phản ánh, sổ cái chống trùng).
   citizenService
@@ -158,6 +171,7 @@ router.post("/:id/approve", requireRole(...LEADER_ROLES), async (req, res) => {
       feedback.finalResponse
     }`
   ).catch((err) => console.error("[feedbacks] approve notify failed:", err.message));
+  notifyGroupResult(feedback._id, "Lãnh đạo xã duyệt trên AdminWeb");
 
   res.json({ feedback });
 });

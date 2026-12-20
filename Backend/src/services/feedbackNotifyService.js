@@ -120,4 +120,35 @@ async function notifyCitizenCode(feedbackId) {
   }
 }
 
-module.exports = { notifyGroup, notifyCitizenCode, feedbackCode, formatVnTime, NO_CODE };
+// Báo KẾT QUẢ xử lý cho nhóm Zalo cán bộ phụ trách lĩnh vực (song song tin gửi dân).
+// Gọi đúng 1 lần sau khi caller đã chốt status="resolved" (atomic ở 1022 sweep,
+// route approve chỉ chạy 1 lần/phản ánh) nên không cần cờ riêng. Lỗi chỉ log —
+// kết quả đã lưu, cán bộ vẫn thấy trên AdminWeb. Lĩnh vực chưa gắn nhóm → bỏ qua.
+async function notifyGroupResult(feedbackId, source) {
+  try {
+    const fb = await Feedback.findById(feedbackId).populate("categoryId", "name zaloGroupId").lean();
+    const groupId = fb?.categoryId?.zaloGroupId;
+    if (!fb || !groupId) return false;
+    const text = [
+      `✅ ĐÃ XỬ LÝ PHẢN ÁNH - ${formatVnTime(fb.sentAt || new Date())}`,
+      "━━━━━━━━━━━━━━━━━━━━━━",
+      `🆔 Mã phản ánh: ${feedbackCode(fb)}`,
+      `📌 Tiêu đề: ${fb.title || "(không có)"}`,
+      `🏷️ Loại: ${fb.categoryId?.name || "Chưa phân loại"}`,
+      `🏛️ Nguồn kết quả: ${source}`,
+      "📝 Nội dung xử lý:",
+      fb.finalResponse || "(không có)",
+      "Người dân đã được báo kết quả qua Zalo.",
+    ].join("\n");
+    const result = await sendZaloToGroup(text, groupId);
+    if (result?.error && result.error !== 0) {
+      throw new Error(`[${result.error}] ${result.message || "Zalo API lỗi"}`);
+    }
+    return true;
+  } catch (err) {
+    console.error("[notify] báo kết quả cho nhóm thất bại:", err.message);
+    return false;
+  }
+}
+
+module.exports = { notifyGroup, notifyGroupResult, notifyCitizenCode, feedbackCode, formatVnTime, NO_CODE };

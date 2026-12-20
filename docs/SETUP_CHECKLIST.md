@@ -98,6 +98,9 @@ Trạng thái triển khai (cập nhật 2026-12-14). Đánh dấu `[x]` khi xon
 - [x] Tin tức tự cào từ cổng TTĐT (3 lần/ngày) — 62 tin lần đầu.
 - [x] Lịch cắt điện tự cào (30 phút/lần).
 - [ ] SĐT/hotline, giờ làm việc, công an xã.
-- [ ] Danh sách 10 thôn (bí thư/thôn trưởng/mặt trận, số hộ, dân số).
+- [x] Tên 10 thôn (xã cung cấp 2026-12-20) — nạp vào DB đang chạy bằng
+      `cd Backend && node scripts/seed-villages.js` (upsert theo tên, chạy lại an toàn).
+- [ ] Bí thư/thôn trưởng/mặt trận, số hộ, dân số từng thôn (AdminWeb chưa có
+      trang sửa thôn — hiện chỉ qua API `/api/thon-xom`).
 - [ ] Văn hóa & Du lịch (cổng đang "Đang cập nhật"); thủ tục hành chính mẫu
       (`seed-tthc.js`) cần cán bộ rà lại.

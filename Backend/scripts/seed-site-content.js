@@ -17,13 +17,22 @@ const DuLich = require("../src/models/DuLich");
 const VanHoa = require("../src/models/VanHoa");
 const SiteInfo = require("../src/models/SiteInfo");
 
-// TODO: danh sách thôn hiện hành (kèm bí thư/thôn trưởng/mặt trận, số hộ, dân
-// số) — UBND xã cung cấp, nhập qua AdminWeb. LƯU Ý: trang "Giới thiệu chung" còn
-// liệt kê 13 thôn cũ (Bình Yên, Dùi Chiêng, Xuân Hòa, Phú Gia 1, Phú Gia 2, Đông An,
-// Khánh Bình, Ninh Khánh, Mậu Long, Thạch Bích, Tứ Nhũ, Tứ Trung, Phước Hội) nhưng
-// tin bầu cử trưởng thôn 29/11/2026 và thông báo "10/10 thôn" cho thấy xã hiện có
-// 10 thôn sau sắp xếp — chưa rõ tên, nên để trống thay vì đưa danh sách cũ.
-const VILLAGES = [];
+// 10 thôn hiện hành sau sắp xếp — UBND xã cung cấp 2026-12-20 (trang "Giới thiệu
+// chung" của cổng TTĐT còn liệt kê 13 thôn cũ, KHÔNG dùng). Bí thư/thôn trưởng/mặt
+// trận, số hộ, dân số: chưa có, xem docs/SETUP_CHECKLIST.md. DB đã có thôn thì
+// chạy scripts/seed-villages.js (upsert theo tên) thay vì script này.
+const VILLAGES = [
+  "Ninh Khánh",
+  "Mậu Long",
+  "Khánh Bình",
+  "Phú Gia",
+  "Tứ Trung",
+  "Thạch Bích",
+  "Tứ Nhũ",
+  "Phước Hội",
+  "Bình Yên",
+  "Xuân Hòa",
+].map((ten) => ({ ten }));
 
 // Nguồn: cổng TTĐT xã — "Diện tích tự nhiên: 359,11 km2", "Quy mô dân số:
 // 14.162 người (7/2025)"; 10 thôn theo tin bầu cử trưởng thôn 29/11/2026.
