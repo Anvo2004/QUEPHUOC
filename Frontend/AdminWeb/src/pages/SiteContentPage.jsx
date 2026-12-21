@@ -121,8 +121,8 @@ const GROUPS = [
     fields: [
       { key: 'title', label: 'Tiêu đề trang' },
       { key: 'subtitle', label: 'Mô tả ngắn' },
-      { key: 'diemNoiBat', label: 'Điểm nổi bật — Tên | Mô tả ngắn | Link ảnh | Biểu tượng (emoji)', type: 'records', cols: ['title', 'subtitle', 'image', 'icon'], placeholder: 'Sông Thu Bồn | Đoạn sông qua xã | https://... | 🏞️' },
-      { key: 'diemThamQuan', label: 'Điểm tham quan — Tên | Giới thiệu | Địa chỉ | Link ảnh', type: 'records', cols: ['title', 'desc', 'address', 'image'] },
+      { key: 'diemNoiBat', label: 'Điểm nổi bật — Tên | Mô tả ngắn | Link ảnh | Biểu tượng (emoji) | Giới thiệu chi tiết | Link bài gốc', type: 'records', cols: ['title', 'subtitle', 'image', 'icon', 'desc', 'link'], placeholder: 'Tên điểm | Mô tả ngắn | https://... | 🏞️ | Giới thiệu khi bấm vào | https://...' },
+      { key: 'diemThamQuan', label: 'Điểm tham quan — Tên | Giới thiệu | Địa chỉ | Link ảnh | Link bài gốc', type: 'records', cols: ['title', 'desc', 'address', 'image', 'link'] },
     ],
   },
   {
@@ -133,9 +133,9 @@ const GROUPS = [
     fields: [
       { key: 'title', label: 'Tiêu đề trang' },
       { key: 'subtitle', label: 'Mô tả ngắn' },
-      { key: 'hoatDong', label: 'Hoạt động — Tên | Mô tả | Link ảnh | Biểu tượng', type: 'records', cols: ['title', 'desc', 'image', 'icon'] },
-      { key: 'diSan', label: 'Di sản — Tên | Mô tả ngắn | Link ảnh | Biểu tượng', type: 'records', cols: ['title', 'subtitle', 'image', 'icon'] },
-      { key: 'diemNoiBat', label: 'Điểm nổi bật — Tên | Link ảnh | Biểu tượng', type: 'records', cols: ['name', 'image', 'icon'] },
+      { key: 'hoatDong', label: 'Hoạt động — Tên | Mô tả | Link ảnh | Biểu tượng | Link bài gốc', type: 'records', cols: ['title', 'desc', 'image', 'icon', 'link'] },
+      { key: 'diSan', label: 'Di sản - Truyền thống — Tên | Mô tả ngắn | Link ảnh | Biểu tượng | Giới thiệu chi tiết | Địa chỉ | Link bài gốc', type: 'records', cols: ['title', 'subtitle', 'image', 'icon', 'desc', 'address', 'link'] },
+      { key: 'diemNoiBat', label: 'Điểm văn hóa - tâm linh — Tên | Link ảnh | Biểu tượng | Giới thiệu chi tiết | Địa chỉ | Link bài gốc', type: 'records', cols: ['name', 'image', 'icon', 'desc', 'address', 'link'] },
       { key: 'tinTuc', label: 'Tin văn hóa — Tiêu đề | Tóm tắt | Nhãn | Ngày | Nguồn | Link bài | Link ảnh', type: 'records', cols: ['title', 'summary', 'tag', 'date', 'source', 'link', 'image'] },
     ],
   },

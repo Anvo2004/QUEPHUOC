@@ -62,9 +62,9 @@ const VanHoaPage = () => {
         </div>
       </Box>
 
-      {/* Di sản văn hóa được công nhận */}
+      {/* Di sản - truyền thống */}
       <Box className="section">
-        <div className="section__title">🏅 Di sản văn hóa được công nhận</div>
+        <div className="section__title">🏅 Di sản - Truyền thống</div>
         <div className="heritage-list">
           {diSan.map((item) => (
             <button

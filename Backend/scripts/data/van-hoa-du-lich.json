@@ -1,0 +1,287 @@
+{
+  "_note": "Nội dung trang Văn hóa + Du lịch của MiniApp, tổng hợp từ bài THẬT trên Cổng TTĐT xã (quephuoc.danang.gov.vn, đối chiếu 2026-12-21). Mục Giới thiệu > Truyền thống Văn hóa - Lịch sử / Di tích, danh lam thắng cảnh của cổng còn trống, nên chỉ dùng thông tin có trong các bài tin (link ở trường link). Ảnh: thu nhỏ từ ảnh trong chính bài đó, lưu ở Backend/public/brand/van-hoa-du-lich (trường image là đường dẫn tương đối, script nạp sẽ ghép PUBLIC_URL). Mục chưa có ảnh thật thì để trống image (app hiện biểu tượng).",
+  "vanHoa": {
+    "title": "Văn hóa - Nghệ thuật",
+    "subtitle": "Lệ làng, truyền thống tri ân và đời sống văn hóa cộng đồng",
+    "hoatDong": [
+      {
+        "id": "ngay-hoi-dai-doan-ket",
+        "icon": "🎉",
+        "title": "Ngày hội Đại đoàn kết toàn dân tộc",
+        "desc": "Thôn Tứ Trung tổ chức Ngày hội Đại đoàn kết toàn dân tộc và Ngày Văn hóa Việt Nam năm 2026 (sáng 7/11). Năm 2026, toàn thôn có 238/240 hộ đạt danh hiệu Gia đình văn hóa (99,16%); người dân tự nguyện hiến hơn 2.000m² đất mở rộng đường giao thông nông thôn.",
+        "image": "/brand/van-hoa-du-lich/ngay-hoi-tu-trung.jpg",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4560/thon-tu-trung-xa-que-phuoc-to-chuc-ngay-hoi-dai-doan-ket-toan-dan-toc-va-ngay-van-hoa-viet-nam-nam-2-26"
+      },
+      {
+        "id": "van-nghe-xuan",
+        "icon": "🎤",
+        "title": "Văn nghệ “Xuân gắn kết - Tết yêu thương”",
+        "desc": "Chương trình văn nghệ do Ủy ban MTTQ Việt Nam xã tổ chức tối 11/2/2026 với 19 tiết mục ca ngợi Đảng, Bác Hồ, tình yêu quê hương, đất nước. Dịp này, 120 suất quà được trao cho trẻ em có hoàn cảnh khó khăn.",
+        "image": "/brand/van-hoa-du-lich/van-nghe-xuan.jpg",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4421/que-phuoc-to-chuc-van-nghe-xuan-gan-ket--tet-yeu-thuong-nam-2-26"
+      },
+      {
+        "id": "ao-dai",
+        "icon": "👘",
+        "title": "Cuộc thi ảnh “Duyên dáng Áo dài Việt”",
+        "desc": "Hội Liên hiệp Phụ nữ xã tổ chức năm 2026 nhằm tôn vinh vẻ đẹp áo dài truyền thống; thu hút 21 tập thể và 18 cá nhân tham gia, trao 2 giải Nhất, 2 giải Nhì, 2 giải Ba và 4 giải Khuyến khích.",
+        "image": "/brand/van-hoa-du-lich/ao-dai.jpg",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4449/hoi-lhpn-xa-que-phuoc-tong-ket-va-trao-giai-cuoc-thi-anh-duyen-dang-ao-dai-viet-nam-2-26"
+      },
+      {
+        "id": "doi-song-van-hoa",
+        "icon": "🏡",
+        "title": "Toàn dân đoàn kết xây dựng đời sống văn hóa",
+        "desc": "Năm 2025, toàn xã có 3.023 hộ đạt danh hiệu gia đình văn hóa (97%), 100% thôn đạt danh hiệu văn hóa và 4 tộc họ được công nhận tộc họ văn hóa. Các mô hình “Hàng rào xanh”, “Tuyến đường hoa”, “Tuyến đường cờ Tổ quốc” được duy trì.",
+        "image": "/brand/van-hoa-du-lich/gia-dinh-van-hoa.jpg",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4541/que-phuoc-97-ho-dat-danh-hieu-gia-dinh-van-hoa"
+      }
+    ],
+    "diSan": [
+      {
+        "id": "le-lang-dong-an",
+        "icon": "🎎",
+        "title": "Lệ làng Đông An",
+        "subtitle": "Ngày 13 tháng 4 âm lịch hằng năm · thôn Đông An",
+        "desc": "Theo lời kể của các thế hệ đi trước, lệ làng có lịch sử hơn ba thế kỷ, gắn với quá trình khai phá, hình thành cộng đồng cư dân bên dòng Thu Bồn. Bà con chuẩn bị lễ vật, cúng các bậc tiền nhân, tiền bối, cầu mưa thuận gió hòa, mùa màng bội thu, xóm làng bình an. Người chủ trì nghi lễ (“chánh bái”) là người cao tuổi, có uy tín, được cộng đồng tín nhiệm.",
+        "address": "Thôn Đông An",
+        "image": "/brand/van-hoa-du-lich/le-lang-dong-an.jpg",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4479/le-lang-dong-an-que-phuoc--ky-uc-van-hoa-cong-dong-ben-dong-song-thu"
+      },
+      {
+        "id": "le-khai-son",
+        "icon": "⛰️",
+        "title": "Lễ Khai Sơn tại Dinh Ông",
+        "subtitle": "Lễ hội truyền thống · thôn Bình Yên",
+        "desc": "Năm 2026, xã định hướng nghiên cứu phát triển lễ Khai Sơn tại Dinh Ông - Bình Yên theo hướng văn hóa, văn minh.",
+        "address": "Thôn Bình Yên",
+        "image": "",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4541/que-phuoc-97-ho-dat-danh-hieu-gia-dinh-van-hoa"
+      },
+      {
+        "id": "uong-nuoc-nho-nguon",
+        "icon": "🕯️",
+        "title": "Truyền thống “Uống nước nhớ nguồn”",
+        "subtitle": "Tri ân các anh hùng liệt sĩ",
+        "desc": "Mỗi dịp Tết Nguyên đán, xã tổ chức đặt vòng hoa, viếng hương tại các công trình ghi công liệt sĩ trên địa bàn — hoạt động tri ân thường niên, giáo dục truyền thống cách mạng cho thế hệ trẻ.",
+        "address": "",
+        "image": "/brand/van-hoa-du-lich/tri-an-liet-si.jpg",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4420/que-phuoc-to-chuc-vieng-huong-tri-an-cac-anh-hung-liet-si-nhan-dip-tet-nguyen-dan-binh-ngo-2-26"
+      }
+    ],
+    "diemNoiBat": [
+      {
+        "id": "dinh-lang-dong-an",
+        "icon": "🏯",
+        "name": "Đình làng Đông An",
+        "desc": "Đình làng nằm bên dòng Thu Bồn, gắn với địa danh Thác Cổ Cò, được bao bọc bởi khu vườn hơn 5.000m² với hàng chục cây cổ thụ hàng trăm năm tuổi (huyết mủ, phượng hoa, lim, khế, xoài...). Giai đoạn 1968 – 1975, khu vực đình và vườn cổ thụ từng là nơi hội họp, che chở lực lượng cách mạng.",
+        "address": "Thôn Đông An",
+        "image": "/brand/van-hoa-du-lich/vuon-co-thu-dong-an.jpg",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4479/le-lang-dong-an-que-phuoc--ky-uc-van-hoa-cong-dong-ben-dong-song-thu"
+      },
+      {
+        "id": "dinh-ong-binh-yen",
+        "icon": "⛩️",
+        "name": "Dinh Ông - Bình Yên",
+        "desc": "Nơi tổ chức lễ Khai Sơn của thôn Bình Yên.",
+        "address": "Thôn Bình Yên",
+        "image": "",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4541/que-phuoc-97-ho-dat-danh-hieu-gia-dinh-van-hoa"
+      },
+      {
+        "id": "nha-bia-ahls",
+        "icon": "🕊️",
+        "name": "Nhà bia ghi danh anh hùng liệt sĩ xã",
+        "desc": "Nơi lãnh đạo, cán bộ và nhân dân xã dâng hương, dâng hoa tri ân các anh hùng liệt sĩ.",
+        "address": "Thôn Bình Yên",
+        "image": "",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4364/vieng-huong-nha-bia-ghi-danh-cac-ahls-xa-va-cac-nghia-trang-liet-si"
+      },
+      {
+        "id": "khe-9-khuc",
+        "icon": "🕊️",
+        "name": "Nhà bia tưởng niệm liệt sĩ Khe 9 Khúc",
+        "desc": "Một trong các công trình ghi công liệt sĩ trên địa bàn xã, nơi tổ chức viếng hương dịp Tết Nguyên đán.",
+        "address": "Thôn Thạch Bích",
+        "image": "",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4420/que-phuoc-to-chuc-vieng-huong-tri-an-cac-anh-hung-liet-si-nhan-dip-tet-nguyen-dan-binh-ngo-2-26"
+      },
+      {
+        "id": "nghia-trang-liet-si",
+        "icon": "🕊️",
+        "name": "Nghĩa trang liệt sĩ",
+        "desc": "Nghĩa trang liệt sĩ xã (thôn Phú Gia) và nghĩa trang liệt sĩ các thôn Khánh Bình, Tứ Trung; cùng Bia tưởng niệm liệt sĩ Trại Tiệp — nơi xã tổ chức viếng hương tri ân.",
+        "address": "Thôn Phú Gia, Khánh Bình, Tứ Trung",
+        "image": "",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4420/que-phuoc-to-chuc-vieng-huong-tri-an-cac-anh-hung-liet-si-nhan-dip-tet-nguyen-dan-binh-ngo-2-26"
+      }
+    ],
+    "tinTuc": [
+      {
+        "id": "news-4560",
+        "tag": "Văn hóa - Xã hội",
+        "date": "09/11/2026",
+        "title": "Thôn Tứ Trung tổ chức Ngày hội Đại đoàn kết toàn dân tộc và Ngày Văn hóa Việt Nam năm 2026",
+        "summary": "Sáng 7/11, Ban Công tác Mặt trận thôn Tứ Trung tổ chức Ngày hội Đại đoàn kết toàn dân tộc và Ngày Văn hóa Việt Nam năm 2026.",
+        "source": "Cổng TTĐT xã Quế Phước",
+        "image": "/brand/van-hoa-du-lich/ngay-hoi-tu-trung.jpg",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4560/thon-tu-trung-xa-que-phuoc-to-chuc-ngay-hoi-dai-doan-ket-toan-dan-toc-va-ngay-van-hoa-viet-nam-nam-2-26"
+      },
+      {
+        "id": "news-4541",
+        "tag": "Văn hóa - Xã hội",
+        "date": "25/09/2026",
+        "title": "Quế Phước: 97% hộ đạt danh hiệu gia đình văn hóa",
+        "summary": "UBND xã tổng kết phong trào “Toàn dân đoàn kết xây dựng đời sống văn hóa” và gia đình văn hóa năm 2025, triển khai nhiệm vụ trọng tâm năm 2026.",
+        "source": "Cổng TTĐT xã Quế Phước",
+        "image": "/brand/van-hoa-du-lich/gia-dinh-van-hoa.jpg",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4541/que-phuoc-97-ho-dat-danh-hieu-gia-dinh-van-hoa"
+      },
+      {
+        "id": "news-4479",
+        "tag": "Văn hóa - Xã hội",
+        "date": "01/06/2026",
+        "title": "Lệ làng Đông An – ký ức văn hóa cộng đồng bên dòng sông Thu",
+        "summary": "Người dân thôn Đông An bền bỉ gìn giữ lệ làng vào ngày 13 tháng 4 âm lịch hằng năm — không gian tâm linh tri ân tiền nhân và sợi dây kết nối tình làng nghĩa xóm.",
+        "source": "Cổng TTĐT xã Quế Phước",
+        "image": "/brand/van-hoa-du-lich/le-lang-dong-an-2.jpg",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4479/le-lang-dong-an-que-phuoc--ky-uc-van-hoa-cong-dong-ben-dong-song-thu"
+      },
+      {
+        "id": "news-4449",
+        "tag": "Văn hóa - Xã hội",
+        "date": "25/03/2026",
+        "title": "Hội LHPN xã tổng kết và trao giải cuộc thi ảnh “Duyên dáng Áo dài Việt” năm 2026",
+        "summary": "Cuộc thi tôn vinh vẻ đẹp áo dài truyền thống, khơi dậy niềm tự hào và ý thức gìn giữ giá trị văn hóa dân tộc.",
+        "source": "Cổng TTĐT xã Quế Phước",
+        "image": "/brand/van-hoa-du-lich/ao-dai.jpg",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4449/hoi-lhpn-xa-que-phuoc-tong-ket-va-trao-giai-cuoc-thi-anh-duyen-dang-ao-dai-viet-nam-2-26"
+      },
+      {
+        "id": "news-4421",
+        "tag": "Văn hóa - Xã hội",
+        "date": "13/02/2026",
+        "title": "Văn nghệ “Xuân gắn kết - Tết yêu thương” năm 2026",
+        "summary": "Tối 11/2, Ủy ban MTTQ Việt Nam xã tổ chức chương trình văn nghệ, thu hút đông đảo cán bộ và nhân dân đến xem, cổ vũ.",
+        "source": "Cổng TTĐT xã Quế Phước",
+        "image": "/brand/van-hoa-du-lich/van-nghe-xuan.jpg",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4421/que-phuoc-to-chuc-van-nghe-xuan-gan-ket--tet-yeu-thuong-nam-2-26"
+      },
+      {
+        "id": "news-4422",
+        "tag": "Văn hóa - Xã hội",
+        "date": "13/02/2026",
+        "title": "Rực rỡ sắc xuân ở xã Quế Phước",
+        "summary": "Những ngày giáp Tết Nguyên đán Bính Ngọ, xã khoác lên mình diện mạo tươi mới, rộn ràng giữa không gian thượng nguồn sông Thu Bồn.",
+        "source": "Cổng TTĐT xã Quế Phước",
+        "image": "/brand/van-hoa-du-lich/sac-xuan.jpg",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4422/ruc-ro-sac-xuan-o-xa-que-phuoc"
+      },
+      {
+        "id": "news-4420",
+        "tag": "Văn hóa - Xã hội",
+        "date": "13/02/2026",
+        "title": "Viếng hương, tri ân các anh hùng liệt sĩ nhân dịp Tết Nguyên đán Bính Ngọ 2026",
+        "summary": "Lễ đặt vòng hoa, viếng hương tại Nghĩa trang liệt sĩ xã (thôn Phú Gia), Nhà bia tưởng niệm liệt sĩ Khe 9 Khúc (thôn Thạch Bích), Bia tưởng niệm liệt sĩ Trại Tiệp và nghĩa trang liệt sĩ các thôn Khánh Bình, Tứ Trung.",
+        "source": "Cổng TTĐT xã Quế Phước",
+        "image": "/brand/van-hoa-du-lich/tri-an-liet-si.jpg",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4420/que-phuoc-to-chuc-vieng-huong-tri-an-cac-anh-hung-liet-si-nhan-dip-tet-nguyen-dan-binh-ngo-2-26"
+      },
+      {
+        "id": "news-4364",
+        "tag": "Văn hóa - Xã hội",
+        "date": "22/12/2025",
+        "title": "Viếng hương Nhà bia ghi danh các anh hùng liệt sĩ xã và các Nghĩa trang liệt sĩ",
+        "summary": "Nhân kỷ niệm 81 năm Ngày thành lập Quân đội Nhân dân Việt Nam, xã tổ chức lễ viếng Nhà bia ghi danh các anh hùng liệt sĩ (thôn Bình Yên) và các nghĩa trang liệt sĩ trên địa bàn.",
+        "source": "Cổng TTĐT xã Quế Phước",
+        "image": "/brand/van-hoa-du-lich/vieng-nha-bia.jpg",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4364/vieng-huong-nha-bia-ghi-danh-cac-ahls-xa-va-cac-nghia-trang-liet-si"
+      }
+    ]
+  },
+  "duLich": {
+    "title": "Du lịch - Danh thắng",
+    "subtitle": "Du lịch sinh thái, cộng đồng bên dòng Thu Bồn — định hướng giai đoạn 2026 - 2031",
+    "diemNoiBat": [
+      {
+        "id": "hon-kem-da-dung",
+        "icon": "🏞️",
+        "title": "Hòn Kẽm - Đá Dừng",
+        "subtitle": "Điểm nhấn du lịch sinh thái, khám phá thiên nhiên",
+        "desc": "Được xác định là điểm nhấn có nhiều tiềm năng phát triển du lịch sinh thái, trải nghiệm và khám phá thiên nhiên — một trong 3 điểm trọng tâm phát triển du lịch của xã giai đoạn 2026 - 2031.",
+        "image": "",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/95/nid/4519/que-phuoc-to-chuc-toa-dam-dinh-huong-phat-trien-du-lich-tren-dia-ban-xa-giai-doan-2-26--2-31"
+      },
+      {
+        "id": "khu-bao-ton-voi",
+        "icon": "🐘",
+        "title": "Khu bảo tồn voi",
+        "subtitle": "Điểm trọng tâm phát triển du lịch",
+        "desc": "Một trong 3 điểm trọng tâm xã tập trung phát triển du lịch (cùng Hòn Kẽm - Đá Dừng và làng Bình Yên). Xã đã ký biên bản ghi nhớ hợp tác phát triển du lịch với Khu bảo tồn loài và sinh cảnh voi Nông Sơn.",
+        "image": "",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/95/nid/4519/que-phuoc-to-chuc-toa-dam-dinh-huong-phat-trien-du-lich-tren-dia-ban-xa-giai-doan-2-26--2-31"
+      },
+      {
+        "id": "lang-binh-yen",
+        "icon": "🏡",
+        "title": "Làng Bình Yên",
+        "subtitle": "Vườn bưởi ven sông, lễ Khai Sơn",
+        "desc": "Một trong 3 điểm trọng tâm phát triển du lịch của xã; nơi có những vườn bưởi trụ Đại Bình ven sông Thu Bồn và lễ Khai Sơn tại Dinh Ông.",
+        "image": "",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/95/nid/4519/que-phuoc-to-chuc-toa-dam-dinh-huong-phat-trien-du-lich-tren-dia-ban-xa-giai-doan-2-26--2-31"
+      },
+      {
+        "id": "hanh-trinh-di-san",
+        "icon": "🧭",
+        "title": "Tuyến “Hành trình di sản”",
+        "subtitle": "Mỹ Sơn – Nông Sơn – Quế Phước – Bảo tồn voi",
+        "desc": "Ngày 30/7/2026, Ban Quản lý Di sản Văn hóa thế giới Mỹ Sơn, Khu bảo tồn loài và sinh cảnh voi Nông Sơn, UBND xã Nông Sơn và UBND xã Quế Phước ký kết hợp tác phát triển du lịch, hình thành các tuyến, tour kết nối đưa du khách đến Quế Phước.",
+        "image": "/brand/van-hoa-du-lich/hanh-trinh-di-san.jpg",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/95/nid/4519/que-phuoc-to-chuc-toa-dam-dinh-huong-phat-trien-du-lich-tren-dia-ban-xa-giai-doan-2-26--2-31"
+      },
+      {
+        "id": "buoi-tru",
+        "icon": "🍊",
+        "title": "Bưởi trụ ven sông Thu Bồn",
+        "subtitle": "Đặc sản vườn — thu hoạch khoảng tháng 8",
+        "desc": "Bưởi trụ Đại Bình trồng trên đất phù sa ven sông Thu Bồn cho trái ngọt thanh, mọng nước, hương thơm đặc trưng; xã đang hướng tới xây dựng thương hiệu và sản phẩm OCOP bưởi trụ Quế Phước.",
+        "image": "/brand/van-hoa-du-lich/buoi-tru-1.jpg",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/95/nid/4524/xay-thuong-hieu-cho-buoi-tru-ven-song-thu-bon"
+      }
+    ],
+    "diemThamQuan": [
+      {
+        "id": "vuon-buoi-tru",
+        "title": "Vườn bưởi trụ ven sông Thu Bồn",
+        "desc": "Những vườn bưởi trụ Đại Bình xanh tốt trên bãi bồi ven sông; phần lớn bưởi được bán cho khách đến tham quan, mua tại vườn. Toàn xã có khoảng 80 mô hình vườn kiểu mẫu (hơn 15ha) trồng bưởi, sầu riêng, măng cụt, ổi...",
+        "address": "Thôn Bình Yên, Khánh Bình, Phú Gia",
+        "image": "/brand/van-hoa-du-lich/buoi-tru-2.jpg",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/95/nid/4524/xay-thuong-hieu-cho-buoi-tru-ven-song-thu-bon"
+      },
+      {
+        "id": "dinh-dong-an",
+        "title": "Đình làng Đông An và vườn cổ thụ",
+        "desc": "Đình làng soi bóng bên dòng Thu Bồn, gắn với địa danh Thác Cổ Cò, giữa khu vườn hơn 5.000m² có hàng chục cây cổ thụ hàng trăm năm tuổi — không gian văn hóa, tâm linh và di tích kháng chiến của làng.",
+        "address": "Thôn Đông An",
+        "image": "/brand/van-hoa-du-lich/vuon-co-thu-dong-an.jpg",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/96/nid/4479/le-lang-dong-an-que-phuoc--ky-uc-van-hoa-cong-dong-ben-dong-song-thu"
+      },
+      {
+        "id": "hon-kem",
+        "title": "Hòn Kẽm - Đá Dừng",
+        "desc": "Điểm nhấn có nhiều tiềm năng phát triển du lịch sinh thái, trải nghiệm và khám phá thiên nhiên của xã.",
+        "address": "Sông Thu Bồn",
+        "image": "",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/95/nid/4519/que-phuoc-to-chuc-toa-dam-dinh-huong-phat-trien-du-lich-tren-dia-ban-xa-giai-doan-2-26--2-31"
+      },
+      {
+        "id": "song-thu-bon",
+        "title": "Cảnh quan sông Thu Bồn",
+        "desc": "Cảnh quan sông Thu Bồn, không gian nông nghiệp, kinh tế vườn và đời sống văn hóa cộng đồng là lợi thế để phát triển du lịch đường sông, sinh thái, trải nghiệm sản xuất, ẩm thực và văn hóa bản địa.",
+        "address": "Dọc sông Thu Bồn",
+        "image": "",
+        "link": "https://quephuoc.danang.gov.vn/chi-tiet-tin/group/95/nid/4519/que-phuoc-to-chuc-toa-dam-dinh-huong-phat-trien-du-lich-tren-dia-ban-xa-giai-doan-2-26--2-31"
+      }
+    ]
+  }
+}

@@ -4067,3 +4067,18 @@ body {
   font-weight: 600;
 }
 
+.detail-sheet__link {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 1px solid #0288d1;
+  border-radius: 10px;
+  background: #fff;
+  color: #0288d1;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
