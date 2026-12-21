@@ -39,7 +39,7 @@ const NEWS_PAGE_SIZE = 20;
 // Trạng thái job giữ 6 giờ — đủ cho bước chuẩn bị bài OA + gửi vài nghìn người (500ms/người).
 const JOB_TTL_MS = 6 * 60 * 60 * 1000;
 
-const AUTO_KEY = "quephuoc_news_card_auto"; // Setting: { enabled, since }
+const AUTO_KEY = "quephuoc_news_card_auto"; // Setting: { enabled, since, byAdmin }
 const AUTO_INTERVAL_MS = 10 * 60 * 1000; // quét tin mới mỗi 10 phút
 const AUTO_MAX_PER_RUN = 2; // mỗi lượt tối đa 2 tin — nhiều tin mới thì giãn ra các lượt sau
 const AUTO_MAX_ATTEMPTS = 5;
@@ -325,19 +325,29 @@ async function listHistory(limit = 50) {
 
 // Chưa có cấu hình = BẬT sẵn (xã yêu cầu tự động), mốc `since` = lúc này để
 // không gửi dồn tin cũ — chỉ tin cào về SAU mốc này mới được tự gửi.
+// Mặc định BẬT tự động gửi thẻ tin tới TOÀN BỘ người quan tâm OA (UBND xã yêu cầu
+// 2026-12-21, giống Trà Liên). Mốc `since` = lúc bật và bộ lọc ngày đăng
+// (newsScrapeService.freshNewsFilter) bảo đảm chỉ tin MỚI được gửi, không dồn tin cũ.
+// byAdmin=true khi cán bộ tự bấm bật/tắt ở AdminWeb — lựa chọn đó luôn được giữ.
 async function getAutoConfig() {
   const raw = await redisGet(AUTO_KEY);
   if (raw) {
     try {
-      return JSON.parse(raw);
+      const cfg = JSON.parse(raw);
+      // Cấu hình "tắt" do bản cũ TỰ tạo (mặc định cũ là tắt, cán bộ chưa từng bấm) →
+      // chuyển sang mặc định mới là bật, mốc since = bây giờ (không gửi bù tin trước đó).
+      if (cfg && cfg.enabled === false && !cfg.byAdmin) {
+        const upgraded = { enabled: true, since: new Date().toISOString(), byAdmin: false };
+        await redisSet(AUTO_KEY, JSON.stringify(upgraded));
+        console.log("[NewsCard] Bật tự động gửi thẻ tin (mặc định mới) — chỉ gửi tin đăng từ bây giờ");
+        return upgraded;
+      }
+      return cfg;
     } catch {
       /* hỏng thì tạo lại bên dưới */
     }
   }
-  // Mặc định TẮT: gửi hàng loạt cho toàn bộ người theo dõi OA là việc không hoàn tác
-  // được — cán bộ phải chủ động bật ở AdminWeb (Gửi tin nhắn Zalo → Thẻ tin). Bản mẫu
-  // (Trà Liên) mặc định bật, nên vừa điền token OA vào môi trường mới là tin đã bị gửi đi.
-  const cfg = { enabled: false, since: new Date().toISOString() };
+  const cfg = { enabled: true, since: new Date().toISOString(), byAdmin: false };
   await redisSet(AUTO_KEY, JSON.stringify(cfg));
   return cfg;
 }
@@ -348,6 +358,7 @@ async function setAutoConfig(enabled) {
   const next = {
     enabled: Boolean(enabled),
     since: enabled && !current.enabled ? new Date().toISOString() : current.since,
+    byAdmin: true, // cán bộ đã tự chọn — không tự bật lại
   };
   await redisSet(AUTO_KEY, JSON.stringify(next));
   return next;

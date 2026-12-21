@@ -76,9 +76,14 @@ Trạng thái triển khai (cập nhật 2026-12-14). Đánh dấu `[x]` khi xon
   - [ ] `ZALO_ARTICLE_ENABLED=true` → `pm2 restart quephuoc-backend --update-env`.
   - [ ] AdminWeb → Gửi tin nhắn Zalo → Thẻ tin: chọn 1 tin → **Gửi thử cho tôi**
         (cần gắn Zalo User ID cho tài khoản admin) — kiểm tra ảnh, tiêu đề, mở bài OA đủ nội dung.
-  - [ ] Tự động gửi thẻ tin: đang **TẮT** (mặc định ở Quế Phước — khác bản Trà Liên
-        mặc định bật). Bật ở AdminWeb khi xã đồng ý: từ lúc bật, MỌI tin mới (7h–20h)
-        được gửi tới toàn bộ người quan tâm OA (245 người lúc 2026-12-14), không thu hồi được.
+  - [x] Tự động gửi thẻ tin tới TOÀN BỘ người quan tâm OA: **BẬT** theo yêu cầu xã
+        (2026-12-21) — mặc định trong code (`newsCardService.getAutoConfig`), cấu hình
+        "tắt" mặc định cũ tự chuyển sang bật với mốc since = lúc chuyển. Chỉ tin đăng
+        trong 3 ngày, sau mốc since, khung 7h–20h, mỗi tin 1 lần. Cán bộ tắt ở AdminWeb
+        thì giữ tắt (byAdmin). Vẫn gửi tay được mọi tin (vd. tin 17/12 trước mốc bật).
+  - [ ] Chưa xác minh trên production: chưa có tin mới nào sau mốc bật; chưa "Gửi thử"
+        thật (cần Zalo User ID gắn cho tài khoản admin); chưa rõ app Zalo đã có quyền
+        Article API (tạo bài) hay chưa — nếu thiếu, thẻ tin báo lỗi ở AdminWeb, không gửi.
   - [ ] Xác nhận bằng truy vấn DB chỉ đọc: tin mới có `zalo.articleId`,
         `fullContent=true`; `NewsCardSend` có lượt `auto` với `sent/recipientCount`
         (lỗi -227 = người dùng không hoạt động > 45 ngày, bình thường).
