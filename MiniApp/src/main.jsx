@@ -1,6 +1,7 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./app.jsx";
+import { installBootWatch, RootErrorBoundary } from "./components/boot-guard.jsx";
 import "zmp-ui/zaui.css";
 import "./css/app.scss";
 import "./css/ns.css";
@@ -18,4 +19,10 @@ import "@fontsource/nunito/latin-800.css";
 import "@fontsource/nunito/latin-900.css";
 import "./css/qp.css";
 
-createRoot(document.getElementById("app")).render(<App />);
+// Lỗi lúc chạy (nhất là trong Zalo, không có console) hiện ra màn hình thay vì trắng trang.
+installBootWatch();
+createRoot(document.getElementById("app")).render(
+  <RootErrorBoundary>
+    <App />
+  </RootErrorBoundary>
+);
