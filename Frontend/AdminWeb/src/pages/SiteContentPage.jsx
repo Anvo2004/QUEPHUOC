@@ -100,7 +100,7 @@ const GROUPS = [
     doc: 'site',
     path: 'assistant',
     fields: [
-      { key: 'chativeChannel', label: 'Mã kênh Chative', placeholder: 'scb775aa9-...' },
+      { key: 'chativeChannel', label: 'Mã kênh Chative', placeholder: 's081f86e2-...' },
       { key: 'name', label: 'Tên hiển thị của trợ lý', placeholder: 'Danang AI' },
       { key: 'topics', label: 'Các chủ đề gợi ý (mỗi dòng 1 chủ đề)', type: 'lines' },
     ],

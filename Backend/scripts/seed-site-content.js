@@ -140,7 +140,7 @@ const SITE_INFO = {
   // Trợ lý Công dân số: chatbot Chative (Danang AI) nhúng trong MiniApp. Để trống
   // chativeChannel = MiniApp báo "đang được cấu hình" thay vì nhúng chatbot.
   assistant: {
-    chativeChannel: "scb775aa9-bba8-4cdb-8ae2-4dd283959fb3",
+    chativeChannel: "s081f86e2-dc6e-4f92-817e-fadebacca36e",
     name: "Danang AI",
     topics: [
       "Thủ tục hành chính: giấy tờ cần chuẩn bị, lệ phí, thời gian giải quyết",

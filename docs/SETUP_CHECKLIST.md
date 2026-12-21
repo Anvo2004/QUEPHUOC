@@ -113,7 +113,7 @@ Trạng thái triển khai (cập nhật 2026-12-14). Đánh dấu `[x]` khi xon
 - [ ] **Văn bản** (`VAN_BAN_SOURCE_URL`): cổng hiện chỉ có 2 văn bản "(demo)" —
       điền `https://quephuoc.danang.gov.vn/van-ban` khi xã đăng văn bản thật.
 - [x] Trợ lý Công dân số (MiniApp `/tro-ly-so`) dùng chatbot Chative "Danang AI"
-      (kênh `scb775aa9-bba8-4cdb-8ae2-4dd283959fb3`, 2026-12-14) — form Tên/Email
+      (kênh `s081f86e2-dc6e-4f92-817e-fadebacca36e` — đổi 2026-12-21 theo mã nhúng xã gửi; kênh cũ `scb775aa9-…` 2026-12-14) — form Tên/Email
       trước khi chat cấu hình bên Chative. `ANTHROPIC_API_KEY` không còn cần cho
       MiniApp (route `/api/public/assistant/ask` vẫn giữ, tự tắt khi thiếu key).
 - [ ] Bản đồ số `bando.danang.gov.vn/?ward=Quế Phước`: kiểm tra lọc đúng địa giới.
