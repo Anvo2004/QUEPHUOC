@@ -83,6 +83,9 @@ module.exports = {
   // Origin cổng TTĐT xã (CMS14), vd. https://quephuoc.danang.gov.vn — chuyên mục
   // khai báo trong newsScrapeService.js (CATEGORIES). Để trống thì tự bỏ qua đồng bộ.
   newsSourceUrl: process.env.NEWS_SOURCE_URL || "",
+  // Luồng tự động (tạo bài OA + gửi thẻ tin) chỉ nhận tin có ngày đăng trong N ngày
+  // gần nhất — tin cũ hơn (kể cả tin cũ lần đầu mới cào được) không bao giờ tự gửi.
+  newsAutoMaxAgeDays: Number(process.env.NEWS_AUTO_MAX_AGE_DAYS) > 0 ? Number(process.env.NEWS_AUTO_MAX_AGE_DAYS) : 3,
 
   // ===== Cổng góp ý 1022 (gopy.danang.gov.vn) — đồng bộ phản ánh sang hệ thống thành phố =====
   // Xác thực: HTTP Basic Auth. Bắt buộc User-Agent trình duyệt (WAF chặn UA lạ).
@@ -121,12 +124,17 @@ module.exports = {
 
   // ===== Tự động đăng tin cào lên Zalo OA (Nội dung dạng Bài viết) =====
   // Dùng CHUNG token OA của zaloToken.js (KHÔNG tạo token store riêng — tránh
-  // 2 nơi refresh đá nhau làm hỏng token production). "Chỉ tạo bài", KHÔNG
-  // broadcast. Tắt mặc định; bật bằng ZALO_ARTICLE_ENABLED=true trên VPS sau
-  // khi đã chạy backfill để không dồn tin cũ lên OA.
+  // 2 nơi refresh đá nhau làm hỏng token production). Tắt mặc định; bật bằng
+  // ZALO_ARTICLE_ENABLED=true trên VPS sau khi đã chạy backfill để không dồn
+  // tin cũ lên OA. Tin tới người dân đi bằng "thẻ tin" (newsCardService, bật/tắt
+  // ở AdminWeb), KHÔNG phải broadcast.
   zaloArticle: {
     enabled: (process.env.ZALO_ARTICLE_ENABLED || "false").toLowerCase() === "true",
     // Ảnh cover mặc định khi tin không có ảnh (Zalo Article bắt buộc có cover)
     defaultCover: process.env.ZALO_ARTICLE_DEFAULT_COVER || "",
+    // Cờ RIÊNG cho bước broadcast (gửi bài đã tạo tới toàn bộ follower) — tách
+    // khỏi "enabled" (chỉ tạo bài) vì cần quyền Zalo khác + rủi ro cao hơn hẳn
+    // (không thể thu hồi sau khi gửi). OA Quế Phước CHƯA dùng — để false.
+    broadcastEnabled: (process.env.ZALO_BROADCAST_ENABLED || "false").toLowerCase() === "true",
   },
 };

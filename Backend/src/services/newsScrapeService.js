@@ -1,5 +1,6 @@
 const cheerio = require("cheerio");
 const config = require("../config");
+const { getSiteIdentity } = require("./siteIdentity");
 const News = require("../models/News");
 const { uploadFromBuffer } = require("../utils/cloudinary");
 
@@ -117,7 +118,23 @@ async function fetchListing() {
 // chú ở Thăng Điền). Nên tải về và phát từ domain API của mình: Cloudinary nếu có cấu
 // hình, không thì ghi ra Backend/public/images/quephuoc-news (xem utils/cloudinary.js).
 const IMG_MAX_BYTES = 4 * 1024 * 1024;
-const isSourceImage = (u) => /quephuoc\.danang\.gov\.vn/i.test(u || "");
+// Ảnh còn trỏ về chính cổng nguồn (host của NEWS_SOURCE_URL) — không ghi cứng domain.
+const sourceHost = () => {
+  try {
+    return new URL(config.newsSourceUrl).hostname.toLowerCase();
+  } catch {
+    return "";
+  }
+};
+const isSourceImage = (u) => {
+  const host = sourceHost();
+  if (!host || !u) return false;
+  try {
+    return new URL(u).hostname.toLowerCase() === host;
+  } catch {
+    return false;
+  }
+};
 
 async function rehostImage(srcUrl) {
   try {
@@ -142,11 +159,22 @@ async function syncNews() {
     return 0;
   }
   const items = await fetchListing();
+  const { office } = await getSiteIdentity();
   let created = 0;
   for (const it of items) {
-    const existing = await News.findOne({ nid: it.nid }).select("_id imageUrl").lean();
+    const existing = await News.findOne({ nid: it.nid }).select("_id imageUrl date publishedAt").lean();
     if (existing) {
-      const set = { title: it.title, summary: it.summary, date: it.date, tag: it.tag, link: it.link };
+      const set = { title: it.title, summary: it.summary, tag: it.tag, link: it.link };
+      // Ngày đã có thì giữ (không ghi đè bằng "" khi tóm tắt không nhắc ngày);
+      // chưa có thì đọc ngày đăng từ trang chi tiết — mỗi tin chỉ 1 lần.
+      if (!existing.date) {
+        const date = (await fetchPublishDate(it.link)) || it.date;
+        if (date) set.date = date;
+      }
+      if (!existing.publishedAt) {
+        const publishedAt = toPublishedAt(set.date || existing.date);
+        if (publishedAt) set.publishedAt = publishedAt;
+      }
       // Tin cũ còn trỏ ảnh về cổng xã (bị chặn) → tải về một lần; đã host rồi thì giữ nguyên.
       if (!existing.imageUrl || isSourceImage(existing.imageUrl)) {
         const hosted = it.imageUrl ? await rehostImage(it.imageUrl) : "";
@@ -156,13 +184,18 @@ async function syncNews() {
       continue;
     }
     const imageUrl = it.imageUrl ? await rehostImage(it.imageUrl) : "";
+    // Ngày đăng trên cổng (trang chi tiết); ngày trong tóm tắt chỉ là dự phòng vì
+    // thường là ngày diễn ra sự kiện, không phải ngày đăng tin.
+    const date = (await fetchPublishDate(it.link)) || it.date;
     await News.create({
       nid: it.nid,
       title: it.title,
       summary: it.summary,
-      date: it.date,
+      date,
+      // Không đọc được ngày đăng thì coi như vừa đăng (tin vừa xuất hiện trên cổng).
+      publishedAt: toPublishedAt(date) || new Date(),
       tag: it.tag,
-      source: "UBND xã Quế Phước",
+      source: office,
       link: it.link,
       imageUrl,
       scrapedAt: new Date(),
@@ -178,7 +211,7 @@ async function syncNews() {
 // .ArticleSummary (sapo), .ArticleContent (thân bài: <p> xen <div><img>, bảng,
 // danh sách). Duyệt thân bài ĐÚNG THỨ TỰ, gom đoạn văn liên tiếp thành 1 khối
 // chữ, mỗi ảnh 1 khối ảnh; bảng thành từng dòng "ô | ô". Đã chạy thử trên 7
-// bài thật của tralien.danang.gov.vn (tin thường, bài dài, danh sách ứng cử có ảnh).
+// bài thật của cổng mẫu (MINIAPP_TRALIEN; tin thường, bài dài, danh sách ứng cử có ảnh).
 // Trang chi tiết CMS14 (quephuoc.danang.gov.vn, kiểm tra 2026-12-14): sapo ở
 // h2.qti_gioithieu, thân bài ở div.qti_ct_noidung (<p> xen <img src="/Portals/0/...">)
 // — dùng cùng thuật toán duyệt ở trên. Không khớp selector nào thì trả [] và bài
@@ -262,6 +295,38 @@ function parseNewsDetail(html, pageUrl) {
   return blocks;
 }
 
+// "dd/MM/yyyy" → Date lúc 0h giờ VN; sai định dạng → null.
+function toPublishedAt(ddmmyyyy) {
+  const m = String(ddmmyyyy || "").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!m) return null;
+  const d = new Date(`${m[3]}-${m[2]}-${m[1]}T00:00:00+07:00`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+// Điều kiện Mongo "tin mới": ngày đăng trong config.newsAutoMaxAgeDays ngày gần nhất.
+// Dùng cho luồng TỰ ĐỘNG (zaloNewsService.postPendingArticles, newsCardService
+// findAutoCandidates) — tin không rõ ngày đăng cũng bị loại (thà bỏ sót còn hơn gửi tin cũ).
+function freshNewsFilter(now = Date.now()) {
+  return { publishedAt: { $gte: new Date(now - config.newsAutoMaxAgeDays * 24 * 60 * 60 * 1000) } };
+}
+
+// Ngày đăng thật của tin: trang danh sách CMS14 không ghi ngày, chỉ trang chi tiết
+// có "Ngày đăng: 10:14 | 04/12/2026" (span id ...lbl_ct_ngaydang — kiểm tra
+// 2026-12-21). Trả "dd/MM/yyyy" hoặc "" nếu không đọc được (không làm hỏng lượt cào).
+async function fetchPublishDate(link) {
+  try {
+    const res = await fetch(link, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(20000) });
+    if (!res.ok) return "";
+    const $ = cheerio.load(await res.text());
+    const raw = $("span[id$=lbl_ct_ngaydang]").first().text();
+    const m = raw.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    return m ? `${m[1].padStart(2, "0")}/${m[2].padStart(2, "0")}/${m[3]}` : "";
+  } catch (err) {
+    console.warn(`[News] Không đọc được ngày đăng (${link}): ${err.message}`);
+    return "";
+  }
+}
+
 async function fetchNewsDetail(link) {
   const res = await fetch(link, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(20000) });
   if (!res.ok) throw new Error(`Không tải được trang chi tiết: HTTP ${res.status}`);
@@ -292,4 +357,7 @@ module.exports = {
   fetchNewsDetail,
   rehostImage,
   isSourceImage,
+  fetchPublishDate,
+  toPublishedAt,
+  freshNewsFilter,
 };

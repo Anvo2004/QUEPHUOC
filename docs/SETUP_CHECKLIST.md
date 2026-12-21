@@ -59,9 +59,29 @@ Trạng thái triển khai (cập nhật 2026-12-14). Đánh dấu `[x]` khi xon
       Nếu Zalo báo -14014 (token bị đổi ở nơi khác): lấy CẶP token mới ở Zalo
       Developers → app → Official Account, sửa `Backend/.env`, xoá các khoá
       `quephuoc_zalo_*` trong `Setting`, rồi `pm2 restart quephuoc-backend`.
-- [ ] Tự động gửi thẻ tin cho người quan tâm OA: đang **TẮT** (mặc định) — bật ở
-      AdminWeb → Gửi tin nhắn Zalo → Thẻ tin khi xã sẵn sàng; chỉ gửi tin mới cào
-      SAU lúc bật. Gắn Zalo User ID cho admin để dùng "Gửi thử cho tôi" trước.
+- [ ] **Đăng bài tự động** (cào tin cổng TTĐT → Bài viết OA → thẻ tin tới người
+      quan tâm). Code đồng bộ bản Trà Liên ngày 2026-12-21 (chống tạo bài trùng
+      `zalo.pending`, sửa bài thay vì tạo mới, thu nhỏ ảnh nặng, PDF → ảnh từng
+      trang, nút "Tạo lại bài OA"); ngày đăng lấy từ trang chi tiết CMS14. **Chỉ
+      tin mới**: luồng tự động chỉ nhận tin có ngày đăng trong `NEWS_AUTO_MAX_AGE_DAYS`
+      (mặc định 3) ngày gần nhất — tin cũ không bao giờ tự lên OA/tự gửi, kể cả
+      khi quên backfill. CI deploy tự chạy `backfill-site-info-keys.js`. Đã test
+      3 khâu trên DB tạm với Zalo GIẢ LẬP (30/30) — **CHƯA bật/chưa xác minh trên
+      VPS**. Thứ tự bật (KHÔNG làm từ máy local bằng token production):
+  - [ ] `.env` VPS: `PUBLIC_URL=https://quephuocapi.dxvtech.vn`,
+        `ZALO_ARTICLE_DEFAULT_COVER=<ảnh https công khai>` (thiếu thì tin không ảnh kẹt),
+        `ZALO_BROADCAST_ENABLED=false`.
+  - [ ] Deploy (CI) → để cào tin chạy ≥ 1 lượt (`[News] Đồng bộ` trong log PM2).
+  - [ ] `cd Backend && node scripts/backfill-news-zalo-skip.js` (skip toàn bộ tin cũ).
+  - [ ] `ZALO_ARTICLE_ENABLED=true` → `pm2 restart quephuoc-backend --update-env`.
+  - [ ] AdminWeb → Gửi tin nhắn Zalo → Thẻ tin: chọn 1 tin → **Gửi thử cho tôi**
+        (cần gắn Zalo User ID cho tài khoản admin) — kiểm tra ảnh, tiêu đề, mở bài OA đủ nội dung.
+  - [ ] Tự động gửi thẻ tin: đang **TẮT** (mặc định ở Quế Phước — khác bản Trà Liên
+        mặc định bật). Bật ở AdminWeb khi xã đồng ý: từ lúc bật, MỌI tin mới (7h–20h)
+        được gửi tới toàn bộ người quan tâm OA (245 người lúc 2026-12-14), không thu hồi được.
+  - [ ] Xác nhận bằng truy vấn DB chỉ đọc: tin mới có `zalo.articleId`,
+        `fullContent=true`; `NewsCardSend` có lượt `auto` với `sent/recipientCount`
+        (lỗi -227 = người dùng không hoạt động > 45 ngày, bình thường).
 - [ ] `ZALO_OA_SECRET_KEY` (tuỳ chọn — xác thực chữ ký webhook OA).
 - [ ] Thẻ `zalo-platform-site-verification` cho domain (Backend `src/app.js`,
       `Frontend/AdminWeb/index.html`) — lấy mã ở Zalo Developers → Xác thực domain.
@@ -100,7 +120,6 @@ Trạng thái triển khai (cập nhật 2026-12-14). Đánh dấu `[x]` khi xon
 - [ ] SĐT/hotline, giờ làm việc, công an xã.
 - [x] Tên 10 thôn (xã cung cấp 2026-12-20) — nạp vào DB đang chạy bằng
       `cd Backend && node scripts/seed-villages.js` (upsert theo tên, chạy lại an toàn).
-- [ ] Bí thư/thôn trưởng/mặt trận, số hộ, dân số từng thôn (AdminWeb chưa có
-      trang sửa thôn — hiện chỉ qua API `/api/thon-xom`).
+- [ ] Bí thư/thôn trưởng/mặt trận, số hộ, dân số từng thôn — sửa ở AdminWeb → Thôn xóm.
 - [ ] Văn hóa & Du lịch (cổng đang "Đang cập nhật"); thủ tục hành chính mẫu
       (`seed-tthc.js`) cần cán bộ rà lại.
