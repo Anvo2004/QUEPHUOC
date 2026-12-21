@@ -1,4 +1,5 @@
 const config = require("../config");
+const { getSiteIdentity } = require("./siteIdentity");
 
 // ============================================================
 // Đồng bộ phản ánh sang Cổng góp ý 1022 (gopy.danang.gov.vn)
@@ -48,7 +49,9 @@ function getLinhVucId(categoryName) {
 }
 
 // Map document Feedback (đã populate categoryId) → body POST /api/gopy
-function buildPayload(fb) {
+// identity: tên/địa danh xã từ SiteInfo (services/siteIdentity.js) — dùng khi người
+// dân không nhập tên / không ghim vị trí. Không ghi cứng tên xã trong code.
+function buildPayload(fb, identity = {}) {
   const categoryName = fb.categoryId?.name || "";
   const created = new Date(fb.createdAt || Date.now());
 
@@ -70,12 +73,12 @@ function buildPayload(fb) {
 
   return {
     userId: Number(config.cgy1022.userId) || 0,
-    tenDayDu: fb.displayName || "Người dân xã Quế Phước",
+    tenDayDu: fb.displayName || (identity.phrase ? `Người dân ${identity.phrase}` : "Người dân"),
     email: config.cgy1022.defaultEmail,
     soDienThoai: fb.contact || "",
     tieuDe,
     noiDungYKien: content,
-    noiDienRa: fb.location?.address || "Xã Quế Phước, Đà Nẵng",
+    noiDienRa: fb.location?.address || identity.location || identity.address || "",
     latitude: fb.location?.lat ?? 0,
     longitude: fb.location?.lng ?? 0,
     ngayDienRa,
@@ -94,7 +97,7 @@ function buildPayload(fb) {
 async function pushFeedback(fb) {
   if (!isConfigured()) return { ok: false, error: "CGY1022 chưa cấu hình (.env)" };
 
-  const payload = buildPayload(fb);
+  const payload = buildPayload(fb, await getSiteIdentity());
   if (payload.linhVucId == null) {
     return { ok: false, error: `Chưa map linhVucId cho danh mục "${fb.categoryId?.name || "?"}"` };
   }

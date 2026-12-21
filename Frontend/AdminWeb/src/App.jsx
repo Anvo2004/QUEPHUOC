@@ -18,6 +18,9 @@ import ThuTucHanhChinhPage from '@/pages/ThuTucHanhChinhPage'
 import AppLinksPage from '@/pages/AppLinksPage'
 import SiteContentPage from '@/pages/SiteContentPage'
 import CongDanPage from '@/pages/CongDanPage'
+import ThonXomPage from '@/pages/ThonXomPage'
+import ThongBaoPage from '@/pages/ThongBaoPage'
+import VanBanPage from '@/pages/VanBanPage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -44,6 +47,9 @@ export default function App() {
                 <Route path="/app-links" element={<AppLinksPage />} />
                 <Route path="/site-content" element={<SiteContentPage />} />
                 <Route path="/cong-dan" element={<CongDanPage />} />
+                <Route path="/thon-xom" element={<ThonXomPage />} />
+                <Route path="/thong-bao" element={<ThongBaoPage />} />
+                <Route path="/van-ban" element={<VanBanPage />} />
                 <Route path="/users" element={<UsersPage />} />
                 <Route path="/users/new" element={<UserFormPage />} />
                 <Route path="/users/:id/edit" element={<UserFormPage />} />

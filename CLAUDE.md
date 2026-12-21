@@ -62,6 +62,17 @@ Thêm module mới thì copy đúng 5 điểm chạm này.
   `.qti_gioithieu`/`.qti_ct_noidung`) và `vanBanService.js` (bảng `rgRow` ở
   `/van-ban`) đã đối chiếu với cổng ngày 2026-12-14; `CATEGORIES` lấy từ menu
   thật. Cổng đổi menu/giao diện thì kiểm tra lại các selector này.
+- **Không ghi cứng tên/địa danh/thông tin hiển thị của xã trong code** (tên
+  app/xã/tỉnh, liên hệ, toạ độ, ảnh đầu trang, kênh chatbot, link ngoài...) — ở
+  cả 3 app. Đặt trong singleton `SiteInfo` (`Backend/src/models/SiteInfo.js` —
+  khai báo key mới, Mongoose bỏ key lạ), đọc qua `useSite()` ở MiniApp,
+  `lib/useSiteInfo.js` ở AdminWeb, `services/siteIdentity.js` ở Backend (lời
+  nhắn Zalo, payload 1022, tác giả bài OA, trang điều khoản), thêm ô sửa ở
+  `Frontend/AdminWeb/src/pages/SiteContentPage.jsx` (mảng `GROUPS`), thêm giá
+  trị mặc định vào `SITE_INFO` trong `Backend/scripts/seed-site-content.js` và
+  vào `KEYS` của `Backend/scripts/backfill-site-info-keys.js` (chạy trên DB đã
+  có sau khi deploy — chỉ ghi khối còn thiếu). Danh sách (thôn, thông báo...)
+  thì theo pattern CRUD, trang AdminWeb dùng `components/SimpleCrudPage.jsx`.
 - MiniApp dùng `memoryRouter` (không phải browser URL router) — lý do giải
   thích trong comment ở `MiniApp/src/app.jsx`.
 - **`Frontend/AdminWeb/.env` (`VITE_API_URL`) được Vite build vào bundle tĩnh

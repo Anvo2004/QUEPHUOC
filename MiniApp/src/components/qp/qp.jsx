@@ -231,7 +231,7 @@ export const QpHero = ({ title, desc, png, tile, back = true, onBack, children, 
           <button type="button" className="qp-hero__back" aria-label="Quay lại" onClick={onBack || goBack}>
             <QpIcon name="back" size={22} color="#FFFFFF" sw={2.4} />
           </button>
-          <span className="qp-hero__brand">{n.appName || "Quế Phước Số"}</span>
+          <span className="qp-hero__brand">{n.appName}</span>
           {right && <span style={{ marginLeft: "auto" }}>{right}</span>}
         </div>
       )}

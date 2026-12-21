@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Page } from "zmp-ui";
 import { QpHero, QpBody, QpButton, QpIcon, QpPng, QP } from "../components/qp/qp.jsx";
 import { openExternal } from "../utils/open-external.js";
+import { useSite } from "../data/site-context.jsx";
 
 // ============================================================
 // Trợ lý Công dân số = chatbot Chative ("Danang AI"), nhúng bằng đoạn mã
@@ -18,10 +19,11 @@ import { openExternal } from "../utils/open-external.js";
 // - Zalo Mini App thật: cần khai báo domain `messenger.svc.chative.io` trong
 //   Zalo Mini App Console (Cấu hình → Domain) thì bong bóng chat mới hiện.
 // - Form Tên/Email/Điện thoại trước khi chat là cấu hình bên Chative, không ở đây.
+// - Mã kênh, tên trợ lý, chủ đề gợi ý: SiteInfo.assistant (AdminWeb → Nội dung MiniApp →
+//   "Trợ lý Công dân số") — KHÔNG hardcode; chưa cấu hình thì trang báo chưa sẵn sàng.
 // ============================================================
-const CHATIVE_CHANNEL = "scb775aa9-bba8-4cdb-8ae2-4dd283959fb3";
-const CHATIVE_SCRIPT = `https://messenger.svc.chative.io/static/v1.0/channels/${CHATIVE_CHANNEL}/messenger.js?mode=livechat`;
-const CHATIVE_PAGE = `https://messenger.svc.chative.io/${CHATIVE_CHANNEL}`;
+const chativeScript = (ch) => `https://messenger.svc.chative.io/static/v1.0/channels/${ch}/messenger.js?mode=livechat`;
+const chativePage = (ch) => `https://messenger.svc.chative.io/${ch}`;
 const SCRIPT_ID = "chative-messenger";
 const STYLE_ID = "chative-visibility";
 
@@ -37,21 +39,21 @@ function markWidgetRoot() {
   return true;
 }
 
-function ensureChativeLoaded() {
+function ensureChativeLoaded(channel) {
   if (!document.getElementById(STYLE_ID)) {
     const style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent = [
       "body:not(.cti-show) [data-cti-root],body:not(.cti-show) iframe[data-cti-id]{display:none!important}",
       // Trang Trợ lý: ẩn thanh tab dưới để bong bóng chat không đè lên.
-      "body.cti-show .qp-nav{display:none!important}",
+      "body.cti-show .ns-bar,body.cti-show .qp-nav{display:none!important}",
     ].join("");
     document.head.appendChild(style);
   }
   if (document.getElementById(SCRIPT_ID)) return;
   const s = document.createElement("script");
   s.id = SCRIPT_ID;
-  s.src = CHATIVE_SCRIPT;
+  s.src = chativeScript(channel);
   s.defer = true;
   document.body.appendChild(s);
 
@@ -62,20 +64,20 @@ function ensureChativeLoaded() {
   }, 500);
 }
 
-const TOPICS = [
-  "Thủ tục hành chính: giấy tờ cần chuẩn bị, lệ phí, thời gian giải quyết",
-  "Nộp hồ sơ trực tuyến trên Cổng Dịch vụ công",
-  "Thông tin, chính sách của thành phố Đà Nẵng",
-];
-
 const AssistantPage = () => {
   const [ready, setReady] = useState(false);
+  const { info, loaded } = useSite();
+  const cfg = info.assistant || {};
+  const channel = (cfg.chativeChannel || "").trim();
+  const topics = Array.isArray(cfg.topics) ? cfg.topics : [];
+  const page = channel ? chativePage(channel) : "";
 
   useEffect(() => {
+    if (!channel) return undefined;
     // Ghi nhớ class của <body> để trả lại khi rời trang — widget có thể khoá
     // cuộn trang (thêm class vào body) lúc đang mở khung chat toàn màn hình.
     const bodyClass = document.body.className;
-    ensureChativeLoaded();
+    ensureChativeLoaded(channel);
     document.body.classList.add("cti-show");
 
     let tries = 0;
@@ -92,25 +94,32 @@ const AssistantPage = () => {
       document.body.className = bodyClass;
       document.body.classList.remove("cti-show");
     };
-  }, []);
+  }, [channel]);
 
   return (
     <Page className="qp-page">
       <QpHero png="sparkle" title="Trợ lý Công dân số" desc="Hỏi đáp thủ tục, dịch vụ công mọi lúc." />
       <QpBody>
         <div className="qp-ai">
-          <span className="qp-ai__eyebrow">Danang AI</span>
+          {cfg.name && <span className="qp-ai__eyebrow">{cfg.name}</span>}
           <h2 className="qp-ai__title">Xin chào! Bạn cần hỗ trợ gì?</h2>
-          <p className="qp-ai__desc">Trợ lý số trả lời tự động 24/7, có thể chuyển sang cán bộ hỗ trợ khi cần.</p>
-          <QpButton icon="chat" onClick={() => openExternal(CHATIVE_PAGE)}>
-            Bắt đầu trò chuyện
-          </QpButton>
+          {channel ? (
+            <>
+              <p className="qp-ai__desc">Trợ lý số trả lời tự động 24/7, có thể chuyển sang cán bộ hỗ trợ khi cần.</p>
+              <QpButton icon="chat" onClick={() => openExternal(page)}>
+                Bắt đầu trò chuyện
+              </QpButton>
+            </>
+          ) : (
+            <p className="qp-ai__desc">{loaded ? "Trợ lý số đang được cấu hình, vui lòng quay lại sau." : "Đang tải…"}</p>
+          )}
         </div>
 
+        {channel && topics.length > 0 && (
         <div className="qp-card qp-list">
           <div className="qp-ai__lab">Bạn có thể hỏi về</div>
-          {TOPICS.map((topic) => (
-            <button key={topic} type="button" className="qp-row" onClick={() => openExternal(CHATIVE_PAGE)}>
+          {topics.map((topic) => (
+            <button key={topic} type="button" className="qp-row" onClick={() => openExternal(page)}>
               <QpPng name="chat" size={44} radius={13} />
               <span className="qp-row__text">
                 <span className="qp-row__title">{topic}</span>
@@ -119,6 +128,7 @@ const AssistantPage = () => {
             </button>
           ))}
         </div>
+        )}
 
         <p className="qp-note">
           <QpIcon name="info" size={16} color={QP.muted} style={{ marginTop: 1 }} />

@@ -240,7 +240,7 @@ const CitizenPage = () => {
   const referrerPoints = program?.rules?.referrer?.points ?? 2;
 
   const hero = (sub) => (
-    <QpHero back={false} eyebrow={n.appName || "Quế Phước Số"} title="Cá nhân" desc={sub} photo={2} className="qp-hero--float" />
+    <QpHero back={false} eyebrow={n.appName} title="Cá nhân" desc={sub} photo={2} className="qp-hero--float" />
   );
 
   if (loading) {

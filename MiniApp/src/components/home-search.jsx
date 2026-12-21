@@ -4,19 +4,22 @@ import { scanQRCode } from "zmp-sdk/apis";
 import Icon from "./icon.jsx";
 import API_BASE_URL from "../data/api-config.js";
 import { openExternal } from "../utils/open-external.js";
+import { useSite } from "../data/site-context.jsx";
 
 // Mã hồ sơ TTHC dạng "H01.99-250101-0001" (xem placeholder ở tra-cuu-ho-so.jsx)
 // — QR trên biên nhận giấy in mã này, khác QR dẫn tới 1 URL.
 const MA_HO_SO_RE = /^[A-Z0-9]+\.[A-Z0-9]+-\d{6}-\d+$/i;
-// Tra cứu hồ sơ dùng trang của Cổng DVC Quốc gia (cùng link với tiện ích "Tra cứu hồ sơ"
-// trong AppLink) — không dùng trang nội bộ /tra-cuu-ho-so (IOCTC, cần tài khoản riêng).
-const TRA_CUU_HO_SO_URL = "https://vpcp.dichvucong.gov.vn/p/home/dvc-tra-cuu-ho-so.html";
+// Tra cứu hồ sơ mở trang của Cổng DVC Quốc gia, link lấy từ SiteInfo.links.traCuuHoSo (xem
+// HomeSearch) — không dùng trang nội bộ /tra-cuu-ho-so (IOCTC, cần tài khoản riêng).
 
 function matches(text, q) {
   return (text || "").toLowerCase().includes(q);
 }
 
 const HomeSearch = () => {
+  // Trang tra cứu hồ sơ khi quét QR mã hồ sơ: SiteInfo.links.traCuuHoSo (AdminWeb → Nội dung
+  // MiniApp → "Liên kết dùng trong app"). Chưa cấu hình → đưa mã vào ô tìm kiếm như chuỗi thường.
+  const traCuuHoSoUrl = (useSite().info.links?.traCuuHoSo || "").trim();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [notices, setNotices] = useState([]);
@@ -110,8 +113,8 @@ const HomeSearch = () => {
       const value = content.trim();
       if (/^https?:\/\//i.test(value)) {
         openExternal(value);
-      } else if (MA_HO_SO_RE.test(value)) {
-        openExternal(TRA_CUU_HO_SO_URL);
+      } else if (traCuuHoSoUrl && MA_HO_SO_RE.test(value)) {
+        openExternal(traCuuHoSoUrl);
       } else {
         setQuery(value);
         setFocused(true);

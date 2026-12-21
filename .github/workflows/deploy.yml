@@ -27,6 +27,9 @@ jobs:
 
             cd ../Backend
             npm ci --omit=dev
+            # Bổ sung khối SiteInfo mới (chatbot, link, toạ độ xã...) — CHỈ ghi khối
+            # DB còn thiếu, không đè nội dung cán bộ đã sửa; chạy lại an toàn.
+            node scripts/backfill-site-info-keys.js
             pm2 restart quephuoc-backend
 
             cd ../Frontend/AdminWeb

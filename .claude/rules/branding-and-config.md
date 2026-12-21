@@ -16,14 +16,14 @@ tin `MiniApp/scripts/scrape-quephuoc.js`):
 | `Backend/src/config/index.js` | `jwtSecret` fallback, `publicUrl` fallback, `vanBanSourceUrl`, `newsSourceUrl`, `evncpc.*`, `cgy1022.defaultEmail` — **không đoán URL/mã của xã mới, để rỗng + TODO nếu chưa xác nhận** |
 | `Backend/src/app.js` | thẻ `zalo-platform-site-verification` (riêng theo domain, không tái dùng), `<title>`, **trang `/dieu-khoan-su-dung`** (tên app, tên xã, địa chỉ/hotline/email/website — Zalo bắt buộc khi duyệt bản phát hành) |
 | `Backend/src/routes/publicLookup.js` | User-Agent (kèm email liên hệ) của `/reverse-geocode` (địa chỉ lấy theo GPS thật, không gắn tên xã) |
-| `Backend/src/routes/publicFeedback.js` | lời cảm ơn gửi dân qua Zalo, thư mục upload ảnh (`<xa>-feedback`) |
-| `Backend/src/services/cgy1022Service.js` | `tenDayDu`/`noiDienRa` mặc định gửi lên 1022 |
+| `Backend/src/routes/publicFeedback.js` | thư mục upload ảnh (`<xa>-feedback`) — lời cảm ơn lấy tên đơn vị từ SiteInfo |
+| `Backend/src/services/cgy1022Service.js` | (không cần sửa — `tenDayDu`/`noiDienRa` mặc định lấy từ SiteInfo qua `siteIdentity.js`) |
 | `Backend/src/services/newsScrapeService.js`, `vanBanService.js` | User-Agent, nhãn nguồn; **parser phụ thuộc loại CMS của cổng TTĐT xã** (VNPT portal vs CMS14) — kiểm tra trước khi dùng |
 | `Backend/src/services/catDienService.js` | chuỗi kiểm tra trang xenvn (nếu gắn tên điện lực) |
-| `Backend/src/models/News.js`, `VanBan.js` | giá trị `source` mặc định |
-| `Backend/src/services/zaloNewsService.js`, `Backend/src/utils/zaloArticle.js` | tác giả mặc định của bài viết OA |
+| `Backend/src/models/News.js`, `VanBan.js` | (không cần sửa — `source` lấy từ SiteInfo lúc cào) |
+| `Backend/src/services/zaloNewsService.js`, `Backend/src/utils/zaloArticle.js` | (không cần sửa — tác giả bài OA lấy từ SiteInfo) |
 | `Backend/src/utils/zaloToken.js`, `Backend/src/services/broadcastService.js` | tiền tố khoá lưu trong collection `Setting` (`<xa>_zalo_*`, `<xa>_oa_*`) |
-| `Backend/src/services/assistantService.js` | tên xã trong `SYSTEM_PROMPT` |
+| `Backend/src/services/assistantService.js` | (không cần sửa — prompt ghép tên app/xã/tỉnh từ SiteInfo) |
 | `Backend/scripts/seed-site-content.js` | **toàn bộ nội dung** (dân số, văn hóa, du lịch, liên hệ, lãnh đạo) — xoá của xã cũ, không đổi tên rồi giữ |
 | `Backend/scripts/seed-app-links.js` | link bản đồ `?ward=...`, link + mô tả "UBND xã" |
 | `MiniApp/zmp-cli.json`, `MiniApp/.env.example` | `appId` (Zalo Mini App ID — đăng ký mới trong Zalo Mini App Console) |
@@ -34,8 +34,8 @@ tin `MiniApp/scripts/scrape-quephuoc.js`):
 | `MiniApp/src/static/*`, `Frontend/AdminWeb/src/images/*` | logo, banner (đổi cả tên file + import ở `home.jsx`, `hero-card.jsx`, `contact.jsx`, `Sidebar.jsx`, `LoginPage.jsx`) |
 | `MiniApp/src/pages/*.jsx`, `MiniApp/src/components/zalo-oa-card.jsx`, `MiniApp/src/data/use-news.js` | chuỗi mô tả "xã ..." trên từng trang, giá trị dự phòng |
 | `Frontend/AdminWeb/index.html` | `<title>`, `description`, thẻ `zalo-platform-site-verification` |
-| `Frontend/AdminWeb/src/pages/LoginPage.jsx` | toạ độ `LAT`/`LNG` (quả địa cầu), chuỗi tìm ranh giới Nominatim, chuỗi hiển thị |
-| `Frontend/AdminWeb/src/components/layout/Sidebar.jsx`, `DashboardPage.jsx`, `TroCapPage.jsx` | chuỗi hiển thị tên xã, placeholder |
+| `Frontend/AdminWeb/src/pages/LoginPage.jsx` | (không cần sửa — toạ độ, chuỗi tìm ranh giới, tên xã lấy từ `branding.latitude/longitude/boundarySearch` trong SiteInfo; điền trong `seed-site-content.js`) |
+| `Frontend/AdminWeb/src/components/layout/Sidebar.jsx`, `DashboardPage.jsx` | (không cần sửa — tên đơn vị lấy từ SiteInfo qua `lib/useSiteInfo.js`) |
 | `CLAUDE.md`, `docs/*`, `.claude/rules/*` | viết lại cho xã mới; `docs/SETUP_CHECKLIST.md` bắt đầu lại từ đầu |
 
 Ngoài git (phải làm tay): copy `Backend/media/pctt-videos` (video kỹ năng PCTT

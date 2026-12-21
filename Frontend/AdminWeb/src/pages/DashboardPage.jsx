@@ -8,6 +8,7 @@ import {
   MapPin, ArrowUp,
 } from 'lucide-react'
 import { api } from '@/lib/api'
+import { useSiteInfo } from '@/lib/useSiteInfo'
 import StatusBadge from '@/components/feedback/StatusBadge'
 import { formatDateShort } from '@/lib/utils'
 
@@ -84,6 +85,7 @@ const ChartTooltip = ({ active, payload, label }) => {
 
 /* ── Main ────────────────────────────────────────────────────────────────── */
 export default function DashboardPage() {
+  const office = useSiteInfo().office || 'UBND xã'
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['stats'],
     queryFn: () => api.get('/api/stats').then((r) => r.data),
@@ -121,7 +123,7 @@ export default function DashboardPage() {
             Tổng quan hệ thống
           </h1>
           <p className="text-sm text-slate-400 mt-1.5 flex items-center gap-1.5">
-            <MapPin size={14} /> UBND Xã Quế Phước
+            <MapPin size={14} /> {office}
           </p>
         </div>
         <button
@@ -162,7 +164,7 @@ export default function DashboardPage() {
               </span>
               <span className="text-lg font-semibold text-slate-500">góp ý</span>
             </div>
-            <p className="text-sm text-slate-400 mt-3">Cập nhật mới nhất — UBND Xã Quế Phước</p>
+            <p className="text-sm text-slate-400 mt-3">Cập nhật mới nhất — {office}</p>
           </div>
 
           <div className="flex gap-3.5 flex-wrap">

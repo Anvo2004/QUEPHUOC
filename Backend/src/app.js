@@ -4,6 +4,11 @@ const cors = require("cors");
 const path = require("path");
 const config = require("./config");
 const routes = require("./routes");
+const SiteInfo = require("./models/SiteInfo");
+const { derive: deriveSiteIdentity } = require("./services/siteIdentity");
+
+const escapeHtml = (v) =>
+  String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 const app = express();
 
@@ -38,7 +43,7 @@ app.get("/", (req, res) => res.send(`
     <!-- TODO: xác minh domain quephuocapi.dxvtech.vn với Zalo Platform (Zalo Developers → Xác thực domain).
          Mã gắn với domain cụ thể, KHÔNG dùng lại mã của Quế Phước (xem docs/SETUP_CHECKLIST.md). -->
     <!-- <meta name="zalo-platform-site-verification" content="TODO" /> -->
-    <title>QuePhuoc API</title>
+    <title>MiniApp API</title>
 </head>
 <body>API is running</body>
 </html>
@@ -49,14 +54,38 @@ app.get("/", (req, res) => res.send(`
 // mô tả dữ liệu/quyền mà Mini App sử dụng trước khi duyệt bản phát hành.
 // Nội dung lấy từ SiteInfo thật (không bịa số liệu/cam kết thời hạn cụ thể
 // ngoài mức chung chung, hợp lý). Sửa nội dung ở đây khi UBND xã có yêu cầu
-// khác — trang tĩnh, không qua DB vì đây là văn bản pháp lý cần rà soát tay.
-app.get("/dieu-khoan-su-dung", (req, res) => res.send(`
+// khác — phần văn bản pháp lý tĩnh, không qua DB vì cần rà soát tay; riêng
+// khung "9. Liên hệ" đọc SiteInfo.contact (sửa ở AdminWeb → Nội dung trang).
+const contactBoxHtml = (c = {}, office = "") => {
+  const rows = [
+    ["Địa chỉ", c.address],
+    ["Điện thoại", c.hotline || c.phone],
+    ["Email", c.email],
+    ["Website", c.website],
+  ].filter(([, v]) => v);
+  return [
+    `<p><strong>${escapeHtml(office)}</strong></p>`,
+    ...rows.map(([k, v]) => `<p>${k}: ${escapeHtml(v)}</p>`),
+  ].join("\n    ");
+};
+app.get("/dieu-khoan-su-dung", async (req, res) => {
+  const site = await SiteInfo.findOne().select("contact branding").lean().catch(() => null);
+  // Mọi tên/địa danh lấy từ SiteInfo; thiếu thì dùng từ chung ("Mini App", "UBND xã").
+  const id = deriveSiteIdentity(site);
+  const appName = escapeHtml(id.appName || "Mini App");
+  const commune = escapeHtml(id.phrase || "xã");
+  const officeRaw = id.office || "UBND xã";
+  const office = escapeHtml(officeRaw);
+  const province = escapeHtml(id.province);
+  const cityOf = province ? ` ${province}` : "";
+  const portal = escapeHtml(site?.contact?.website || "");
+  res.send(`
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Điều khoản sử dụng &amp; Chính sách quyền riêng tư — Quế Phước Số</title>
+  <title>Điều khoản sử dụng &amp; Chính sách quyền riêng tư — ${appName}</title>
   <style>
     body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; max-width: 720px; margin: 0 auto; padding: 24px 20px 60px; line-height: 1.6; color: #1a1a1a; }
     h1 { font-size: 22px; margin-bottom: 4px; }
@@ -70,10 +99,10 @@ app.get("/dieu-khoan-su-dung", (req, res) => res.send(`
 </head>
 <body>
   <h1>Điều khoản sử dụng &amp; Chính sách quyền riêng tư</h1>
-  <p class="updated">Ứng dụng "Quế Phước Số" — Cập nhật lần cuối: 13/12/2026</p>
+  <p class="updated">Ứng dụng "${appName}" — Cập nhật lần cuối: 13/12/2026</p>
 
   <h2>1. Đơn vị vận hành</h2>
-  <p>Zalo Mini App "Quế Phước Số" do <strong>UBND xã Quế Phước, Thành phố Đà Nẵng</strong> vận
+  <p>Zalo Mini App "${appName}" do <strong>${office}${province ? `, ${province}` : ""}</strong> vận
   hành, phục vụ công dân tra cứu thông tin hành chính, gửi phản ánh - kiến nghị và nhận
   thông báo từ chính quyền xã.</p>
 
@@ -117,12 +146,12 @@ app.get("/dieu-khoan-su-dung", (req, res) => res.send(`
   <h2>4. Chia sẻ dữ liệu</h2>
   <p>Chúng tôi không chia sẻ dữ liệu cá nhân của bạn cho bên thứ ba ngoài mục đích xử lý
   hành chính nêu trên, và chỉ khi cần thiết chuyển tiếp đến các hệ thống chính thức của
-  Thành phố Đà Nẵng (Cổng góp ý 1022, Cổng dịch vụ công) để xử lý đúng thẩm quyền.</p>
+  ${province || "tỉnh/thành phố"} (Cổng góp ý 1022, Cổng dịch vụ công) để xử lý đúng thẩm quyền.</p>
 
   <h2>5. Liên kết đến trang bên ngoài</h2>
   <p>Một số tiện ích mở trang của cơ quan nhà nước khác ngay trong ứng dụng, như Cổng Dịch vụ
-  công quốc gia, Cổng thông tin điện tử xã Quế Phước (quephuoc.danang.gov.vn), Cổng dịch vụ công
-  và Bản đồ số thành phố Đà Nẵng, Cổng dịch vụ dữ liệu
+  công quốc gia, Cổng thông tin điện tử ${commune}${portal ? ` (${portal})` : ""}, Cổng dịch vụ công
+  và Bản đồ số${cityOf}, Cổng dịch vụ dữ liệu
   thành phố, VNeID, trợ lý số DaNang AI của Tổng đài 1022. Ứng dụng không gửi dữ liệu cá nhân
   của bạn sang các trang này; thông tin bạn nhập trực tiếp trên các trang đó thuộc phạm vi
   điều khoản và chính sách riêng của đơn vị quản lý trang.</p>
@@ -149,15 +178,13 @@ app.get("/dieu-khoan-su-dung", (req, res) => res.send(`
 
   <h2>9. Liên hệ</h2>
   <div class="contact-box">
-    <p><strong>UBND xã Quế Phước</strong></p>
-    <p>Địa chỉ: Thôn Bình Yên, xã Quế Phước, thành phố Đà Nẵng</p>
-    <!-- TODO: điền số điện thoại chính thức của UBND xã trước khi gửi Zalo duyệt bản phát hành -->
-    <p>Email: ubndxaquephuoc@danang.gov.vn</p>
-    <p>Website: quephuoc.danang.gov.vn</p>
+    <!-- TODO: điền SĐT/hotline chính thức của UBND xã (AdminWeb → Nội dung trang) trước khi gửi Zalo duyệt bản phát hành -->
+    ${contactBoxHtml(site?.contact, officeRaw)}
   </div>
 </body>
 </html>
-`));
+`);
+});
 
 app.use("/api", routes);
 

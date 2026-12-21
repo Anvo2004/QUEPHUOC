@@ -1,5 +1,6 @@
 const Anthropic = require("@anthropic-ai/sdk");
 const config = require("../config");
+const { getSiteIdentity } = require("./siteIdentity");
 const Category = require("../models/Category");
 const Notice = require("../models/Notice");
 const TroCapSchedule = require("../models/TroCapSchedule");
@@ -27,7 +28,8 @@ function isConfigured() {
   return Boolean(config.anthropic.apiKey);
 }
 
-const SYSTEM_PROMPT = `Bạn là Trợ lý số của Mini App "Quế Phước Số" (Đà Nẵng), giúp người dân hỏi đáp về thủ tục hành chính và thông tin của xã.
+// Tên app/xã/tỉnh lấy từ SiteInfo (services/siteIdentity.js), không ghi cứng.
+const buildSystemPrompt = ({ appName, phrase, province } = {}) => `Bạn là Trợ lý số của Mini App${appName ? ` "${appName}"` : ""}${phrase ? ` của ${phrase}` : ""}${province ? ` (${province})` : ""}, giúp người dân hỏi đáp về thủ tục hành chính và thông tin của xã.
 
 Mini App có các mục sau — khi câu hỏi liên quan, hãy chỉ người dân vào đúng mục thay vì tự đoán quy trình:
 - "Tra cứu hồ sơ TTHC": tra cứu tiến độ hồ sơ đã nộp bằng mã hồ sơ.
@@ -35,7 +37,7 @@ Mini App có các mục sau — khi câu hỏi liên quan, hãy chỉ người d
 - "Lịch cắt điện": lịch cúp điện của EVN khu vực xã.
 - "Lịch y tế": lịch khám bệnh, tiêm chủng của trạm y tế xã.
 - "Thông báo trợ cấp": lịch chi trả trợ cấp xã hội (người có công, bảo trợ xã hội, hộ nghèo, trẻ em).
-- "Phản ánh - Kiến nghị": gửi phản ánh, kiến nghị tới UBND xã (đồng bộ lên Cổng góp ý 1022 Đà Nẵng).
+- "Phản ánh - Kiến nghị": gửi phản ánh, kiến nghị tới UBND xã (đồng bộ lên Cổng góp ý 1022${province ? ` ${province}` : ""}).
 - "Phòng chống thiên tai": kỹ năng, cảnh báo, bản đồ mưa ngập.
 
 Với các thủ tục hành chính KHÔNG có backend riêng trong app (khai sinh, kết hôn, khai tử, lý lịch tư pháp, giấy phép xây dựng, xác nhận cư trú, chứng thực bản sao...), hãy trả lời bằng kiến thức chung về thủ tục hành chính công Việt Nam và hướng dẫn nộp qua Cổng Dịch vụ công Quốc gia (dichvucong.gov.vn) hoặc liên hệ trực tiếp UBND xã — KHÔNG bịa ra số điện thoại, địa chỉ, lệ phí hay thời gian xử lý cụ thể nếu không chắc chắn.
@@ -161,7 +163,7 @@ async function ask(question) {
   const response = await anthropic.messages.create({
     model: config.anthropic.model,
     max_tokens: 500,
-    system: SYSTEM_PROMPT,
+    system: buildSystemPrompt(await getSiteIdentity()),
     messages: [{ role: "user", content: userContent }],
   });
 

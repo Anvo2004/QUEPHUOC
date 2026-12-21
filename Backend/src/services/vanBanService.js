@@ -1,4 +1,5 @@
 const config = require("../config");
+const { getSiteIdentity } = require("./siteIdentity");
 const VanBan = require("../models/VanBan");
 
 // ============================================================
@@ -80,6 +81,8 @@ async function syncVanBan() {
     return 0;
   }
 
+  const { phrase } = await getSiteIdentity();
+  const source = phrase ? `Cổng TTĐT ${phrase}` : "Cổng TTĐT";
   let upserted = 0;
   for (const r of rows) {
     const doc = {
@@ -88,7 +91,7 @@ async function syncVanBan() {
       soHieu: r.soHieu || parseSoHieu(r.title),
       ngayBanHanh: parseNgaydang(r.dateStr),
       category: detectCategory(r.title),
-      source: "Cổng TTĐT xã Quế Phước",
+      source,
       crawledAt: new Date(),
     };
     await VanBan.updateOne({ detailUrl: doc.detailUrl }, { $set: doc }, { upsert: true });

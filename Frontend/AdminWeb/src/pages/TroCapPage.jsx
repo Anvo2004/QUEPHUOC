@@ -129,11 +129,11 @@ export default function TroCapPage() {
           <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="space-y-1">
               <Label className="text-xs">Phường cũ (nếu có)</Label>
-              <Input value={form.phuongCu} onChange={(e) => setForm((f) => ({ ...f, phuongCu: e.target.value }))} placeholder="VD: Quế Phước" />
+              <Input value={form.phuongCu} onChange={(e) => setForm((f) => ({ ...f, phuongCu: e.target.value }))} placeholder="VD: tên xã/phường cũ trước sáp nhập" />
             </div>
             <div className="space-y-1">
               <Label className="text-xs">Phường mới *</Label>
-              <Input value={form.phuongMoi} onChange={(e) => setForm((f) => ({ ...f, phuongMoi: e.target.value }))} placeholder="VD: Xã Quế Phước" required />
+              <Input value={form.phuongMoi} onChange={(e) => setForm((f) => ({ ...f, phuongMoi: e.target.value }))} placeholder="VD: tên xã/phường hiện nay" required />
             </div>
             <div className="space-y-1">
               <Label className="text-xs">Ngày chi trả *</Label>

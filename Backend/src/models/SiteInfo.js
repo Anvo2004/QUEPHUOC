@@ -11,6 +11,11 @@ const siteInfoSchema = new mongoose.Schema({
   branding: { type: mongoose.Schema.Types.Mixed, default: {} },
   // Nội dung trang Dịch vụ: { eyebrow, heading, stats: [{ value, label }], steps: [string] }
   servicesGuide: { type: mongoose.Schema.Types.Mixed, default: {} },
+  // Trợ lý Công dân số (chatbot Chative): { chativeChannel, topics: [string] }
+  assistant: { type: mongoose.Schema.Types.Mixed, default: {} },
+  // Liên kết dùng trong MiniApp: { traCuuHoSo } — trang tra cứu hồ sơ TTHC khi quét QR mã hồ sơ
+  links: { type: mongoose.Schema.Types.Mixed, default: {} },
+  // branding.heroImages: [url] — ảnh đầu trang chạy luân phiên (trống = ảnh có sẵn trong app)
   updatedAt: { type: Date, default: Date.now },
 });
 

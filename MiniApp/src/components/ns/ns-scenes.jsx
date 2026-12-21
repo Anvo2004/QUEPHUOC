@@ -4,26 +4,41 @@ import photo2 from "../../static/hero/que-phuoc-2.jpg";
 import photo3 from "../../static/hero/que-phuoc-3.jpg";
 import photo4 from "../../static/hero/que-phuoc-4.jpg";
 import photo5 from "../../static/hero/que-phuoc-5.jpg";
+import { useSite } from "../../data/site-context.jsx";
 
 // Nền hero = ảnh phong cảnh thật của xã Quế Phước (sông Thu Bồn, núi rừng,
 // khu dân cư — nguồn: docs/Images), chạy trình chiếu mờ dần + phóng chậm.
 // Lớp phủ xanh phía trên giữ chữ trắng dễ đọc; mép dưới là đường cong màu nền
 // trang (#F6F9F0, nền .qp-page) như bản thiết kế cũ. CSS: .ns-photo* trong ns.css.
-// Thêm/bớt ảnh: chép vào src/static/hero/ rồi sửa mảng PHOTOS.
+// Đổi ảnh KHÔNG cần build lại: AdminWeb → Nội dung MiniApp → "Ảnh đầu trang chạy luân
+// phiên" (SiteInfo.branding.heroImages). PHOTOS dưới đây chỉ là ảnh mặc định khi backend để trống.
 export const PHOTOS = [photo1, photo3, photo4, photo2, photo5];
 const INTERVAL_MS = 5500;
 
-const PhotoScene = ({ start = 0, edge = 22 }) => {
-  const [active, setActive] = useState(start % PHOTOS.length);
+function usePhotos() {
+  const list = useSite().info.branding?.heroImages;
+  const urls = Array.isArray(list) ? list.map((u) => String(u || "").trim()).filter(Boolean) : [];
+  return urls.length ? urls : PHOTOS;
+}
 
+// Trình chiếu dùng chung: chỉ số ảnh đang hiện, chạy lại khi danh sách ảnh đổi (tải xong backend).
+function useSlideshow(start) {
+  const photos = usePhotos();
+  const [active, setActive] = useState(start % photos.length);
   useEffect(() => {
-    const t = setInterval(() => setActive((i) => (i + 1) % PHOTOS.length), INTERVAL_MS);
+    setActive((i) => i % photos.length);
+    const t = setInterval(() => setActive((i) => (i + 1) % photos.length), INTERVAL_MS);
     return () => clearInterval(t);
-  }, []);
+  }, [photos.length]);
+  return [photos, active % photos.length];
+}
+
+const PhotoScene = ({ start = 0, edge = 22 }) => {
+  const [photos, active] = useSlideshow(start);
 
   return (
     <div className="ns-photo" aria-hidden="true">
-      {PHOTOS.map((src, i) => (
+      {photos.map((src, i) => (
         <div
           key={src}
           className={`ns-photo__img${i === active ? " is-on" : ""}`}
@@ -49,16 +64,11 @@ export const HeroSceneSmall = () => <PhotoScene start={1} edge={16} />;
 // đáy cùng màu thân trang (edgeFill). KHÔNG phủ xanh lá / viền đồi đè lên ảnh (xã yêu cầu
 // 2026-12-21). CSS: .qp-photo* trong qp.css.
 export const QpPhotoScene = ({ start = 0, edge = 18, edgeFill = "#F6F9F0" }) => {
-  const [active, setActive] = useState(start % PHOTOS.length);
-
-  useEffect(() => {
-    const t = setInterval(() => setActive((i) => (i + 1) % PHOTOS.length), INTERVAL_MS);
-    return () => clearInterval(t);
-  }, []);
+  const [photos, active] = useSlideshow(start);
 
   return (
     <div className="qp-photo" aria-hidden="true">
-      {PHOTOS.map((src, i) => (
+      {photos.map((src, i) => (
         <div
           key={src}
           className={`qp-photo__img${i === active ? " is-on" : ""}`}

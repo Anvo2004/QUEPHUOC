@@ -103,6 +103,12 @@ const SITE_INFO = {
     // TODO: kiểm tra Bản đồ số Đà Nẵng lọc đúng địa giới xã Quế Phước (trang có phản hồi, chưa xác nhận nội dung).
     mapUrl: "https://bando.danang.gov.vn/?ward=Qu%E1%BA%BF%20Ph%C6%B0%E1%BB%9Bc",
     logoUrl: "", // để trống = dùng logo đóng gói sẵn trong MiniApp
+    // Trung tâm xã — điểm đại diện ranh giới hành chính "Xã Quế Phước" trên
+    // OpenStreetMap (relation 19337513, Nominatim 2026-12-13). Dùng cho quả địa cầu
+    // + bản đồ ranh giới ở trang đăng nhập AdminWeb.
+    latitude: 15.6415045,
+    longitude: 107.9862948,
+    boundarySearch: "Xã Quế Phước, Đà Nẵng",
   },
   servicesGuide: {
     eyebrow: "Mức độ 4 · Nộp hồ sơ 24/7",
@@ -130,6 +136,22 @@ const SITE_INFO = {
     href: "https://quephuoc.danang.gov.vn/chuyen-%C4%91oi-so",
     title: "Chuyển đổi số xã Quế Phước",
     tags: ["Chính quyền số", "Kinh tế số", "Xã hội số"],
+  },
+  // Trợ lý Công dân số: chatbot Chative (Danang AI) nhúng trong MiniApp. Để trống
+  // chativeChannel = MiniApp báo "đang được cấu hình" thay vì nhúng chatbot.
+  assistant: {
+    chativeChannel: "scb775aa9-bba8-4cdb-8ae2-4dd283959fb3",
+    name: "Danang AI",
+    topics: [
+      "Thủ tục hành chính: giấy tờ cần chuẩn bị, lệ phí, thời gian giải quyết",
+      "Nộp hồ sơ trực tuyến trên Cổng Dịch vụ công",
+      "Thông tin, chính sách của thành phố Đà Nẵng",
+    ],
+  },
+  // Liên kết ngoài dùng trong app (không phải icon "Tiện ích nhanh" — cái đó ở AppLink).
+  links: {
+    // Quét QR mã hồ sơ ở ô tìm kiếm trang chủ → mở trang tra cứu này.
+    traCuuHoSo: "https://vpcp.dichvucong.gov.vn/p/home/dvc-tra-cuu-ho-so.html",
   },
 };
 

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { setNavigationBarTitle } from "zmp-sdk/apis";
 import API_BASE_URL from "./api-config.js";
 
 // Toàn bộ thông tin nhận diện xã (tên, tỉnh, bản đồ, nội dung trang Dịch vụ...) nằm ở
@@ -50,6 +51,19 @@ export const SiteProvider = ({ children }) => {
   }, []);
 
   const value = useMemo(() => ({ ...derive(info), loaded }), [info, loaded]);
+
+  // Tiêu đề tab/thanh tiêu đề Zalo theo tên app trong SiteInfo (app-config.json chỉ
+  // là tên hiện lúc khởi động, theo tên đăng ký trên Zalo Mini App Console).
+  const appName = value.names.appName;
+  useEffect(() => {
+    if (!appName) return;
+    document.title = appName;
+    try {
+      setNavigationBarTitle({ title: appName })?.catch?.(() => {});
+    } catch {
+      // Ngoài Zalo (trình duyệt) không có thanh tiêu đề native — bỏ qua.
+    }
+  }, [appName]);
   return <SiteContext.Provider value={value}>{children}</SiteContext.Provider>;
 };
 

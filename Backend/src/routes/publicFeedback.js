@@ -2,6 +2,7 @@ const express = require("express");
 const multer = require("multer");
 const Category = require("../models/Category");
 const Feedback = require("../models/Feedback");
+const { getSiteIdentity } = require("../services/siteIdentity");
 const { uploadFromBuffer } = require("../utils/cloudinary");
 const { sendZaloText } = require("../utils/zaloApi");
 const { requireZaloUser } = require("../utils/zaloMiniApp");
@@ -85,9 +86,11 @@ router.post("/feedbacks", upload.array("images", 5), async (req, res) => {
   // Lời cảm ơn gửi ngay, KHÔNG kèm mã — mã 1022 sẽ nhắn riêng khi cổng cấp.
   // Best-effort: Zalo API trục trặc cũng không được làm hỏng lượt gửi của người dân.
   try {
+    // Tên đơn vị lấy từ SiteInfo (AdminWeb → Nội dung MiniApp) — không ghi cứng tên xã.
+    const officeName = (await getSiteIdentity()).office || "UBND xã";
     await sendZaloText(
       userId,
-      `Cảm ơn bạn đã gửi phản ánh tới UBND xã Quế Phước.\nLĩnh vực: ${
+      `Cảm ơn bạn đã gửi phản ánh tới ${officeName}.\nLĩnh vực: ${
         category?.name || "Chưa phân loại"
       }\n${
         imageUrls.length ? `Đã đính kèm ${imageUrls.length} ảnh.\n` : ""

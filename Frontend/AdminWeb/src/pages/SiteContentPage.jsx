@@ -12,26 +12,35 @@ import { toast } from 'sonner'
 // Mọi thông tin hiển thị trong MiniApp (tên xã, liên hệ, nội dung trang Dịch vụ, số liệu dân số...)
 // đều nằm ở đây — MiniApp đọc trực tiếp từ backend nên sửa xong là có hiệu lực ngay, không phải
 // build/deploy lại app. Kiểu trường: text (mặc định) | area (nhiều dòng) | lines (mỗi dòng 1 mục)
-// | tags (cách nhau bằng dấu phẩy) | stats (mỗi dòng "giá trị | nhãn") | number.
+// | tags (cách nhau bằng dấu phẩy) | stats (mỗi dòng "giá trị | nhãn") | records (mỗi dòng 1 mục,
+// các cột cách nhau bằng "|", theo thứ tự `cols`).
+// doc: tài liệu lưu (site = /api/site-info, duLich = /api/du-lich, vanHoa = /api/van-hoa);
+// path rỗng = trường nằm ngay gốc tài liệu.
 const GROUPS = [
   {
     title: 'Thương hiệu & tên xã',
-    hint: 'MiniApp ghép tên xã từ "Loại đơn vị" + "Tên xã" (VD: xã + Quế Phước → "xã Quế Phước").',
+    hint: 'MiniApp, AdminWeb và tin nhắn Zalo ghép tên xã từ "Loại đơn vị" + "Tên xã" (VD: xã + Tên xã → "xã Tên xã"). Không có tên nào ghi cứng trong code — để trống thì app dùng từ chung.',
+    doc: 'site',
     path: 'branding',
     fields: [
       { key: 'appName', label: 'Tên ứng dụng' },
       { key: 'shortName', label: 'Tên rút gọn' },
       { key: 'unitType', label: 'Loại đơn vị', placeholder: 'xã / phường / thị trấn' },
-      { key: 'communeName', label: 'Tên xã', placeholder: 'Quế Phước' },
-      { key: 'province', label: 'Tỉnh/Thành phố', placeholder: 'Thành phố Đà Nẵng' },
-      { key: 'provinceShort', label: 'Tên ngắn của tỉnh/thành', placeholder: 'Đà Nẵng' },
+      { key: 'communeName', label: 'Tên xã', placeholder: 'Tên xã (không kèm chữ "xã")' },
+      { key: 'province', label: 'Tỉnh/Thành phố', placeholder: 'VD: Thành phố ...' },
+      { key: 'provinceShort', label: 'Tên ngắn của tỉnh/thành' },
       { key: 'badge', label: 'Nhãn dưới tên xã', placeholder: 'Chính quyền số' },
-      { key: 'mapUrl', label: 'Link bản đồ số của xã', placeholder: 'https://bando.danang.gov.vn/?ward=...' },
+      { key: 'mapUrl', label: 'Link bản đồ số của xã', placeholder: 'https://...' },
+      { key: 'latitude', label: 'Vĩ độ trung tâm xã (bản đồ trang đăng nhập AdminWeb)', placeholder: 'VD: 15.64' },
+      { key: 'longitude', label: 'Kinh độ trung tâm xã', placeholder: 'VD: 107.98' },
+      { key: 'boundarySearch', label: 'Chuỗi tìm ranh giới xã trên OpenStreetMap (để trống = "Tên xã, Tỉnh/Thành")' },
       { key: 'logoUrl', label: 'Link logo (để trống = dùng logo có sẵn)', placeholder: 'https://...' },
+      { key: 'heroImages', label: 'Ảnh đầu trang chạy luân phiên — mỗi dòng 1 link ảnh (để trống = dùng ảnh có sẵn trong app)', type: 'lines', placeholder: 'https://.../anh-1.jpg' },
     ],
   },
   {
     title: 'Thông tin liên hệ UBND',
+    doc: 'site',
     path: 'contact',
     fields: [
       { key: 'officeName', label: 'Tên cơ quan', placeholder: 'UBND xã ...' },
@@ -40,12 +49,13 @@ const GROUPS = [
       { key: 'hotline', label: 'Hotline (số hiện ở nút "Gọi ngay")' },
       { key: 'hotline2', label: 'Hotline phụ' },
       { key: 'email', label: 'Email' },
-      { key: 'website', label: 'Website (không có https://)', placeholder: 'quephuoc.danang.gov.vn' },
+      { key: 'website', label: 'Website (không có https://)', placeholder: 'VD: tenxa.danang.gov.vn' },
       { key: 'workHours', label: 'Giờ làm việc', type: 'area', placeholder: 'Thứ 2 - Thứ 6 · 07:30-11:30, 13:30-17:00' },
     ],
   },
   {
     title: 'Công an xã',
+    doc: 'site',
     path: 'contact.policeStation',
     fields: [
       { key: 'name', label: 'Tên' },
@@ -55,6 +65,7 @@ const GROUPS = [
   },
   {
     title: 'Zalo OA',
+    doc: 'site',
     path: 'zaloOA',
     fields: [
       { key: 'id', label: 'ID Official Account' },
@@ -64,20 +75,68 @@ const GROUPS = [
   },
   {
     title: 'Banner chuyển đổi số (Trang chủ)',
+    doc: 'site',
     path: 'digitalTransform',
     fields: [
       { key: 'title', label: 'Tiêu đề' },
       { key: 'tags', label: 'Các nhãn (cách nhau bằng dấu phẩy)', type: 'tags' },
+      { key: 'href', label: 'Link khi bấm vào banner (để trống = mở Trợ lý số)', placeholder: 'https://...' },
     ],
   },
   {
     title: 'Trang Dịch vụ',
+    doc: 'site',
     path: 'servicesGuide',
     fields: [
       { key: 'eyebrow', label: 'Dòng nhỏ trên tiêu đề' },
       { key: 'heading', label: 'Tiêu đề' },
       { key: 'stats', label: 'Hai ô số liệu (mỗi dòng: giá trị | nhãn)', type: 'stats', placeholder: '100% | Mức độ 4\n24/7 | Trực tuyến' },
       { key: 'steps', label: 'Các bước nộp hồ sơ (mỗi dòng 1 bước)', type: 'lines' },
+    ],
+  },
+  {
+    title: 'Trợ lý Công dân số (chatbot)',
+    hint: 'Mã kênh Chative: phần sau ".../channels/" trong đoạn mã nhúng do Chative/Danang AI cấp. Để trống = trang Trợ lý báo "chưa cấu hình".',
+    doc: 'site',
+    path: 'assistant',
+    fields: [
+      { key: 'chativeChannel', label: 'Mã kênh Chative', placeholder: 'scb775aa9-...' },
+      { key: 'name', label: 'Tên hiển thị của trợ lý', placeholder: 'Danang AI' },
+      { key: 'topics', label: 'Các chủ đề gợi ý (mỗi dòng 1 chủ đề)', type: 'lines' },
+    ],
+  },
+  {
+    title: 'Liên kết dùng trong app',
+    doc: 'site',
+    path: 'links',
+    fields: [
+      { key: 'traCuuHoSo', label: 'Trang tra cứu hồ sơ TTHC (mở khi quét QR mã hồ sơ)', placeholder: 'https://vpcp.dichvucong.gov.vn/p/home/dvc-tra-cuu-ho-so.html' },
+    ],
+  },
+  {
+    title: 'Trang Du lịch',
+    hint: 'Danh sách: mỗi dòng 1 mục, các cột cách nhau bằng dấu "|". Cột trống thì bỏ trống giữa hai dấu "|".',
+    doc: 'duLich',
+    path: '',
+    fields: [
+      { key: 'title', label: 'Tiêu đề trang' },
+      { key: 'subtitle', label: 'Mô tả ngắn' },
+      { key: 'diemNoiBat', label: 'Điểm nổi bật — Tên | Mô tả ngắn | Link ảnh | Biểu tượng (emoji)', type: 'records', cols: ['title', 'subtitle', 'image', 'icon'], placeholder: 'Sông Thu Bồn | Đoạn sông qua xã | https://... | 🏞️' },
+      { key: 'diemThamQuan', label: 'Điểm tham quan — Tên | Giới thiệu | Địa chỉ | Link ảnh', type: 'records', cols: ['title', 'desc', 'address', 'image'] },
+    ],
+  },
+  {
+    title: 'Trang Văn hóa',
+    hint: 'Danh sách: mỗi dòng 1 mục, các cột cách nhau bằng dấu "|".',
+    doc: 'vanHoa',
+    path: '',
+    fields: [
+      { key: 'title', label: 'Tiêu đề trang' },
+      { key: 'subtitle', label: 'Mô tả ngắn' },
+      { key: 'hoatDong', label: 'Hoạt động — Tên | Mô tả | Link ảnh | Biểu tượng', type: 'records', cols: ['title', 'desc', 'image', 'icon'] },
+      { key: 'diSan', label: 'Di sản — Tên | Mô tả ngắn | Link ảnh | Biểu tượng', type: 'records', cols: ['title', 'subtitle', 'image', 'icon'] },
+      { key: 'diemNoiBat', label: 'Điểm nổi bật — Tên | Link ảnh | Biểu tượng', type: 'records', cols: ['name', 'image', 'icon'] },
+      { key: 'tinTuc', label: 'Tin văn hóa — Tiêu đề | Tóm tắt | Nhãn | Ngày | Nguồn | Link bài | Link ảnh', type: 'records', cols: ['title', 'summary', 'tag', 'date', 'source', 'link', 'image'] },
     ],
   },
 ]
@@ -105,15 +164,16 @@ function setIn(obj, path, value) {
 }
 
 // giá trị lưu → chuỗi trong ô nhập
-function toText(type, v) {
+function toText(type, v, cols = []) {
   if (v == null) return ''
   if (type === 'lines') return Array.isArray(v) ? v.join('\n') : ''
   if (type === 'tags') return Array.isArray(v) ? v.join(', ') : ''
   if (type === 'stats') return Array.isArray(v) ? v.map((s) => `${s.value} | ${s.label}`).join('\n') : ''
+  if (type === 'records') return Array.isArray(v) ? v.map((r) => cols.map((c) => r?.[c] ?? '').join(' | ').replace(/( \| )+$/, '')).join('\n') : ''
   return String(v)
 }
 // chuỗi trong ô nhập → giá trị lưu
-function fromText(type, t) {
+function fromText(type, t, cols = []) {
   if (type === 'lines') return t.split('\n').map((x) => x.trim()).filter(Boolean)
   if (type === 'tags') return t.split(',').map((x) => x.trim()).filter(Boolean)
   if (type === 'stats') {
@@ -123,34 +183,71 @@ function fromText(type, t) {
       .filter(([value, label]) => value && label)
       .map(([value, label]) => ({ value, label }))
   }
+  if (type === 'records') {
+    return t
+      .split('\n')
+      .map((line) => line.split('|').map((x) => x.trim()))
+      .filter((parts) => parts[0])
+      .map((parts, i) => ({ id: String(i + 1), ...Object.fromEntries(cols.map((c, j) => [c, parts[j] || ''])) }))
+  }
   return t
 }
 
 function Field({ field, value, onChange }) {
   const common = { value, onChange: (e) => onChange(e.target.value), placeholder: field.placeholder }
-  const multi = field.type === 'area' || field.type === 'lines' || field.type === 'stats'
+  const multi = ['area', 'lines', 'stats', 'records'].includes(field.type)
   return (
     <div className={`space-y-1 ${multi ? 'md:col-span-2' : ''}`}>
       <Label className="text-xs">{field.label}</Label>
-      {multi ? <Textarea rows={field.type === 'area' ? 2 : 4} {...common} /> : <Input {...common} />}
+      {multi ? <Textarea rows={field.type === 'area' ? 2 : field.type === 'records' ? 5 : 4} {...common} /> : <Input {...common} />}
     </div>
   )
 }
 
+const DOCS = {
+  site: { url: '/api/site-info', key: 'site-info' },
+  duLich: { url: '/api/du-lich', key: 'du-lich' },
+  vanHoa: { url: '/api/van-hoa', key: 'van-hoa' },
+}
+const fullPath = (g, f) => (g.path ? `${g.path}.${f.key}` : f.key)
+
 export default function SiteContentPage() {
   const queryClient = useQueryClient()
-  const [site, setSite] = useState(null)
+  const [docs, setDocs] = useState({})
   const [danSo, setDanSo] = useState(null)
+  // Chữ đang gõ trong từng ô (theo "doc:path"). Giữ nguyên văn bản người dùng gõ — chỉ
+  // chuyển sang dữ liệu khi lưu, để Enter xuống dòng ở ô "mỗi dòng 1 mục" không bị nuốt.
+  const [drafts, setDrafts] = useState({})
 
-  const siteQ = useQuery({ queryKey: ['site-info'], queryFn: () => api.get('/api/site-info').then((r) => r.data) })
+  const qSite = useQuery({ queryKey: ['site-info'], queryFn: () => api.get(DOCS.site.url).then((r) => r.data) })
+  const qDuLich = useQuery({ queryKey: ['du-lich'], queryFn: () => api.get(DOCS.duLich.url).then((r) => r.data) })
+  const qVanHoa = useQuery({ queryKey: ['van-hoa'], queryFn: () => api.get(DOCS.vanHoa.url).then((r) => r.data) })
   const danSoQ = useQuery({ queryKey: ['dan-so'], queryFn: () => api.get('/api/dan-so').then((r) => r.data) })
 
-  useEffect(() => { if (siteQ.data) setSite(siteQ.data) }, [siteQ.data])
+  useEffect(() => {
+    if (qSite.data && qDuLich.data && qVanHoa.data) {
+      setDocs({ site: qSite.data, duLich: qDuLich.data, vanHoa: qVanHoa.data })
+      setDrafts({})
+    }
+  }, [qSite.data, qDuLich.data, qVanHoa.data])
   useEffect(() => { if (danSoQ.data) setDanSo(danSoQ.data) }, [danSoQ.data])
+
+  // Áp các ô đang gõ vào tài liệu trước khi gửi.
+  function buildDocs() {
+    let next = { ...docs }
+    for (const g of GROUPS) {
+      for (const f of g.fields) {
+        const dk = `${g.doc}:${fullPath(g, f)}`
+        if (dk in drafts) next = { ...next, [g.doc]: setIn(next[g.doc] || {}, fullPath(g, f), fromText(f.type, drafts[dk], f.cols)) }
+      }
+    }
+    return next
+  }
 
   const save = useMutation({
     mutationFn: async () => {
-      await api.put('/api/site-info', site)
+      const next = buildDocs()
+      await Promise.all(Object.entries(DOCS).map(([k, d]) => api.put(d.url, next[k] || {})))
       const payload = { ...danSo }
       for (const f of DAN_SO_FIELDS) {
         const raw = payload[f.key]
@@ -160,13 +257,14 @@ export default function SiteContentPage() {
     },
     onSuccess: () => {
       toast.success('Đã lưu — MiniApp cập nhật ngay, không cần build lại')
-      queryClient.invalidateQueries({ queryKey: ['site-info'] })
+      for (const d of Object.values(DOCS)) queryClient.invalidateQueries({ queryKey: [d.key] })
       queryClient.invalidateQueries({ queryKey: ['dan-so'] })
+      queryClient.invalidateQueries({ queryKey: ['public-site-info'] })
     },
     onError: (e) => toast.error(e.response?.data?.error || 'Lỗi lưu dữ liệu'),
   })
 
-  if (!site || !danSo) {
+  if (!docs.site || !danSo) {
     return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>
   }
 
@@ -201,18 +299,21 @@ export default function SiteContentPage() {
       </Card>
 
       {GROUPS.map((g) => (
-        <Card key={g.path} className="p-4">
+        <Card key={`${g.doc}:${g.path}`} className="p-4">
           <h2 className="font-semibold">{g.title}</h2>
           {g.hint && <p className="text-xs text-slate-500 mt-0.5">{g.hint}</p>}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
-            {g.fields.map((f) => (
-              <Field
-                key={f.key}
-                field={f}
-                value={toText(f.type, getIn(site, `${g.path}.${f.key}`))}
-                onChange={(t) => setSite((s) => setIn(s, `${g.path}.${f.key}`, fromText(f.type, t)))}
-              />
-            ))}
+            {g.fields.map((f) => {
+              const dk = `${g.doc}:${fullPath(g, f)}`
+              return (
+                <Field
+                  key={f.key}
+                  field={f}
+                  value={dk in drafts ? drafts[dk] : toText(f.type, getIn(docs[g.doc] || {}, fullPath(g, f)), f.cols)}
+                  onChange={(t) => setDrafts((d) => ({ ...d, [dk]: t }))}
+                />
+              )
+            })}
           </div>
         </Card>
       ))}
