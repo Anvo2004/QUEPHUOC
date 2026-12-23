@@ -1,7 +1,7 @@
 /* ============================================================
    Trang Phản ánh – Kiến nghị (tab giữa) — theo bản thiết kế "Phản ánh – Kiến
-   nghị · Quế Phước Số" (2026-12-14): nền xanh lá, điểm nhấn cam, font Nunito
-   (tự host qua @fontsource/nunito — WebView Zalo chặn Google Fonts).
+   nghị · Quế Phước Số" (2026-12-14): nền xanh lá, điểm nhấn cam, font Be Vietnam Pro
+   (tự host qua @fontsource/be-vietnam-pro — WebView Zalo chặn Google Fonts).
    Mọi lớp nằm trong .qp-rf để không ảnh hưởng trang khác.
    ============================================================ */
 /* .zaui-page.qp-rf: thắng `body .zaui-page{background}` và padding-bottom chung
@@ -23,7 +23,7 @@ body .zaui-page.qp-rf {
   --qp-field-line: #dce5cf;
   min-height: 100vh;
   background: #f6f9f0;
-  font-family: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--qp-ink);
   -webkit-font-smoothing: antialiased;
 }

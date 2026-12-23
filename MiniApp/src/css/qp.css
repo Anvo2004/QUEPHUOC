@@ -1,7 +1,7 @@
 /* ============================================================
    Bộ giao diện "Quế Phước Số – Giao diện mới" (docs/QuePhuocSo-giao-dien.zip).
-   Dùng chung cho mọi trang qua components/qp/qp.jsx. Font Nunito tự host
-   (@fontsource/nunito, import ở app.jsx) — WebView Zalo chặn Google Fonts.
+   Dùng chung cho mọi trang qua components/qp/qp.jsx. Font Be Vietnam Pro tự host
+   (@fontsource/be-vietnam-pro, import ở main.jsx) — WebView Zalo chặn Google Fonts.
    ============================================================ */
 :root {
   --qp-green: #8cc63f;
@@ -19,7 +19,7 @@
   --qp-line: #e6eeda;
   --qp-field-line: #dce5cf;
   --qp-field-bg: #fbfdf7;
-  --qp-font: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --qp-font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --qp-nav-h: 72px;
 }
 
@@ -1741,7 +1741,7 @@ body .qp-page .qp-hero .lookup-hero__stat-label {
   flex-direction: column;
   gap: 10px;
   color: var(--qp-ink, #1c2a12);
-  font-family: Nunito, system-ui, sans-serif;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
   animation: qp-consent-up 0.22s ease-out;
 }
 .qp-consent__grab {
@@ -1799,7 +1799,7 @@ body .qp-page .qp-hero .lookup-hero__stat-label {
   border-radius: 14px;
   background: rgba(28, 42, 18, 0.94);
   color: #fff;
-  font: 600 14px/20px Nunito, system-ui, sans-serif;
+  font: 600 14px/20px "Be Vietnam Pro", system-ui, sans-serif;
   text-align: center;
   box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
 }

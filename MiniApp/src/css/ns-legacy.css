@@ -9,7 +9,7 @@
    ===================================================================== */
 
 /* ---------- Khung chung ---------- */
-body{background:#F6F9F0;color:#1C2A12;font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+body{background:#F6F9F0;color:#1C2A12;font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 body .zaui-page{background:#F6F9F0}
 body .zaui-header,body .zaui-header-bar{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 body .zaui-header .zaui-header-title,body .zaui-header-title{font-weight:800;color:#1C2A12}

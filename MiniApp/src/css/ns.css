@@ -5,7 +5,7 @@
    các trang khác. Màu: Núi sâu #2C4E0A · Xanh núi #2C4E0A · Xanh sông #8CC63F ·
    Xanh đồng #8DA836 · Vàng lúa #F6B93B · Tím số #5A3FD0 · Nền #F6F9F0.
    ===================================================================== */
-.ns-root{background:#F6F9F0;min-height:100vh;font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#1C2A12;-webkit-font-smoothing:antialiased}
+.ns-root{background:#F6F9F0;min-height:100vh;font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#1C2A12;-webkit-font-smoothing:antialiased}
 .ns-root,.ns-root *{box-sizing:border-box}
 .ns-root h1,.ns-root h2,.ns-root h3,.ns-root p{font-family:inherit}
 .ns-root button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;text-align:left;-webkit-tap-highlight-color:transparent}
@@ -95,7 +95,7 @@
 .ns-root .ns-qrb:active{transform:scale(.9)}
 .ns-root .ns-stat{display:flex;flex-direction:column;align-items:center;gap:4px;border-left:1px solid #E6EEDA}
 .ns-root .ns-stat:first-child{border-left:0}
-.ns-root .ns-num{font-family:'Nunito',sans-serif;font-size:21px;font-weight:700;letter-spacing:-.02em;color:#1C2A12}
+.ns-root .ns-num{font-family:'Be Vietnam Pro',sans-serif;font-size:21px;font-weight:700;letter-spacing:-.02em;color:#1C2A12}
 .ns-root .ns-cap{font-size:11.5px;font-weight:500;color:#5B6B4C}
 .ns-root .ns-banner{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;padding:16px;border-radius:24px;background:linear-gradient(120deg,#2C4E0A,#2C4E0A 60%,#3E6B10);color:#fff;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .ns-root .ns-banner:active{transform:scale(.97)}
@@ -143,19 +143,21 @@
 .ns-root .ns-beta{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:99px;background:#FFEFC9;color:#7F4E00;font-size:10.5px;font-weight:700;vertical-align:middle}
 .ns-root .ns-tl{position:absolute;left:13px;top:14px;bottom:14px;width:2px;border-radius:2px;background:linear-gradient(180deg,#8CC63F,#F6B93B);transform-origin:top;animation:ns-draw 1.1s .2s cubic-bezier(.2,.8,.2,1) both}
 .ns-root .ns-step{position:relative;z-index:1;display:flex;align-items:center;gap:14px;min-height:28px;font-size:14px;font-weight:500;line-height:1.35}
-.ns-root .ns-stn{flex:0 0 28px;height:28px;border-radius:10px;background:#2C4E0A;color:#fff;display:grid;place-items:center;font:700 13px 'Nunito',sans-serif}
+.ns-root .ns-stn{flex:0 0 28px;height:28px;border-radius:10px;background:#2C4E0A;color:#fff;display:grid;place-items:center;font:700 13px 'Be Vietnam Pro',sans-serif}
 .ns-root .ns-call{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:58px;border-radius:21px;background:#D9600A;color:#fff;font-weight:700;font-size:16px;box-shadow:0 16px 28px -12px rgba(62,107,16,.8);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .ns-root .ns-call:active{transform:scale(.96)}
 .ns-root .ns-call .ns-ring{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:21px;border:2px solid #8CC63F;animation:ns-pingbox 2.2s ease-out infinite;pointer-events:none}
 .ns-root .ns-cr{display:flex;align-items:center;gap:14px;padding:12px 0}
 .ns-root .ns-cr+.ns-cr{border-top:1px solid #EEF3E6}
 .ns-root .ns-lab{font-size:10.5px;font-weight:700;letter-spacing:.09em;color:#5B6B4C;text-transform:uppercase}
-.ns-root .ns-val{font-size:14.5px;font-weight:600;line-height:1.35}
+.ns-root .ns-val{font-size:14.5px;font-weight:600;line-height:1.35;overflow-wrap:break-word}
+/* chữ dài (email, website) không đẩy tràn khung: cho cột chữ co lại được */
+.ns-root .ns-cr>span{min-width:0}
 @media (prefers-reduced-motion:reduce){.ns-root *{animation:none!important;transition:none!important}}
 
 /* ---- bổ sung cho bản chạy trong ứng dụng ---- */
 .ns-bar,.ns-bar *{box-sizing:border-box}
-.ns-bar button{font:inherit;font-family:'Nunito',system-ui,sans-serif;color:inherit;cursor:pointer;border:0;background:none;padding:0;text-align:left;-webkit-tap-highlight-color:transparent}
+.ns-bar button{font:inherit;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:inherit;cursor:pointer;border:0;background:none;padding:0;text-align:left;-webkit-tap-highlight-color:transparent}
 .ns-bar .ns-tab{text-align:center}
 .ns-bar .ns-ind{transition:transform .6s cubic-bezier(.3,1.35,.45,1),opacity .3s}
 .ns-page{background:#F6F9F0}
@@ -181,9 +183,9 @@
 .ns-root .ns-bar-track{display:block;height:8px;border-radius:99px;background:#E6EEDA;overflow:hidden}
 .ns-root .ns-bar-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2C4E0A,#8CC63F);transition:width .8s cubic-bezier(.2,.8,.2,1)}
 .ns-root .ns-code{display:flex;align-items:center;gap:12px;padding:14px 16px}
-.ns-root .ns-code__value{font-family:'Nunito',sans-serif;font-size:26px;letter-spacing:.14em;color:#2C4E0A}
+.ns-root .ns-code__value{font-family:'Be Vietnam Pro',sans-serif;font-size:26px;letter-spacing:.14em;color:#2C4E0A}
 .ns-root .ns-badge{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:99px;background:#F6B93B;color:#3A2600;font-size:12.5px;font-weight:700}
-.ns-root .ns-pts{font-family:'Nunito',sans-serif;font-size:16px;font-weight:700;color:#18633F}
+.ns-root .ns-pts{font-family:'Be Vietnam Pro',sans-serif;font-size:16px;font-weight:700;color:#18633F}
 .ns-root .ns-pts.ns-neg{color:#B8412A}
 .ns-root .ns-empty{padding:40px 20px;text-align:center;color:#5B6B4C;font-size:14px}
 .ns-root .ns-error{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#FCE6DF;color:#B8412A;font-size:13px;font-weight:600}
@@ -191,27 +193,27 @@
 .ns-root .ns-call[disabled]{opacity:.6}
 .ns-root .ns-sec{padding:16px 18px}
 .ns-root .ns-sec h3{margin:0 0 8px;display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800}
-.ns-root .ns-sec h3 i{font-style:normal;display:grid;place-items:center;min-width:28px;height:28px;border-radius:10px;background:#2C4E0A;color:#fff;font:700 12px 'Nunito',sans-serif}
+.ns-root .ns-sec h3 i{font-style:normal;display:grid;place-items:center;min-width:28px;height:28px;border-radius:10px;background:#2C4E0A;color:#fff;font:700 12px 'Be Vietnam Pro',sans-serif}
 .ns-root .ns-sec p{margin:0 0 10px;font-size:13.5px;line-height:1.55;color:#4E5E40}
 .ns-root .ns-rule{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #EEF3E6}
 .ns-root .ns-rule b{font-size:14px}
 .ns-root .ns-rule small{font-size:12px;color:#5B6B4C}
 .ns-root .ns-benefit{padding:10px 0;border-top:1px solid #EEF3E6;font-size:13.5px;line-height:1.5}
 .ns-root .ns-benefit ul{margin:6px 0 0;padding-left:18px;color:#4E5E40}
-.ns-toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:50;max-width:84%;padding:11px 18px;border-radius:99px;background:rgba(40,70,10,.92);color:#fff;font:600 13.5px 'Nunito',system-ui,sans-serif;text-align:center;box-shadow:0 14px 30px -12px rgba(40,70,10,.6)}
-.ns-sheet{padding:20px 18px 26px;font-family:'Nunito',system-ui,sans-serif;color:#1C2A12}
+.ns-toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:50;max-width:84%;padding:11px 18px;border-radius:99px;background:rgba(40,70,10,.92);color:#fff;font:600 13.5px 'Be Vietnam Pro',system-ui,sans-serif;text-align:center;box-shadow:0 14px 30px -12px rgba(40,70,10,.6)}
+.ns-sheet{padding:20px 18px 26px;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#1C2A12}
 .ns-sheet *{box-sizing:border-box}
 .ns-sheet__title{font-size:18px;font-weight:800;letter-spacing:-.01em}
 .ns-sheet__desc{margin:6px 0 14px;font-size:13px;line-height:1.5;color:#5B6B4C}
 .ns-sheet__empty{padding:22px 0;text-align:center;color:#5B6B4C;font-size:14px}
 .ns-sheet__list{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto}
-.ns-opt{min-height:48px;padding:0 16px;border:1.5px solid #E6EEDA;border-radius:16px;background:#fff;font:600 14.5px 'Nunito',system-ui,sans-serif;color:#1C2A12;text-align:left}
+.ns-opt{min-height:48px;padding:0 16px;border:1.5px solid #E6EEDA;border-radius:16px;background:#fff;font:600 14.5px 'Be Vietnam Pro',system-ui,sans-serif;color:#1C2A12;text-align:left}
 .ns-opt.ns-on{border-color:#2C4E0A;background:#F1F8E4;color:#2C4E0A}
-.ns-input{width:100%;height:52px;padding:0 16px;border:1.5px solid #E6EEDA;border-radius:16px;font:700 20px 'Nunito',sans-serif;letter-spacing:.2em;text-align:center;text-transform:uppercase;outline:0}
+.ns-input{width:100%;height:52px;padding:0 16px;border:1.5px solid #E6EEDA;border-radius:16px;font:700 20px 'Be Vietnam Pro',sans-serif;letter-spacing:.2em;text-align:center;text-transform:uppercase;outline:0}
 .ns-input:focus{border-color:#2C4E0A}
 .ns-sheet .ns-error{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#FCE6DF;color:#B8412A;font-size:13px;font-weight:600}
 .ns-sheet__actions{display:flex;gap:10px;margin-top:16px}
-.ns-btn{flex:1;height:50px;border:0;border-radius:18px;background:#D9600A;color:#fff;font:700 15px 'Nunito',system-ui,sans-serif}
+.ns-btn{flex:1;height:50px;border:0;border-radius:18px;background:#D9600A;color:#fff;font:700 15px 'Be Vietnam Pro',system-ui,sans-serif}
 .ns-btn[disabled]{opacity:.5}
 .ns-btn--ghost{background:#F6F9F0;color:#2C4E0A}
 
@@ -241,7 +243,7 @@
 .ns-bt.o{background:#fff;color:#2C4E0A;box-shadow:inset 0 0 0 1.5px #B9D78A}
 .ns-prog{height:10px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
 .ns-prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#FFE08A,#F6B93B);box-shadow:0 0 12px rgba(246,185,59,.7);transform-origin:left;animation:ns-grow 1.2s .2s cubic-bezier(.2,.8,.2,1) both}
-.ns-inp{width:100%;height:52px;border-radius:16px;border:1.5px solid #DCE5CF;background:#FBFDF7;padding:0 16px;font:600 15px 'Nunito',sans-serif;color:#1C2A12;outline:none;text-transform:uppercase;letter-spacing:.08em}
+.ns-inp{width:100%;height:52px;border-radius:16px;border:1.5px solid #DCE5CF;background:#FBFDF7;padding:0 16px;font:600 15px 'Be Vietnam Pro',sans-serif;color:#1C2A12;outline:none;text-transform:uppercase;letter-spacing:.08em}
 .ns-inp:focus{border-color:#3E6B10;box-shadow:0 0 0 4px rgba(140,198,63,.15)}
 .ns-sheet .ns-opt{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0 16px;border:0;border-radius:16px;font-weight:600;font-size:14.5px;background:#F1F8E4;color:#1C2A12;text-align:left;font-family:inherit}
 .ns-sheet .ns-opt.ns-on{background:#F1F8E4;color:#2C4E0A;box-shadow:inset 0 0 0 1.5px #3E6B10}

@@ -172,7 +172,11 @@ const ContactPage = () => {
               <span style={css("flex:1")}>
                 <span className="ns-lab">Email</span><br />
                 <span className="ns-val" style={c.email ? undefined : css("color:#5B6B4C")}>
-                  {copied ? "Đã sao chép email" : c.email || "Đang cập nhật"}
+                  {copied
+                    ? "Đã sao chép email"
+                    : c.email
+                      ? c.email.split("@").map((part, i) => (i ? <React.Fragment key={i}>@<wbr />{part}</React.Fragment> : part))
+                      : "Đang cập nhật"}
                 </span>
               </span>
               {c.email && (
@@ -218,7 +222,7 @@ const ContactPage = () => {
                   <Glyph name="call" sm />
                   <span style={css("flex:1")}>
                     <span className="ns-lab">Điện thoại trực ban</span><br />
-                    <span className="ns-val" style={css("font-family:'Nunito',sans-serif;font-size:16px;font-weight:700")}>
+                    <span className="ns-val" style={css("font-family:'Be Vietnam Pro',sans-serif;font-size:16px;font-weight:700")}>
                       {c.policeStation.phone}
                     </span>
                   </span>
@@ -262,7 +266,7 @@ const ContactPage = () => {
                 <path d="M0 70 C60 20 130 100 190 40 S300 10 340 30" fill="none" stroke="#F6B93B" strokeWidth="1.2" strokeOpacity=".6" />
               </svg>
               <div style={css("position:relative;font-size:13px;font-weight:600;color:#DCEBFA")}>{[n.title, n.province].filter(Boolean).join(" · ")}</div>
-              <div style={css("position:relative;margin-top:4px;font-family:'Nunito',sans-serif;font-size:30px;font-weight:700;letter-spacing:-.02em")}>
+              <div style={css("position:relative;margin-top:4px;font-family:'Be Vietnam Pro',sans-serif;font-size:30px;font-weight:700;letter-spacing:-.02em")}>
                 {danSo.tongDanSo != null ? fmtInt(danSo.tongDanSo) : "—"}
               </div>
               <div style={css("position:relative;font-size:12.5px;font-weight:500;color:#DCEBFA")}>

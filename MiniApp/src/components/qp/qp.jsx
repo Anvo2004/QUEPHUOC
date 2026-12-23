@@ -29,7 +29,7 @@ import icVillage from "../../static/qp-icons/ic-village.png";
 // ============================================================
 // Bộ giao diện "Quế Phước Số – Giao diện mới" (docs/QuePhuocSo-giao-dien.zip):
 // nền xanh lá #8CC63F + viền núi, thân bo góc #F6F9F0, nút chính cam #D9600A,
-// font Nunito, icon 3D (PNG) và icon nét (SVG). CSS: css/qp.css.
+// font "Be Vietnam Pro", icon 3D (PNG) và icon nét (SVG). CSS: css/qp.css.
 // Trang mới: <Page className="qp-page"> <QpHero …/> <QpBody>…</QpBody> </Page>.
 // ============================================================
 
