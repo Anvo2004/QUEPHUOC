@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
+import { isAllowedExternalUrl } from '@/lib/linkPolicy'
 
 const SECTIONS = [
   { key: 'quick_link', label: 'Tiện ích nhanh (Trang chủ)' },
@@ -33,6 +34,12 @@ export default function AppLinksPage() {
     queryFn: () => api.get('/api/app-links', { params: { section } }).then((r) => r.data),
   })
   const items = data?.items ?? []
+  // Tên miền thêm được phép mở (ngoài .gov.vn) — để cảnh báo link sẽ bị ẩn trên MiniApp.
+  const { data: siteInfo } = useQuery({
+    queryKey: ['site-info'],
+    queryFn: () => api.get('/api/site-info').then((r) => r.data),
+  })
+  const allowedDomains = siteInfo?.links?.allowedDomains ?? []
 
   const saveMutation = useMutation({
     mutationFn: (payload) =>
@@ -152,7 +159,14 @@ export default function AppLinksPage() {
             </div>
             <div className="space-y-1">
               <Label className="text-xs">Link ngoài (href)</Label>
-              <Input value={form.href} onChange={(e) => setForm((f) => ({ ...f, href: e.target.value }))} placeholder="https://..." />
+              <Input value={form.href} onChange={(e) => setForm((f) => ({ ...f, href: e.target.value }))} placeholder="https://....gov.vn" />
+              {form.href.trim() && !isAllowedExternalUrl(form.href, allowedDomains) && (
+                <p className="text-xs text-red-600">
+                  Zalo chỉ cho phép Mini App của cơ quan nhà nước mở trang có tên miền .gov.vn. Link này sẽ bị từ chối.
+                  Nếu là trang của cơ quan nhà nước đã được Zalo chấp thuận, thêm tên miền ở Nội dung MiniApp → Liên kết
+                  dùng trong app → "Tên miền khác được phép mở". Muốn mở trang trong app thì dùng ô Route nội bộ.
+                </p>
+              )}
             </div>
             {isService && (
               <div className="space-y-1">
@@ -225,6 +239,11 @@ export default function AppLinksPage() {
                   <td className="px-4 py-3 text-xs text-slate-500">{it.icon || '—'}</td>
                   <td className="px-4 py-3 text-xs text-slate-500 hidden md:table-cell">
                     {it.path || it.href || '—'}
+                    {!it.path && it.href && !isAllowedExternalUrl(it.href, allowedDomains) && (
+                      <span className="ml-2 rounded bg-red-50 px-1.5 py-0.5 text-[11px] font-medium text-red-700" title="Tên miền không phải .gov.vn — Zalo không cho mở, MiniApp tự ẩn mục này">
+                        Đang ẩn trên MiniApp
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex gap-1">

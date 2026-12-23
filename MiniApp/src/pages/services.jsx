@@ -14,7 +14,7 @@ import {
   pngForAppIcon,
 } from "../components/qp/qp.jsx";
 import API_BASE_URL from "../data/api-config.js";
-import { openExternal } from "../utils/open-external.js";
+import { openExternal, filterAllowedLinks } from "../utils/open-external.js";
 import { useSite } from "../data/site-context.jsx";
 
 const FILTERS = [
@@ -55,7 +55,7 @@ const ServicesPage = () => {
       .catch(() => setPortalLinks([]));
   }, []);
 
-  const shown = services.filter((s) => filter === "all" || s.type === filter);
+  const shown = filterAllowedLinks(services).filter((s) => filter === "all" || s.type === filter);
   const open = (item) => (item.path ? navigate(item.path) : item.href ? openExternal(item.href) : null);
 
   return (
@@ -113,11 +113,11 @@ const ServicesPage = () => {
           ))}
         </div>
 
-        {portalLinks.length > 0 && (
+        {filterAllowedLinks(portalLinks).length > 0 && (
           <section style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 8 }}>
             <QpSectionTitle icon="network" tone="green">Cổng dịch vụ công</QpSectionTitle>
             <div className="qp-card qp-list">
-              {portalLinks.map((link) => (
+              {filterAllowedLinks(portalLinks).map((link) => (
                 <button
                   key={link._id}
                   type="button"

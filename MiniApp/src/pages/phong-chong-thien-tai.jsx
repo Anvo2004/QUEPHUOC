@@ -4,7 +4,7 @@ import { Page, Box } from "zmp-ui";
 import { QpHero, QpBody } from "../components/qp/qp.jsx";
 import HeroIcon from "../components/ns/hero-icon.jsx";
 import API_BASE_URL from "../data/api-config.js";
-import { openExternal } from "../utils/open-external.js";
+import { openExternal, filterAllowedLinks } from "../utils/open-external.js";
 import { useSite } from "../data/site-context.jsx";
 
 const PhongChongThienTaiPage = () => {
@@ -37,7 +37,7 @@ const PhongChongThienTaiPage = () => {
 
       <Box className="section">
         <div className="quick-links">
-          {items.map((item) => (
+          {filterAllowedLinks(items).map((item) => (
             <button
               key={item._id}
               type="button"

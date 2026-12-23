@@ -37,10 +37,10 @@ const QUICK_LINKS = [
   // cùng nội dung với congdulieu.vn, chứng chỉ của Sở TT&TT Đà Nẵng). congdulieu.vn bị Zalo từ chối
   // kiểm duyệt 13/10/2026 vì không phải .gov.vn.
   { icon: "public", color: "v", label: "Cổng dữ liệu", href: "https://opendata.danang.gov.vn/" },
-  // DaNang AI (Tổng đài 1022, Trung tâm IOC Đà Nẵng vận hành) — 1022.vn không phải .gov.vn nên API
-  // TỰ ẨN mục này cho tới khi thêm "1022.vn" vào ALLOWED_LINK_DOMAINS (chỉ làm sau khi Zalo chấp
-  // nhận 1022.vn là tên miền do CQNN đăng ký). Xem utils/linkPolicy.js.
-  { icon: "auto_awesome", color: "p", label: "DaNang AI", href: "https://danangai.1022.vn/" },
+  // DaNang AI → trang Trợ lý số NỘI BỘ (chatbot Danang AI nhúng ngay trong app). KHÔNG trỏ
+  // danangai.1022.vn: Zalo đã 2 lần từ chối bản phát hành vì tính năng AI điều hướng ra tên
+  // miền ngoài .gov.vn (chính sách 4.1). Xem utils/linkPolicy.js.
+  { icon: "auto_awesome", color: "p", label: "DaNang AI", path: "/tro-ly-so" },
   // Trang tra cứu hồ sơ của Cổng DVC Quốc gia (kiểm tra 2026-12-14: HTTP 200, "Cổng Dịch vụ công Quốc gia").
   { icon: "search", color: "b", label: "Tra cứu hồ sơ", href: "https://vpcp.dichvucong.gov.vn/p/home/dvc-tra-cuu-ho-so.html" },
   { icon: "description", color: "g", label: "Danh mục TTHC", path: "/thu-tuc-hanh-chinh" },

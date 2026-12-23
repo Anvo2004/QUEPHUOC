@@ -75,6 +75,22 @@ Thêm module mới thì copy đúng 5 điểm chạm này.
   thì theo pattern CRUD, trang AdminWeb dùng `components/SimpleCrudPage.jsx`.
 - MiniApp dùng `memoryRouter` (không phải browser URL router) — lý do giải
   thích trong comment ở `MiniApp/src/app.jsx`.
+- **Kiểm duyệt Zalo (đã bị từ chối 2026-12-23 vì 2 lỗi dưới đây):**
+  - *Liên kết ngoài* chỉ được mở tên miền `.gov.vn`, cộng các tên miền cán bộ
+    khai báo ở AdminWeb → Nội dung MiniApp → "Tên miền khác được phép mở"
+    (`SiteInfo.links.allowedDomains`). Luôn mở qua `openExternal()`
+    (`MiniApp/src/utils/open-external.js`), không gọi thẳng `openWebview`.
+    Backend chặn cùng quy tắc ở `Backend/src/utils/linkPolicy.js`. Tính năng AI
+    (chatbot Chative) phải mở *nhúng trong app*, không mở trang chat ngoài.
+  - *Xin quyền* (tên/ảnh, số điện thoại, vị trí): không xin khi vừa mở trang,
+    chỉ khi người dùng bấm nút liên quan, và hiện màn giải thích trước —
+    dùng `usePermissionExplainer()` (`MiniApp/src/components/permission-explainer.jsx`).
+    `getUserInfo({})` (không `autoRequestPermission`) chỉ lấy mã định danh, không hiện hộp xin quyền.
+- Ảnh banner Trang chủ (`SiteInfo.branding.heroImages`) chỉ đổi qua
+  `/api/hero-images` (`Backend/src/routes/heroImages.js`, khung quản lý ở
+  `Frontend/AdminWeb/src/components/site/HeroBannerManager.jsx`). `PUT /api/site-info`
+  giữ nguyên danh sách này. Ảnh tải lên nằm ở `Backend/public/images/banner/`
+  (ngoài git), bộ mặc định ở `Backend/public/brand/hero/`.
 - **`Frontend/AdminWeb/.env` (`VITE_API_URL`) được Vite build vào bundle tĩnh
   lúc `npm run build`, không đọc lại lúc chạy.** Trên VPS, file này PHẢI là
   domain API thật (`https://quephuocapi.dxvtech.vn` — Backend PM2 `quephuoc-backend`, cổng 4003

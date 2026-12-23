@@ -1,12 +1,31 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Page } from "zmp-ui";
-import { getUserInfo, chooseImage, getLocation, getAccessToken, authorize } from "zmp-sdk/apis";
+import { getUserInfo, getUserID, chooseImage, getLocation, getAccessToken, authorize } from "zmp-sdk/apis";
 import API_BASE_URL from "../data/api-config.js";
 import { isLinked, openCitizen } from "../data/citizen.js";
 import { useSite } from "../data/site-context.jsx";
 import "../css/report-form.css";
 import { QpPhotoScene } from "../components/ns/ns-scenes.jsx";
+import { usePermissionExplainer } from "../components/permission-explainer.jsx";
+
+// Mã định danh Zalo của người gửi — KHÔNG cần người dùng cấp quyền (getUserInfo không kèm
+// autoRequestPermission chỉ trả id, không hiện hộp xin quyền). Tên Zalo chỉ xin khi người
+// dân bấm "Gửi phản ánh", có màn giải thích trước (chính sách Zalo 6.1 "Ngữ cảnh xin quyền").
+async function getZaloId() {
+  try {
+    const { userInfo } = await getUserInfo({});
+    if (userInfo?.id) return String(userInfo.id);
+  } catch {
+    /* thử cách khác */
+  }
+  try {
+    const id = await getUserID({});
+    return id ? String(id) : "";
+  } catch {
+    return "";
+  }
+}
 
 const PHONE_RE = /^(0|\+84)[3-9]\d{8}$/;
 const MAX_IMAGES = 5;
@@ -159,7 +178,8 @@ const ReportFormPage = () => {
   const { names: n } = useSite();
   const navigate = useNavigate();
   const location = useLocation();
-  const [zaloUser, setZaloUser] = useState(null);
+  const [zaloId, setZaloId] = useState("");
+  const { explain, sheet: permissionSheet } = usePermissionExplainer();
   const [categories, setCategories] = useState([]);
   const [categoriesLoaded, setCategoriesLoaded] = useState(false);
   const [categoryId, setCategoryId] = useState("");
@@ -177,9 +197,8 @@ const ReportFormPage = () => {
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    getUserInfo({ autoRequestPermission: true })
-      .then(({ userInfo }) => setZaloUser(userInfo))
-      .catch(() => setZaloUser(null));
+    // Chỉ lấy mã định danh (không hiện hộp xin quyền khi vừa mở trang).
+    getZaloId().then(setZaloId);
 
     // Đã liên kết tab Công dân → điền sẵn SĐT của hồ sơ (người dân vẫn sửa được).
     if (isLinked()) {
@@ -218,8 +237,22 @@ const ReportFormPage = () => {
   };
 
   const handleAutoLocation = async () => {
-    setLocationLoading(true);
     setError("");
+    const ok = await explain({
+      scope: "scope.userLocation",
+      title: "Cho phép lấy vị trí hiện tại",
+      reason:
+        "Ứng dụng cần vị trí hiện tại của bạn để ghi lại địa điểm xảy ra sự việc, giúp cán bộ xã đến đúng nơi xử lý phản ánh.",
+      items: [
+        { icon: "pin", tone: "leaf", label: "Vị trí (GPS)", desc: "Chỉ lấy một lần khi bạn bấm nút, không theo dõi liên tục." },
+      ],
+      note: "Sau khi bạn bấm Đồng ý, Zalo sẽ hỏi xác nhận. Nếu không muốn chia sẻ vị trí, bạn có thể nhập địa chỉ bằng tay.",
+    });
+    if (!ok) {
+      setLocationMode("manual");
+      return;
+    }
+    setLocationLoading(true);
     try {
       const { lat, lng } = await detectLocation();
       setCoords({ lat, lng });
@@ -252,10 +285,12 @@ const ReportFormPage = () => {
     e.preventDefault();
     setError("");
 
-    if (!zaloUser?.id) {
+    const userId = zaloId || (await getZaloId());
+    if (!userId) {
       setError("Không lấy được thông tin tài khoản Zalo. Vui lòng thử lại.");
       return;
     }
+    if (!zaloId) setZaloId(userId);
     const trimmedContact = contact.trim();
     if (!PHONE_RE.test(trimmedContact)) {
       setError("Số điện thoại không hợp lệ.");
@@ -266,11 +301,31 @@ const ReportFormPage = () => {
       return;
     }
 
+    // Tên người gửi: giải thích lý do trước, rồi mới để Zalo hiện hộp xin quyền. Người dân
+    // từ chối thì vẫn gửi được (không kèm tên) — cán bộ liên hệ qua số điện thoại.
+    let displayName = "";
+    const agreed = await explain({
+      scope: "scope.userInfo",
+      title: "Cho phép dùng tên Zalo khi gửi phản ánh",
+      reason: `${n.appName || "Ứng dụng"} cần truy cập họ và tên Zalo của bạn để hỗ trợ tiếp nhận và xử lý phản ánh: cán bộ xã biết ai là người gửi để liên hệ và phản hồi kết quả.`,
+      items: [{ icon: "user", tone: "green", label: "Tên và ảnh đại diện Zalo", desc: "Gắn tên người gửi vào phản ánh này." }],
+      okText: "Đồng ý và gửi",
+      cancelText: "Gửi không kèm tên",
+    });
+    if (agreed) {
+      try {
+        const { userInfo } = await getUserInfo({ autoRequestPermission: true });
+        displayName = userInfo?.name || "";
+      } catch {
+        /* người dân từ chối trên hộp của Zalo — vẫn gửi, không kèm tên */
+      }
+    }
+
     setSubmitting(true);
     try {
       const formData = new FormData();
-      formData.append("userId", zaloUser.id);
-      formData.append("displayName", zaloUser.name || "");
+      formData.append("userId", userId);
+      formData.append("displayName", displayName);
       formData.append("contact", trimmedContact);
       if (title.trim()) formData.append("title", title.trim());
       formData.append("content", content.trim());
@@ -402,6 +457,7 @@ const ReportFormPage = () => {
             </button>
           </div>
         </div>
+        {permissionSheet}
       </Page>
     );
   }
@@ -622,6 +678,7 @@ const ReportFormPage = () => {
           </span>
         </div>
       </form>
+      {permissionSheet}
     </Page>
   );
 };

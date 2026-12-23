@@ -9,7 +9,7 @@ import { HeroScene } from "../components/ns/ns-scenes.jsx";
 import { css, useCountUp, fmtInt, fmtDec } from "../components/ns/ns-util.js";
 import { QpIcon, QpPng, QpTile, QpSectionTitle, QP, pngForAppIcon } from "../components/qp/qp.jsx";
 import API_BASE_URL from "../data/api-config.js";
-import { openExternal } from "../utils/open-external.js";
+import { openExternal, filterAllowedLinks, isAllowedUrl } from "../utils/open-external.js";
 import useNews from "../data/use-news.js";
 import { useSite } from "../data/site-context.jsx";
 import logo from "../static/logo-quephuoc.png";
@@ -146,9 +146,9 @@ const HomePage = () => {
       <main className="qp-home-main">
         <section>
           <QpSectionTitle icon="zap" tone="orange">Tiện ích nhanh</QpSectionTitle>
-          {quickLinks.length > 0 && (
+          {filterAllowedLinks(quickLinks).length > 0 && (
             <div className="qp-qgrid">
-              {quickLinks.map((item) => (
+              {filterAllowedLinks(quickLinks).map((item) => (
                 <Tile key={item._id} item={item} onOpen={openLink} />
               ))}
             </div>
@@ -159,7 +159,7 @@ const HomePage = () => {
           <button
             type="button"
             className="qp-banner"
-            onClick={() => (digitalTransform.href ? openExternal(digitalTransform.href) : navigate("/tro-ly-so"))}
+            onClick={() => (digitalTransform.href && isAllowedUrl(digitalTransform.href) ? openExternal(digitalTransform.href) : navigate("/tro-ly-so"))}
           >
             <QpTile icon="network" tone="amber" size={48} />
             <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }}>

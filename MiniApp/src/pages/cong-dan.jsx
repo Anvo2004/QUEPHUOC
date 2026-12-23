@@ -64,16 +64,22 @@ const CitizenPage = () => {
   };
 
   // Lấy tên/ảnh Zalo → tự đăng ký (lần đầu +điểm) → trả hồ sơ công dân.
-  const load = useCallback(async () => {
+  // ask=true: chỉ khi người dân CHỦ ĐỘNG bấm "Cho phép & liên kết"/"Liên kết lại" (màn giải
+  // thích ở bên dưới) mới để Zalo hiện hộp xin quyền. Mở tab (ask=false) thì không xin quyền
+  // — chính sách Zalo 6.1 "Ngữ cảnh xin quyền"; hồ sơ giữ tên/ảnh đã lưu.
+  const load = useCallback(async (ask = false) => {
     setError("");
     try {
-      const { userInfo } = await getUserInfo({ autoRequestPermission: true });
-      const data = await openCitizen({
-        displayName: userInfo?.name || "",
-        avatar: userInfo?.avatar || "",
-        followedOA: Boolean(userInfo?.followedOA),
-        referralCode: pendingReferral(),
-      });
+      let profile = {};
+      if (ask) {
+        const { userInfo } = await getUserInfo({ autoRequestPermission: true });
+        profile = {
+          displayName: userInfo?.name || "",
+          avatar: userInfo?.avatar || "",
+          followedOA: Boolean(userInfo?.followedOA),
+        };
+      }
+      const data = await openCitizen({ ...profile, referralCode: pendingReferral() });
       clearPendingReferral();
       setCitizen(data.citizen);
       return data.citizen;
@@ -112,8 +118,8 @@ const CitizenPage = () => {
         setLoading(false); // lần đầu: chờ người dùng bấm "Cho phép & liên kết"
         return;
       }
-      const c = await load();
-      if (c && !c.phone) askPhone(false);
+      // Không tự hỏi số điện thoại khi mở tab — người dân bấm "Liên kết lại" nếu muốn bổ sung.
+      await load(false);
     })();
   }, [load, askPhone]);
 
@@ -123,7 +129,7 @@ const CitizenPage = () => {
     setBusy(true);
     setLoading(true);
     resetPhoneAsked();
-    const c = await load();
+    const c = await load(true);
     if (c) {
       await askPhone(true);
       markLinked();
@@ -137,7 +143,7 @@ const CitizenPage = () => {
   const relink = async () => {
     setBusy(true);
     resetPhoneAsked();
-    const c = await load();
+    const c = await load(true);
     if (c) await askPhone(true);
     setBusy(false);
     if (c) notify("Đã liên kết lại thông tin Zalo");

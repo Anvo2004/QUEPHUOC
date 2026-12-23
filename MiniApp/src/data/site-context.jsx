@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { setNavigationBarTitle } from "zmp-sdk/apis";
 import API_BASE_URL from "./api-config.js";
+import { setAllowedDomains } from "../utils/open-external.js";
 
 // Toàn bộ thông tin nhận diện xã (tên, tỉnh, bản đồ, nội dung trang Dịch vụ...) nằm ở
 // Backend (collection SiteInfo, sửa trong AdminWeb → "Nội dung MiniApp") — MiniApp KHÔNG
@@ -50,7 +51,12 @@ export const SiteProvider = ({ children }) => {
       .finally(() => setLoaded(true));
   }, []);
 
-  const value = useMemo(() => ({ ...derive(info), loaded }), [info, loaded]);
+  const value = useMemo(() => {
+    // Tên miền ngoài .gov.vn được phép mở (utils/open-external.js) — nạp trước khi các
+    // trang con render lại với dữ liệu mới, để bộ lọc link dùng đúng danh sách.
+    setAllowedDomains(info?.links?.allowedDomains);
+    return { ...derive(info), loaded };
+  }, [info, loaded]);
 
   // Tiêu đề tab/thanh tiêu đề Zalo theo tên app trong SiteInfo (app-config.json chỉ
   // là tên hiện lúc khởi động, theo tên đăng ký trên Zalo Mini App Console).

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Page } from "zmp-ui";
 import { QpHero, QpBody, QpButton, QpIcon, QpPng, QP } from "../components/qp/qp.jsx";
-import { openExternal } from "../utils/open-external.js";
 import { useSite } from "../data/site-context.jsx";
 
 // ============================================================
@@ -13,9 +12,13 @@ import { useSite } from "../data/site-context.jsx";
 //   này: rời trang thì ẩn iframe của widget (CSS `body:not(.cti-show)` bên dưới),
 //   quay lại thì hiện lại — Chative KHÔNG có lệnh shutdown/boot lại an toàn nên
 //   không gỡ hẳn script.
-// - Chative không có API mở khung chat từ code (nút bong bóng nằm trong iframe
-//   của Chative) → nút "Bắt đầu trò chuyện" mở trang chat độc lập của kênh bằng
-//   openWebview. Đường này chạy được cả khi WebView Zalo chặn iframe ngoài.
+// - KHÔNG mở trang chat độc lập của Chative (messenger.svc.chative.io/<kênh>) bằng
+//   openWebview: Zalo từ chối bản phát hành 2026-12 vì "tính năng AI điều hướng ra
+//   liên kết ngoài Mini App" (chính sách 4.1). Nút "Bắt đầu trò chuyện" mở khung chat
+//   NHÚNG ngay trong trang bằng cách gửi chuỗi sự kiện bấm vào ảnh của nút bong bóng
+//   (openChatWidget) — Chative không có lệnh mở qua ChativeApi (đã thử open/show/
+//   toggle... đều không có tác dụng), và .click() lên khối ngoài cũng không ăn vì
+//   trình xử lý nằm ở phần tử con.
 // - Zalo Mini App thật: cần khai báo domain `messenger.svc.chative.io` trong
 //   Zalo Mini App Console (Cấu hình → Domain) thì bong bóng chat mới hiện.
 // - Form Tên/Email/Điện thoại trước khi chat là cấu hình bên Chative, không ở đây.
@@ -23,7 +26,6 @@ import { useSite } from "../data/site-context.jsx";
 //   "Trợ lý Công dân số") — KHÔNG hardcode; chưa cấu hình thì trang báo chưa sẵn sàng.
 // ============================================================
 const chativeScript = (ch) => `https://messenger.svc.chative.io/static/v1.0/channels/${ch}/messenger.js?mode=livechat`;
-const chativePage = (ch) => `https://messenger.svc.chative.io/${ch}`;
 const SCRIPT_ID = "chative-messenger";
 const STYLE_ID = "chative-visibility";
 
@@ -64,13 +66,43 @@ function ensureChativeLoaded(channel) {
   }, 500);
 }
 
+// Mở khung chat của widget đã nhúng. Trả false nếu widget chưa nạp xong (ảnh nút bong bóng
+// chưa có — đo thực tế mất ~7 giây sau khi vào trang; bấm vào khối ngoài khi chưa có ảnh
+// thì widget không phản hồi).
+function openChatWidget() {
+  markWidgetRoot();
+  const target = document.querySelector("[data-cti-root] img");
+  if (!target) return false;
+  const opts = { bubbles: true, cancelable: true, composed: true, view: window };
+  for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"]) {
+    const Ctor = type.startsWith("pointer") && typeof PointerEvent === "function" ? PointerEvent : MouseEvent;
+    target.dispatchEvent(new Ctor(type, opts));
+  }
+  return true;
+}
+
 const AssistantPage = () => {
   const [ready, setReady] = useState(false);
+  const [hint, setHint] = useState("");
+  const [opening, setOpening] = useState(false);
   const { info, loaded } = useSite();
   const cfg = info.assistant || {};
   const channel = (cfg.chativeChannel || "").trim();
   const topics = Array.isArray(cfg.topics) ? cfg.topics : [];
-  const page = channel ? chativePage(channel) : "";
+  // Bấm sớm khi widget chưa nạp xong → chờ tối đa 12 giây rồi tự mở.
+  const startChat = async () => {
+    if (opening) return;
+    setHint("");
+    setOpening(true);
+    const until = Date.now() + 12000;
+    let opened = openChatWidget();
+    while (!opened && Date.now() < until) {
+      await new Promise((r) => setTimeout(r, 300));
+      opened = openChatWidget();
+    }
+    setOpening(false);
+    if (!opened) setHint("Trợ lý chưa sẵn sàng, vui lòng kiểm tra kết nối mạng rồi thử lại.");
+  };
 
   useEffect(() => {
     if (!channel) return undefined;
@@ -106,9 +138,10 @@ const AssistantPage = () => {
           {channel ? (
             <>
               <p className="qp-ai__desc">Trợ lý số trả lời tự động 24/7, có thể chuyển sang cán bộ hỗ trợ khi cần.</p>
-              <QpButton icon="chat" onClick={() => openExternal(page)}>
-                Bắt đầu trò chuyện
+              <QpButton icon="chat" onClick={startChat} disabled={opening}>
+                {opening ? "Đang mở trợ lý…" : "Bắt đầu trò chuyện"}
               </QpButton>
+              {hint && <p className="qp-ai__desc" role="status">{hint}</p>}
             </>
           ) : (
             <p className="qp-ai__desc">{loaded ? "Trợ lý số đang được cấu hình, vui lòng quay lại sau." : "Đang tải…"}</p>
@@ -119,7 +152,7 @@ const AssistantPage = () => {
         <div className="qp-card qp-list">
           <div className="qp-ai__lab">Bạn có thể hỏi về</div>
           {topics.map((topic) => (
-            <button key={topic} type="button" className="qp-row" onClick={() => openExternal(page)}>
+            <button key={topic} type="button" className="qp-row" onClick={startChat}>
               <QpPng name="chat" size={44} radius={13} />
               <span className="qp-row__text">
                 <span className="qp-row__title">{topic}</span>

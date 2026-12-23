@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { scanQRCode } from "zmp-sdk/apis";
 import Icon from "./icon.jsx";
 import API_BASE_URL from "../data/api-config.js";
-import { openExternal } from "../utils/open-external.js";
+import { openExternal, filterAllowedLinks } from "../utils/open-external.js";
 import { useSite } from "../data/site-context.jsx";
 
 // Mã hồ sơ TTHC dạng "H01.99-250101-0001" (xem placeholder ở tra-cuu-ho-so.jsx)
@@ -75,10 +75,10 @@ const HomeSearch = () => {
   const q = query.trim().toLowerCase();
 
   const quickLinkResults = q
-    ? quickLinks.filter((it) => matches(it.label, q)).slice(0, 5)
+    ? filterAllowedLinks(quickLinks).filter((it) => matches(it.label, q)).slice(0, 5)
     : [];
   const serviceResults = q
-    ? services.filter((it) => matches(it.label, q)).slice(0, 5)
+    ? filterAllowedLinks(services).filter((it) => matches(it.label, q)).slice(0, 5)
     : [];
   const noticeResults = q
     ? notices.filter((n) => matches(n.title, q) || matches(n.content, q)).slice(0, 5)

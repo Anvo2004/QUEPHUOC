@@ -6,7 +6,7 @@ import Glyph from "../components/ns/ns-glyph.jsx";
 import { QpHero, QpBody, QpLoading } from "../components/qp/qp.jsx";
 import { css } from "../components/ns/ns-util.js";
 import API_BASE_URL from "../data/api-config.js";
-import { openExternal } from "../utils/open-external.js";
+import { openExternal, isAllowedUrl } from "../utils/open-external.js";
 import logo from "../static/logo-quephuoc.png";
 import { useSite } from "../data/site-context.jsx";
 import { fmtInt, fmtDec } from "../components/ns/ns-util.js";
@@ -99,10 +99,11 @@ const ContactPage = () => {
     openChat({ type: "oa", id: String(oa.id) }).catch(() => {});
   }
 
-  // "Hỏi đáp AI": dùng mục trợ lý trong "Cổng dịch vụ công" (AdminWeb → Icon & liên kết, mục portal)
-  // — hiện trỏ DaNang AI của Tổng đài 1022. Không có link ngoài thì về trang Trợ lý số nội bộ.
+  // "Hỏi đáp AI": dùng mục trợ lý trong "Cổng dịch vụ công" (AdminWeb → Icon & liên kết, mục portal).
+  // Mặc định mở trang Trợ lý số NỘI BỘ (chatbot nhúng ngay trong app). Chỉ mở trang ngoài khi link
+  // thuộc tên miền được phép (.gov.vn / danh sách SiteInfo) — Zalo cấm điều hướng ra trang thứ 3.
   function openAI() {
-    if (aiLink?.href) openExternal(aiLink.href);
+    if (aiLink?.href && isAllowedUrl(aiLink.href)) openExternal(aiLink.href);
     else navigate(aiLink?.path || "/tro-ly-so");
   }
 

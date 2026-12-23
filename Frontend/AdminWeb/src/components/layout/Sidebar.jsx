@@ -40,13 +40,16 @@ function NavItem({ to, icon: Icon, label }) {
   )
 }
 
-export default function Sidebar() {
+// Màn rộng (≥ lg): menu luôn hiện. Màn hẹp (điện thoại/máy tính bảng): menu trượt ra khi bấm
+// nút ☰ ở đầu trang (AppLayout), bấm ra ngoài hoặc chọn mục thì đóng lại.
+export default function Sidebar({ open = false, onClose }) {
   const { user, logout } = useAuth()
   const site = useSiteInfo()
 
   return (
     <aside
-      className="fixed inset-y-0 left-0 z-50 flex w-64 flex-col"
+      onClick={(e) => { if (e.target.closest('a')) onClose?.() }}
+      className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col transition-transform duration-200 lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}
       style={{ background: 'linear-gradient(180deg, #0c1a42 0%, #16348a 35%, #1d4ed8 70%, #0c1a42 100%)' }}
     >
       {/* Decorative circles */}

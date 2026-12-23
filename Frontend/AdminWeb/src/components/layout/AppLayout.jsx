@@ -36,10 +36,10 @@ export default function AppLayout() {
         />
       )}
 
-      <Sidebar />
+      <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       {/* Main content */}
-      <div className="ml-64 flex-1 flex flex-col overflow-hidden min-w-0">
+      <div className="lg:ml-64 flex-1 flex flex-col overflow-hidden min-w-0">
         {/* Gradient header — xanh sáng → cyan */}
         <header className="relative shrink-0 overflow-hidden"
           style={{ background: 'linear-gradient(135deg, #1d4ed8 0%, #2563eb 40%, #0ea5e9 100%)' }}>
@@ -47,9 +47,18 @@ export default function AppLayout() {
           <div className="pointer-events-none absolute bottom-0 right-32 h-32 w-32 rounded-full bg-cyan-400/10" />
           <div className="pointer-events-none absolute -bottom-6 left-1/3 h-20 w-20 rounded-full bg-blue-300/10" />
 
-          <div className="relative px-6 py-4 flex items-center justify-between gap-4">
+          <div className="relative px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+            {/* Nút mở menu trên màn hẹp */}
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="lg:hidden -ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white hover:bg-white/25"
+              aria-label="Mở menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
             {/* Left: greeting + page title */}
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <h1 className="text-white font-bold text-lg leading-tight">
                 {getHourGreeting()}, <span className="text-blue-100">{user?.fullName?.split(' ').pop() ?? 'Admin'}</span>!
               </h1>
@@ -88,7 +97,7 @@ export default function AppLayout() {
         </header>
 
         {/* Scrollable page content */}
-        <main className="flex-1 overflow-y-auto p-6">
+        <main className="flex-1 overflow-y-auto p-3 sm:p-6">
           <Outlet />
         </main>
       </div>

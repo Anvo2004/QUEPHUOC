@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Page } from "zmp-ui";
-import { getUserInfo } from "zmp-sdk/apis";
 import { useSite } from "../data/site-context.jsx";
 import { QpHero, QpBody, QpSegment, QpTile, QpIcon, QpEmpty, QpLoading, QP } from "../components/qp/qp.jsx";
 import {
   fetchProgram,
   fetchTransactions,
   formatDateTime,
+  isLinked,
   openCitizen,
   TYPE_LABELS,
 } from "../data/citizen.js";
@@ -21,6 +21,8 @@ const RULE_ORDER = ["register", "referrer", "survey", "feedback", "event", "exam
 
 const TichDiemPage = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const [needLink, setNeedLink] = useState(false);
 
   const { names: n } = useSite();
   const [tab, setTab] = useState(location.state?.tab || "nhat-ky");
@@ -34,14 +36,16 @@ const TichDiemPage = () => {
       .then((d) => setProgram(d.program))
       .catch(() => {});
 
+    // KHÔNG xin quyền khi vừa mở trang (chính sách Zalo 6.1). Chưa liên kết thì mời sang tab
+    // Công dân — nơi có màn giải thích và nút "Cho phép & liên kết" do người dân chủ động bấm.
+    if (!isLinked()) {
+      setNeedLink(true);
+      setItems([]);
+      return;
+    }
     (async () => {
       try {
-        const { userInfo } = await getUserInfo({ autoRequestPermission: true });
-        const data = await openCitizen({
-          displayName: userInfo?.name || "",
-          avatar: userInfo?.avatar || "",
-          followedOA: Boolean(userInfo?.followedOA),
-        });
+        const data = await openCitizen({});
         setCitizen(data.citizen);
         const tx = await fetchTransactions();
         setItems(tx.items || []);
@@ -99,9 +103,16 @@ const TichDiemPage = () => {
 
         {tab === "nhat-ky" && (
           <>
+            {needLink && (
+              <QpEmpty tile={{ icon: "user", tone: "green" }} title="Bạn chưa liên kết tài khoản Zalo" desc="Liên kết ở tab Công dân để tích điểm và xem nhật ký điểm.">
+                <button type="button" className="qp-btn qp-btn--primary" style={{ marginTop: 12 }} onClick={() => navigate("/cong-dan")}>
+                  Đến tab Công dân
+                </button>
+              </QpEmpty>
+            )}
             {error && <QpEmpty tile={{ icon: "alert", tone: "orange" }} title={error} />}
             {items === null && !error && <QpLoading />}
-            {items && items.length === 0 && !error && (
+            {items && items.length === 0 && !error && !needLink && (
               <QpEmpty tile={{ icon: "inbox", tone: "green" }} title="Chưa có hoạt động nào được ghi nhận." />
             )}
             {items && items.length > 0 && (

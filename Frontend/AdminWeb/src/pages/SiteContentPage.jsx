@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
+import HeroBannerManager from '@/components/site/HeroBannerManager'
 
 // Mọi thông tin hiển thị trong MiniApp (tên xã, liên hệ, nội dung trang Dịch vụ, số liệu dân số...)
 // đều nằm ở đây — MiniApp đọc trực tiếp từ backend nên sửa xong là có hiệu lực ngay, không phải
@@ -35,7 +36,6 @@ const GROUPS = [
       { key: 'longitude', label: 'Kinh độ trung tâm xã', placeholder: 'VD: 107.98' },
       { key: 'boundarySearch', label: 'Chuỗi tìm ranh giới xã trên OpenStreetMap (để trống = "Tên xã, Tỉnh/Thành")' },
       { key: 'logoUrl', label: 'Link logo (để trống = dùng logo có sẵn)', placeholder: 'https://...' },
-      { key: 'heroImages', label: 'Ảnh đầu trang chạy luân phiên — mỗi dòng 1 link ảnh (để trống = dùng ảnh có sẵn trong app)', type: 'lines', placeholder: 'https://.../anh-1.jpg' },
     ],
   },
   {
@@ -111,6 +111,12 @@ const GROUPS = [
     path: 'links',
     fields: [
       { key: 'traCuuHoSo', label: 'Trang tra cứu hồ sơ TTHC (mở khi quét QR mã hồ sơ)', placeholder: 'https://vpcp.dichvucong.gov.vn/p/home/dvc-tra-cuu-ho-so.html' },
+      {
+        key: 'allowedDomains',
+        label: 'Tên miền khác được phép mở — mỗi dòng 1 tên miền. Mặc định MiniApp chỉ mở trang .gov.vn (quy định Zalo). Chỉ thêm trang do cơ quan nhà nước đăng ký (VD báo đài địa phương) hoặc đã được Zalo chấp thuận; thêm sai có thể khiến Zalo từ chối duyệt ứng dụng.',
+        type: 'lines',
+        placeholder: 'baodanang.vn',
+      },
     ],
   },
   {
@@ -269,6 +275,10 @@ export default function SiteContentPage() {
   }
 
   return (
+    <div className="space-y-4 max-w-6xl">
+      {/* Ảnh banner Trang chủ: lưu ngay từng thao tác (không theo nút "Lưu thay đổi"). */}
+      <HeroBannerManager />
+
     <div className="space-y-4 max-w-4xl">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <h1 className="text-xl font-bold flex items-center gap-2">
@@ -280,8 +290,9 @@ export default function SiteContentPage() {
         </Button>
       </div>
       <p className="text-sm text-slate-500">
-        Mọi thông tin hiển thị trong MiniApp được quản lý tại đây. Sau khi lưu, người dân thấy ngay
-        nội dung mới — không cần cập nhật hay gửi duyệt lại ứng dụng.
+        Mọi thông tin hiển thị trong MiniApp được quản lý tại đây. Các mục bên dưới bấm "Lưu thay đổi"
+        để lưu (khung ảnh banner phía trên lưu ngay từng thao tác). Người dân thấy nội dung mới mà không cần
+        cập nhật hay gửi duyệt lại ứng dụng.
       </p>
 
       <Card className="p-4">
@@ -317,6 +328,7 @@ export default function SiteContentPage() {
           </div>
         </Card>
       ))}
+    </div>
     </div>
   )
 }

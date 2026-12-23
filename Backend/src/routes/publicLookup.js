@@ -1,6 +1,6 @@
 const express = require("express");
 const config = require("../config");
-const { isAllowedExternalUrl } = require("../utils/linkPolicy");
+const { isAllowedExternalUrl, getAllowedDomains } = require("../utils/linkPolicy");
 const catDienService = require("../services/catDienService");
 const vanBanService = require("../services/vanBanService");
 const hoSoService = require("../services/hoSoService");
@@ -157,7 +157,8 @@ router.get("/app-links", async (req, res) => {
   if (section) filter.section = section;
   const items = await AppLink.find(filter).sort({ order: 1, label: 1 }).lean();
   // Chốt chặn thứ 2: dù dữ liệu cũ còn liên kết không hợp lệ, MiniApp cũng không nhận được.
-  res.json({ items: items.filter((it) => !it.href || isAllowedExternalUrl(it.href)) });
+  const extra = await getAllowedDomains();
+  res.json({ items: items.filter((it) => !it.href || isAllowedExternalUrl(it.href, extra)) });
 });
 
 // ===== Kỹ năng PCTT (infographic + video) — dữ liệu ở Backend/src/data/pctt-skills.json =====

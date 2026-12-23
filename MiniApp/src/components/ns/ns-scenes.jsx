@@ -13,7 +13,7 @@ import { useSite } from "../../data/site-context.jsx";
 // Đổi ảnh KHÔNG cần build lại: AdminWeb → Nội dung MiniApp → "Ảnh đầu trang chạy luân
 // phiên" (SiteInfo.branding.heroImages). PHOTOS dưới đây chỉ là ảnh mặc định khi backend để trống.
 export const PHOTOS = [photo1, photo3, photo4, photo2, photo5];
-const INTERVAL_MS = 5500;
+const INTERVAL_MS = 5000; // mỗi ảnh 5 giây (AdminWeb → "Ảnh banner Trang chủ" ghi đúng con số này)
 
 function usePhotos() {
   const list = useSite().info.branding?.heroImages;
