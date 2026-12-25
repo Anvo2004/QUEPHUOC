@@ -132,7 +132,7 @@ const LichCupDienPage = () => {
         </div>
 
         {lastSyncedAt && (
-          <div style={{ fontSize: 12, color: "#888", marginBottom: 10 }}>
+          <div style={{ fontSize: 12.5, fontWeight: 500, color: "var(--qp-muted)", marginBottom: 10 }}>
             Cập nhật lần cuối: {formatDateTime(lastSyncedAt)}
             {(Date.now() - new Date(lastSyncedAt).getTime()) / 3600000 > STALE_SYNC_HOURS && (
               <div className="warning-box">

@@ -15,6 +15,9 @@ const KEYS = [
   "branding.latitude",
   "branding.longitude",
   "branding.boundarySearch",
+  "branding.logoWidth",
+  "branding.logoHeight",
+  "branding.logoShape",
 ];
 
 const get = (obj, path) => path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), obj);

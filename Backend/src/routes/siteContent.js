@@ -36,16 +36,20 @@ singletonRoutes("/dan-so", DanSo);
 singletonRoutes("/du-lich", DuLich);
 singletonRoutes("/van-hoa", VanHoa);
 // Đổi tên/địa danh xã → các lời nhắn Zalo, payload 1022... dùng ngay tên mới.
-// Ảnh banner Trang chủ (branding.heroImages) chỉ đổi qua /api/hero-images — giữ nguyên giá
-// trị đang có trong DB, để nút "Lưu thay đổi" của trang Nội dung MiniApp (gửi cả khối
-// branding, có thể là bản cũ đã mở từ trước) không ghi đè danh sách ảnh vừa sửa.
-async function keepHeroImages(body) {
+// Ảnh banner Trang chủ (branding.heroImages) chỉ đổi qua /api/hero-images, logo + kích thước
+// logo (branding.logoUrl/logoWidth/logoHeight/logoShape) chỉ đổi qua /api/site-logo — giữ
+// nguyên giá trị đang có trong DB, để nút "Lưu thay đổi" của trang Nội dung MiniApp (gửi cả
+// khối branding, có thể là bản cũ đã mở từ trước) không ghi đè ảnh/logo vừa sửa.
+const MANAGED_BRANDING_KEYS = ["heroImages", "logoUrl", "logoWidth", "logoHeight", "logoShape"];
+async function keepManagedBranding(body) {
   if (!body.branding || typeof body.branding !== "object") return;
-  const cur = await SiteInfo.findOne().select("branding.heroImages").lean();
-  const list = cur?.branding?.heroImages;
+  const cur = await SiteInfo.findOne().select("branding").lean();
+  const stored = cur?.branding || {};
   body.branding = { ...body.branding };
-  if (Array.isArray(list)) body.branding.heroImages = list;
-  else delete body.branding.heroImages;
+  for (const key of MANAGED_BRANDING_KEYS) {
+    if (stored[key] !== undefined) body.branding[key] = stored[key];
+    else delete body.branding[key];
+  }
 }
 
 singletonRoutes(
@@ -55,7 +59,7 @@ singletonRoutes(
     siteIdentity.invalidate();
     linkPolicy.invalidate(); // links.allowedDomains
   },
-  keepHeroImages
+  keepManagedBranding
 );
 
 module.exports = router;

@@ -10,7 +10,7 @@ import {
   createShortcut,
 } from "zmp-sdk/apis";
 import API_BASE_URL from "../data/api-config.js";
-import logo from "../static/logo-quephuoc.png";
+import SiteLogo from "../components/site-logo.jsx";
 import { useSite } from "../data/site-context.jsx";
 import { QpHero, QpBody, QpButton, QpIcon, QpLoading, QpPng, QpTile, QP } from "../components/qp/qp.jsx";
 import { css } from "../components/ns/ns-util.js";
@@ -268,7 +268,7 @@ const CitizenPage = () => {
         <QpBody className="qp-body--float">
           <div className="qp-card qp-profile">
             <div className="qp-profile__head">
-              <img src={n.logoUrl || logo} alt={`Logo ${n.phrase}`} width="56" height="56" className="qp-profile__logo" />
+              <SiteLogo variant="card" />
               <div>
                 <h2 className="qp-profile__name">Liên kết tài khoản Zalo</h2>
                 <span className="qp-row__sub">{n.appName} cần bạn cho phép:</span>
@@ -448,7 +448,7 @@ const CitizenPage = () => {
         <div className="ns-sheet">
           <div style={css("display:flex;align-items:center;gap:12px")}>
             <QpTile icon="userplus" tone="green" size={44} />
-            <h2 style={css("margin:0;font-size:18px;font-weight:800")}>Nhập mã giới thiệu</h2>
+            <h2 style={css("margin:0;font-size:16px;font-weight:700;line-height:1.3")}>Nhập mã giới thiệu</h2>
           </div>
           <p className="ns-sheet__desc">Nhập mã của người đã mời bạn để cả hai cùng nhận điểm thưởng.</p>
           {citizen.referredBy ? (

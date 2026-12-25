@@ -12,7 +12,7 @@ import API_BASE_URL from "../data/api-config.js";
 import { openExternal, filterAllowedLinks, isAllowedUrl } from "../utils/open-external.js";
 import useNews from "../data/use-news.js";
 import { useSite } from "../data/site-context.jsx";
-import logo from "../static/logo-quephuoc.png";
+import SiteLogo from "../components/site-logo.jsx";
 
 // Số tile hiển thị sẵn; phần còn lại nằm trong khối "Tất cả" xổ ra.
 // Trạng thái "đã quan tâm OA" nhớ trên máy (dùng chung khoá với tab Công dân) để mở lại
@@ -115,18 +115,12 @@ const HomePage = () => {
           <div className="ns-dots" />
           <HeroScene />
           <div style={css("position:relative;display:flex;align-items:center;gap:14px")}>
-            <img
-              src={n.logoUrl || logo}
-              alt={`Logo ${n.phrase}`}
-              width="60"
-              height="60"
-              style={css("flex:0 0 60px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.4),0 10px 22px -6px rgba(5,25,60,.55)")}
-            />
+            <SiteLogo variant="home" />
             <div style={css("display:flex;flex-direction:column;gap:5px")}>
-              <h1 style={css("margin:0;font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:#fff")}>
+              <h1 className="qp-home-title" style={css("margin:0;color:#fff")}>
                 {n.title}
               </h1>
-              <div style={css("display:flex;align-items:center;gap:8px;color:#DCEBFA;font-size:12.5px;font-weight:500")}>
+              <div style={css("display:flex;align-items:center;gap:8px;color:#DCEBFA;font-size:13px;font-weight:500;line-height:1.4")}>
                 <span className="ns-live" />
                 {[n.province, n.badge].filter(Boolean).join(" · ")}
               </div>
@@ -140,7 +134,6 @@ const HomePage = () => {
         <div><b>{fmtInt(pop)}</b><span>Dân số</span></div>
         <div><b>{danSo.soThon != null ? fmtInt(danSo.soThon) : "—"}</b><span>Thôn</span></div>
         <div><b>{fmtDec(area)}</b><span>Diện tích (km²)</span></div>
-        <div><b>{danSo.hoDan != null ? fmtInt(danSo.hoDan) : "—"}</b><span>Hộ dân</span></div>
       </div>
 
       <main className="qp-home-main">

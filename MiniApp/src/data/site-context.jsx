@@ -32,6 +32,9 @@ function derive(info) {
       badge: b.badge || "",
       mapUrl: b.mapUrl || "",
       logoUrl: b.logoUrl || "",
+      logoWidth: b.logoWidth,
+      logoHeight: b.logoHeight,
+      logoShape: b.logoShape || "",
     },
   };
 }

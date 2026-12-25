@@ -200,7 +200,7 @@ const MyReportsPage = () => {
       <article key={item.id} className="qp-card qp-report">
         <button type="button" className="qp-report__head" onClick={onToggle} aria-expanded={isOpen}>
           <div className="qp-report__top">
-            <span className="qp-report__code">{item.code ? `#${item.code}` : "Chờ mã 1022"}</span>
+            <span className={item.code ? "qp-report__code qp-code" : "qp-report__code"}>{item.code ? `#${item.code}` : "Chờ mã 1022"}</span>
             <span className={`qp-pill ${item.status === "answered" ? "" : item.status === "processing" ? "qp-pill--orange" : ""}`}>
               <i className="qp-pill__dot" />
               {item.statusLabel}

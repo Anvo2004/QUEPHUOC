@@ -7,33 +7,9 @@ import { QpHero, QpBody, QpLoading } from "../components/qp/qp.jsx";
 import { css } from "../components/ns/ns-util.js";
 import API_BASE_URL from "../data/api-config.js";
 import { openExternal, isAllowedUrl } from "../utils/open-external.js";
-import logo from "../static/logo-quephuoc.png";
+import SiteLogo from "../components/site-logo.jsx";
 import { useSite } from "../data/site-context.jsx";
 import { fmtInt, fmtDec } from "../components/ns/ns-util.js";
-
-// Suy ra trạng thái "đang làm việc" từ chuỗi workHours dạng
-// "Thứ 2 - Thứ 6 · 07:30-11:30, 13:30-17:00". Trả về null nếu không tách
-// được khung giờ — khi đó KHÔNG hiển thị badge, tránh báo sai giờ làm việc
-// cho người dân (an toàn hơn là đoán bừa).
-function getOpenStatus(workHours) {
-  if (!workHours) return null;
-  const ranges = [...workHours.matchAll(/(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})/g)];
-  if (!ranges.length) return null;
-
-  const day = new Date().getDay(); // 0 = CN
-  if (day === 0 || day === 6) return { open: false };
-
-  const now = new Date();
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
-  for (const [, h1, m1, h2, m2] of ranges) {
-    const start = Number(h1) * 60 + Number(m1);
-    const end = Number(h2) * 60 + Number(m2);
-    if (nowMinutes >= start && nowMinutes <= end) {
-      return { open: true, closeLabel: `${h2.padStart(2, "0")}:${m2}` };
-    }
-  }
-  return { open: false };
-}
 
 const Svg = ({ size = 24, children, style }) => (
   <svg className="ns-sv" viewBox="0 0 24 24" width={size} height={size} style={style} aria-hidden="true">
@@ -67,7 +43,6 @@ const ContactPage = () => {
 
   const c = info?.contact || {};
   const oa = info?.zaloOA || {};
-  const openStatus = getOpenStatus(c.workHours);
   const phone = c.hotline || c.phone;
   const tel = (phone || "").replace(/[^\d+]/g, "");
   // Bản đồ số Đà Nẵng (bando.danang.gov.vn — .gov.vn nên không bị Zalo từ chối
@@ -132,21 +107,9 @@ const ContactPage = () => {
         <div className="ns-scr">
           <div className="ns-card ns-rs" style={css("position:relative;z-index:2;margin:14px 16px 0;padding:18px 18px 18px")}>
             <div style={css("display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid #EEF3E6")}>
-              <img
-                src={n.logoUrl || logo}
-                alt={`Logo ${n.phrase}`}
-                width="56"
-                height="56"
-                style={css("flex:0 0 56px;border-radius:50%;box-shadow:0 8px 18px -6px rgba(40,70,10,.45)")}
-              />
+              <SiteLogo variant="card" />
               <div>
-                <h2 style={css("margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em")}>{c.officeName || n.office}</h2>
-                {openStatus && (
-                  <div style={css(`display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;font-weight:600;color:${openStatus.open ? "#18633F" : "#7F4E00"}`)}>
-                    <span className="ns-live" style={openStatus.open ? undefined : css("background:#F6B93B")} />
-                    {openStatus.open ? `Đang làm việc · đến ${openStatus.closeLabel}` : "Ngoài giờ làm việc"}
-                  </div>
-                )}
+                <h2 style={css("margin:0;font-size:16px;font-weight:700;line-height:1.3")}>{c.officeName || n.office}</h2>
               </div>
             </div>
 
@@ -187,16 +150,6 @@ const ContactPage = () => {
               )}
             </button>
 
-            <div className="ns-cr ns-tn-gold">
-              <Glyph name="schedule" sm />
-              <span style={css("flex:1")}>
-                <span className="ns-lab">Giờ làm việc</span><br />
-                <span className="ns-val" style={c.workHours ? css("white-space:pre-line") : css("color:#5B6B4C")}>
-                  {c.workHours || "Đang cập nhật"}
-                </span>
-              </span>
-            </div>
-
             {phone && (
               <div style={css("padding-top:8px")}>
                 <a className="ns-call" href={`tel:${tel}`}>
@@ -222,7 +175,7 @@ const ContactPage = () => {
                   <Glyph name="call" sm />
                   <span style={css("flex:1")}>
                     <span className="ns-lab">Điện thoại trực ban</span><br />
-                    <span className="ns-val" style={css("font-family:'Be Vietnam Pro',sans-serif;font-size:16px;font-weight:700")}>
+                    <span className="ns-val" style={css("font-size:16px;font-weight:700;font-variant-numeric:tabular-nums")}>
                       {c.policeStation.phone}
                     </span>
                   </span>
@@ -242,7 +195,7 @@ const ContactPage = () => {
             <span className="ns-ic ns-xs ns-tn-teal">
               <Svg size={18}><path className="ns-t" d="M4 13a8 8 0 0 1 16 0v3.5a1.5 1.5 0 0 1-1.5 1.5H17v-5h3M4 13h3v5H5.5A1.5 1.5 0 0 1 4 16.5z" /></Svg>
             </span>
-            <h2 style={css("margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em")}>Kênh hỗ trợ nhanh</h2>
+            <h2 style={css("margin:0;font-size:16px;font-weight:700;line-height:1.3")}>Kênh hỗ trợ nhanh</h2>
           </div>
           <div className="ns-st" style={css("display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 16px")}>
             <button type="button" className="ns-svc ns-rs ns-tn-blue" onClick={openZaloOA}>
@@ -265,15 +218,15 @@ const ContactPage = () => {
                 <path d="M20 100 C80 40 140 120 200 60 S300 30 340 50" fill="none" stroke="#8CC63F" strokeWidth="1.5" strokeDasharray="2 8" strokeLinecap="round" />
                 <path d="M0 70 C60 20 130 100 190 40 S300 10 340 30" fill="none" stroke="#F6B93B" strokeWidth="1.2" strokeOpacity=".6" />
               </svg>
-              <div style={css("position:relative;font-size:13px;font-weight:600;color:#DCEBFA")}>{[n.title, n.province].filter(Boolean).join(" · ")}</div>
-              <div style={css("position:relative;margin-top:4px;font-family:'Be Vietnam Pro',sans-serif;font-size:30px;font-weight:700;letter-spacing:-.02em")}>
+              <div style={css("position:relative;font-size:13px;font-weight:500;line-height:1.4;color:#DCEBFA")}>{[n.title, n.province].filter(Boolean).join(" · ")}</div>
+              <div style={css("position:relative;margin-top:4px;font-size:28px;font-weight:800;line-height:1.2;letter-spacing:-0.5px;font-variant-numeric:tabular-nums")}>
                 {danSo.tongDanSo != null ? fmtInt(danSo.tongDanSo) : "—"}
               </div>
-              <div style={css("position:relative;font-size:12.5px;font-weight:500;color:#DCEBFA")}>
+              <div style={css("position:relative;font-size:13px;font-weight:500;line-height:1.4;color:#DCEBFA")}>
                 dân số (người){danSo.dienTichKm2 != null ? ` · ${fmtDec(danSo.dienTichKm2)} km²` : ""}
               </div>
               <div style={css("position:relative;margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px")}>
-                <span style={css("font-size:13px;font-weight:600;line-height:1.35;flex:1")}>Xem vị trí trên Bản đồ số</span>
+                <span style={css("font-size:14px;font-weight:500;line-height:1.4;flex:1")}>Xem vị trí trên Bản đồ số</span>
                 <button type="button" className="ns-chip" style={css("color:#2C4E0A")} onClick={() => mapsHref && openExternal(mapsHref)} disabled={!mapsHref}>
                   <Svg size={16}><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0c0 5.4 6.5 11 6.5 11z" /><circle cx="12" cy="10" r="2.3" /></Svg>
                   Chỉ đường

@@ -24,8 +24,7 @@ $header-clearance: calc(var(--zaui-safe-area-inset-top, 0px) + 44px);
 
 body {
   margin: 0;
-  font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, Arial, sans-serif;
+  font-family: var(--qp-font);
   background: #eef4fa;
   color: #0b2540;
 }
@@ -174,7 +173,7 @@ body {
   color: #0c1330;
 }
 .sec-link {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: $accent;
 }
@@ -232,7 +231,7 @@ body {
   }
 
   &__label {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 500;
     letter-spacing: -0.1px;
   }
@@ -395,7 +394,7 @@ body {
 
   &__subtitle {
     margin: 5px 0 0;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 500;
     opacity: 0.75;
   }
@@ -648,7 +647,7 @@ body {
   }
 
   &__label {
-    font-size: 9.5px;
+    font-size: 12px;
     font-weight: 600;
     color: #8a90a8;
 
@@ -688,7 +687,7 @@ body {
 
   &__label {
     width: 100%;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
     text-align: center;
     color: #404863;
@@ -723,7 +722,7 @@ body {
   }
 
   &__tags {
-    font-size: 11px;
+    font-size: 12px;
     opacity: 0.85;
   }
 
@@ -809,7 +808,7 @@ body {
   }
 
   &__placeholder-tag {
-    font: 500 9px ui-monospace, Menlo, monospace;
+    font: 500 12px var(--qp-font);
     color: #6b7392;
     background: rgba(255, 255, 255, 0.78);
     border-radius: 6px;
@@ -820,7 +819,7 @@ body {
     position: absolute;
     right: 8px;
     bottom: 8px;
-    font-size: 9.5px;
+    font-size: 12px;
     font-weight: 700;
     color: #fff;
     border-radius: 7px;
@@ -842,7 +841,7 @@ body {
     display: flex;
     align-items: center;
     gap: 4px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 500;
     color: #8a90a8;
   }
@@ -887,7 +886,7 @@ body {
   &__tag {
     background: #e8f0fe;
     color: $blue;
-    font-size: 11px;
+    font-size: 12px;
     padding: 2px 8px;
     border-radius: 999px;
   }
@@ -969,7 +968,7 @@ body {
   }
 
   &__desc {
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 500;
     opacity: 0.7;
     margin-top: 2px;
@@ -984,7 +983,7 @@ body {
     border-radius: 999px;
     padding: 7px 13px;
     font-weight: 700;
-    font-size: 11.5px;
+    font-size: 12px;
     flex-shrink: 0;
   }
 }
@@ -1021,7 +1020,7 @@ body {
   }
 
   &__content {
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 500;
     color: #8a90a8;
     margin-top: 3px;
@@ -1095,7 +1094,7 @@ body {
 
   &__desc {
     margin: 5px 0 0;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 500;
     opacity: 0.75;
   }
@@ -1131,7 +1130,7 @@ body {
   }
 
   &__badge-label {
-    font-size: 9.5px;
+    font-size: 12px;
     font-weight: 600;
     color: rgba(255, 255, 255, 0.7);
   }
@@ -1174,14 +1173,14 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
     color: #fff;
     background: $gradient-brand;
   }
 
   &__step-t {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 500;
     color: #404863;
     line-height: 1.35;
@@ -1200,7 +1199,7 @@ body {
     background: #fff;
     border-radius: 999px;
     padding: 9px 6px;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
     color: #6b7392;
@@ -1247,7 +1246,7 @@ body {
     display: flex;
     align-items: center;
     gap: 4px;
-    font-size: 9.5px;
+    font-size: 12px;
     font-weight: 700;
     border-radius: 999px;
     padding: 3px 8px;
@@ -1306,7 +1305,7 @@ body {
   }
 
   &__desc {
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 500;
     color: #8a90a8;
     margin-top: 3px;
@@ -1315,7 +1314,7 @@ body {
 
   &__badge {
     font-style: normal;
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 700;
     color: #b26a00;
     background: #fff3db;
@@ -1397,7 +1396,6 @@ body {
 
     &--typing {
       color: #999;
-      font-style: italic;
     }
   }
 
@@ -1432,7 +1430,7 @@ body {
 
   &__disclaimer {
     text-align: center;
-    font-size: 11px;
+    font-size: 12px;
     color: #999;
     padding-bottom: 12px;
   }
@@ -1517,7 +1515,7 @@ body {
   &__field {
     background: #e8f0fe;
     color: $blue;
-    font-size: 11px;
+    font-size: 12px;
     padding: 3px 8px;
     border-radius: 999px;
   }
@@ -1525,7 +1523,7 @@ body {
   &__status {
     background: #fff3e0;
     color: #e37400;
-    font-size: 11px;
+    font-size: 12px;
     padding: 3px 8px;
     border-radius: 999px;
   }
@@ -1611,7 +1609,7 @@ body {
 
   &__desc {
     margin: 5px 0 0;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 500;
     opacity: 0.75;
   }
@@ -1662,7 +1660,7 @@ body {
     align-items: center;
     gap: 5px;
     margin-top: 4px;
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 700;
     color: #00916f;
 
@@ -1700,7 +1698,7 @@ body {
   }
 
   &__key {
-    font-size: 9.5px;
+    font-size: 12px;
     font-weight: 700;
     color: #a0a6bc;
     text-transform: uppercase;
@@ -1848,7 +1846,7 @@ body {
    chỉ thêm biến thể mô tả thay cho badge */
 .service-list__desc {
   margin: 0;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 500;
   color: #8a90a8;
   line-height: 1.4;
@@ -1880,7 +1878,7 @@ body {
   }
 
   &__ph {
-    font: 500 10px ui-monospace, Menlo, monospace;
+    font: 500 12px var(--qp-font);
     color: #6b7392;
     background: rgba(255, 255, 255, 0.78);
     border-radius: 8px;
@@ -1892,7 +1890,7 @@ body {
     align-items: center;
     gap: 10px;
     padding: 13px 14px;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 600;
     color: #404863;
   }
@@ -1908,7 +1906,7 @@ body {
   border: none;
   background: #eef2ff;
   color: $accent;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   border-radius: 999px;
   padding: 6px 11px;
@@ -2026,7 +2024,7 @@ body {
 }
 
 .report-form__location-gps {
-  font-size: 11px;
+  font-size: 12px;
   color: #888;
 }
 
@@ -2035,7 +2033,7 @@ body {
   border: none;
   background: none;
   padding: 0;
-  font-size: 11px;
+  font-size: 12px;
   color: #888;
   text-decoration: underline;
 }
@@ -2075,7 +2073,7 @@ body {
     border: none;
     background: rgba(0, 0, 0, 0.6);
     color: #fff;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1;
   }
 }
@@ -2188,7 +2186,7 @@ body {
     background: #e8f0fe;
     padding: 3px 10px;
     border-radius: 999px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
 }
 
@@ -2355,14 +2353,14 @@ body {
 }
 
 .my-reports__code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--qp-font-code);
   font-size: 12.5px;
   font-weight: 700;
   color: $blue;
 }
 
 .my-reports__badge {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 3px 10px;
   border-radius: 999px;
@@ -2396,7 +2394,7 @@ body {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: #667085;
 }
 
@@ -2407,7 +2405,7 @@ body {
 
 .my-reports__chevron {
   margin-left: auto;
-  font-size: 9px;
+  font-size: 12px;
   color: #98a2b3;
 }
 
@@ -2468,14 +2466,14 @@ body {
 }
 
 .my-reports__step-time {
-  font-size: 11.5px;
+  font-size: 12px;
   color: #667085;
   margin-top: 2px;
 }
 
 .my-reports__block-title {
-  font-size: 11.5px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   color: #667085;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -2484,7 +2482,7 @@ body {
 
 .my-reports__block-text {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   color: #344054;
   line-height: 1.6;
   white-space: pre-wrap;
@@ -2509,7 +2507,7 @@ body {
   padding: 12px 14px;
 
   &-title {
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 700;
     color: #027a48;
     margin-bottom: 6px;
@@ -2517,7 +2515,7 @@ body {
 
   &-text {
     margin: 0;
-    font-size: 13.5px;
+    font-size: 14px;
     color: #054f31;
     line-height: 1.6;
     white-space: pre-wrap;
@@ -2525,7 +2523,7 @@ body {
 
   &-time {
     margin-top: 8px;
-    font-size: 11.5px;
+    font-size: 12px;
     color: #067647;
   }
 }
@@ -2702,7 +2700,7 @@ body {
 .hoso-card__badge {
   flex-shrink: 0;
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 4px 10px;
   border-radius: 6px;
@@ -2791,7 +2789,7 @@ body {
 .vanban-card__tag {
   background: #e8f0fe;
   color: $blue;
-  font-size: 11px;
+  font-size: 12px;
   padding: 3px 8px;
   border-radius: 999px;
 }
@@ -2862,7 +2860,7 @@ body {
 .tthc-card__tag {
   background: #e8f0fe;
   color: $blue;
-  font-size: 11px;
+  font-size: 12px;
   padding: 3px 8px;
   border-radius: 999px;
 }
@@ -3012,7 +3010,7 @@ body {
 }
 
 .trocap-search__label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1px;
   color: #64748b;
@@ -3092,14 +3090,14 @@ body {
   color: #0f172a;
 
   small {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     color: #94a3b8;
   }
 }
 
 .trocap-stats__label {
-  font-size: 10.5px;
+  font-size: 12px;
   color: #94a3b8;
   font-weight: 500;
 }
@@ -3139,7 +3137,7 @@ body {
 }
 
 .trocap-chips__count {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 999px;
@@ -3246,7 +3244,7 @@ body {
 }
 
 .trocap-result-card__status {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 999px;
@@ -3276,7 +3274,7 @@ body {
 }
 
 .trocap-result-card__date-wd {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   opacity: 0.85;
   margin-top: 2px;
@@ -3303,7 +3301,7 @@ body {
 }
 
 .trocap-result-card__money-label {
-  font-size: 10.5px;
+  font-size: 12px;
   color: #94a3b8;
 }
 
@@ -3318,7 +3316,7 @@ body {
 }
 
 .trocap-result-card__method {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   padding: 7px 11px;
   border-radius: 11px;
@@ -3534,7 +3532,7 @@ body {
 }
 
 .lookup-hero__stat-label {
-  font-size: 11px;
+  font-size: 12px;
   opacity: 0.85;
   margin-top: 2px;
 }
@@ -3671,7 +3669,7 @@ body {
   }
 
   &__desc {
-    font-size: 11.5px;
+    font-size: 12px;
     color: #666;
     line-height: 1.4;
     display: -webkit-box;
@@ -3725,7 +3723,7 @@ body {
   }
 
   &__subtitle {
-    font-size: 11.5px;
+    font-size: 12px;
     color: #666;
     margin-top: 2px;
   }
@@ -3824,14 +3822,14 @@ body {
   &__tag {
     background: #fff3e0;
     color: #e65100;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     padding: 2px 8px;
     border-radius: 4px;
   }
 
   &__date {
-    font-size: 11.5px;
+    font-size: 12px;
     color: #888;
   }
 
@@ -3851,7 +3849,7 @@ body {
   }
 
   &__source {
-    font-size: 11px;
+    font-size: 12px;
     color: #888;
   }
 }
@@ -3930,7 +3928,7 @@ body {
   }
 
   &__subtitle {
-    font-size: 10.5px;
+    font-size: 12px;
     color: #666;
     line-height: 1.3;
   }

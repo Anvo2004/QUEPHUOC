@@ -80,7 +80,7 @@ const ServicesPage = () => {
           <div className="qp-card qp-pad qp-rule">
             <div className="qp-rule__head">
               <QpTile icon="info" tone="amber" size={36} radius={12} />
-              <h2 className="qp-rule__title" style={{ fontSize: 16 }}>{steps.length} bước nộp hồ sơ trực tuyến</h2>
+              <h2 className="qp-rule__title">{steps.length} bước nộp hồ sơ trực tuyến</h2>
             </div>
             <ol className="qp-vsteps">
               {steps.map((step, i) => (

@@ -9,6 +9,8 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
 import HeroBannerManager from '@/components/site/HeroBannerManager'
+import LogoManager from '@/components/site/LogoManager'
+import { isAllowedExternalUrl } from '@/lib/linkPolicy'
 
 // Mọi thông tin hiển thị trong MiniApp (tên xã, liên hệ, nội dung trang Dịch vụ, số liệu dân số...)
 // đều nằm ở đây — MiniApp đọc trực tiếp từ backend nên sửa xong là có hiệu lực ngay, không phải
@@ -17,6 +19,8 @@ import HeroBannerManager from '@/components/site/HeroBannerManager'
 // các cột cách nhau bằng "|", theo thứ tự `cols`).
 // doc: tài liệu lưu (site = /api/site-info, duLich = /api/du-lich, vanHoa = /api/van-hoa);
 // path rỗng = trường nằm ngay gốc tài liệu.
+// link: true = ô nhập liên kết MiniApp sẽ mở — cảnh báo ngay nếu tên miền không được phép
+// (Zalo chỉ cho mở .gov.vn + "Tên miền khác được phép mở"); note = dòng hướng dẫn dưới ô.
 const GROUPS = [
   {
     title: 'Thương hiệu & tên xã',
@@ -31,11 +35,16 @@ const GROUPS = [
       { key: 'province', label: 'Tỉnh/Thành phố', placeholder: 'VD: Thành phố ...' },
       { key: 'provinceShort', label: 'Tên ngắn của tỉnh/thành' },
       { key: 'badge', label: 'Nhãn dưới tên xã', placeholder: 'Chính quyền số' },
-      { key: 'mapUrl', label: 'Link bản đồ số của xã', placeholder: 'https://...' },
+      {
+        key: 'mapUrl',
+        label: 'Link nút "Chỉ đường" (tab Liên hệ) — bản đồ số của xã',
+        placeholder: 'https://...',
+        link: true,
+        note: 'Người dân bấm "Chỉ đường" ở tab Liên hệ sẽ mở link này. Nên dùng trang bản đồ .gov.vn có vị trí trụ sở UBND xã (trên trang đó có nút chỉ đường sang Google Maps). Link Google Maps trực tiếp không thuộc .gov.vn nên MiniApp không mở được.',
+      },
       { key: 'latitude', label: 'Vĩ độ trung tâm xã (bản đồ trang đăng nhập AdminWeb)', placeholder: 'VD: 15.64' },
       { key: 'longitude', label: 'Kinh độ trung tâm xã', placeholder: 'VD: 107.98' },
       { key: 'boundarySearch', label: 'Chuỗi tìm ranh giới xã trên OpenStreetMap (để trống = "Tên xã, Tỉnh/Thành")' },
-      { key: 'logoUrl', label: 'Link logo (để trống = dùng logo có sẵn)', placeholder: 'https://...' },
     ],
   },
   {
@@ -50,7 +59,6 @@ const GROUPS = [
       { key: 'hotline2', label: 'Hotline phụ' },
       { key: 'email', label: 'Email' },
       { key: 'website', label: 'Website (không có https://)', placeholder: 'VD: tenxa.danang.gov.vn' },
-      { key: 'workHours', label: 'Giờ làm việc', type: 'area', placeholder: 'Thứ 2 - Thứ 6 · 07:30-11:30, 13:30-17:00' },
     ],
   },
   {
@@ -110,7 +118,7 @@ const GROUPS = [
     doc: 'site',
     path: 'links',
     fields: [
-      { key: 'traCuuHoSo', label: 'Trang tra cứu hồ sơ TTHC (mở khi quét QR mã hồ sơ)', placeholder: 'https://vpcp.dichvucong.gov.vn/p/home/dvc-tra-cuu-ho-so.html' },
+      { key: 'traCuuHoSo', label: 'Trang tra cứu hồ sơ TTHC (mở khi quét QR mã hồ sơ)', placeholder: 'https://vpcp.dichvucong.gov.vn/p/home/dvc-tra-cuu-ho-so.html', link: true },
       {
         key: 'allowedDomains',
         label: 'Tên miền khác được phép mở — mỗi dòng 1 tên miền. Mặc định MiniApp chỉ mở trang .gov.vn (quy định Zalo). Chỉ thêm trang do cơ quan nhà nước đăng ký (VD báo đài địa phương) hoặc đã được Zalo chấp thuận; thêm sai có thể khiến Zalo từ chối duyệt ứng dụng.',
@@ -199,13 +207,21 @@ function fromText(type, t, cols = []) {
   return t
 }
 
-function Field({ field, value, onChange }) {
+function Field({ field, value, onChange, allowedDomains }) {
   const common = { value, onChange: (e) => onChange(e.target.value), placeholder: field.placeholder }
   const multi = ['area', 'lines', 'stats', 'records'].includes(field.type)
+  const blocked = field.link && String(value || '').trim() && !isAllowedExternalUrl(value, allowedDomains)
   return (
-    <div className={`space-y-1 ${multi ? 'md:col-span-2' : ''}`}>
+    <div className={`space-y-1 ${multi || field.note ? 'md:col-span-2' : ''}`}>
       <Label className="text-xs">{field.label}</Label>
       {multi ? <Textarea rows={field.type === 'area' ? 2 : field.type === 'records' ? 5 : 4} {...common} /> : <Input {...common} />}
+      {blocked && (
+        <p className="text-xs text-red-600">
+          Liên kết này không thuộc tên miền .gov.vn hoặc tên miền ở ô "Tên miền khác được phép mở" — MiniApp sẽ
+          không mở được (quy định kiểm duyệt của Zalo).
+        </p>
+      )}
+      {field.note && <p className="text-xs text-slate-500">{field.note}</p>}
     </div>
   )
 }
@@ -270,6 +286,10 @@ export default function SiteContentPage() {
     onError: (e) => toast.error(e.response?.data?.error || 'Lỗi lưu dữ liệu'),
   })
 
+  // Tên miền được phép mở (tính cả nội dung đang gõ ở ô "Tên miền khác được phép mở").
+  const domainsDraft = drafts['site:links.allowedDomains']
+  const allowedDomains = domainsDraft !== undefined ? domainsDraft : getIn(docs.site || {}, 'links.allowedDomains') || []
+
   if (!docs.site || !danSo) {
     return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>
   }
@@ -278,6 +298,8 @@ export default function SiteContentPage() {
     <div className="space-y-4 max-w-6xl">
       {/* Ảnh banner Trang chủ: lưu ngay từng thao tác (không theo nút "Lưu thay đổi"). */}
       <HeroBannerManager />
+      {/* Logo MiniApp: có nút "Lưu và áp dụng" riêng (không theo nút "Lưu thay đổi"). */}
+      <LogoManager />
 
     <div className="space-y-4 max-w-4xl">
       <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -322,6 +344,7 @@ export default function SiteContentPage() {
                   field={f}
                   value={dk in drafts ? drafts[dk] : toText(f.type, getIn(docs[g.doc] || {}, fullPath(g, f)), f.cols)}
                   onChange={(t) => setDrafts((d) => ({ ...d, [dk]: t }))}
+                  allowedDomains={allowedDomains}
                 />
               )
             })}

@@ -29,6 +29,7 @@ export function deriveSite(info) {
     title: cap(phrase), // "Xã ..."
     office: str(c.officeName) || (phrase ? `UBND ${phrase}` : ''),
     province,
+    badge: str(b.badge),
     logoUrl: str(b.logoUrl),
     geo: lat !== null && lng !== null ? { lat, lng } : null,
     boundarySearch: str(b.boundarySearch) || [cap(phrase), province].filter(Boolean).join(', '),

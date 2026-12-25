@@ -103,6 +103,10 @@ const SITE_INFO = {
     // TODO: kiểm tra Bản đồ số Đà Nẵng lọc đúng địa giới xã Quế Phước (trang có phản hồi, chưa xác nhận nội dung).
     mapUrl: "https://bando.danang.gov.vn/?ward=Qu%E1%BA%BF%20Ph%C6%B0%E1%BB%9Bc",
     logoUrl: "", // để trống = dùng logo đóng gói sẵn trong MiniApp
+    // Kích thước logo ở đầu Trang chủ (px) + kiểu khung — đổi ở AdminWeb → khung "Logo MiniApp".
+    logoWidth: 60,
+    logoHeight: 60,
+    logoShape: "round",
     // Trung tâm xã — điểm đại diện ranh giới hành chính "Xã Quế Phước" trên
     // OpenStreetMap (relation 19337513, Nominatim 2026-12-13). Dùng cho quả địa cầu
     // + bản đồ ranh giới ở trang đăng nhập AdminWeb.

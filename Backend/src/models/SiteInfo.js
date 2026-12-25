@@ -16,6 +16,8 @@ const siteInfoSchema = new mongoose.Schema({
   // Liên kết dùng trong MiniApp: { traCuuHoSo } — trang tra cứu hồ sơ TTHC khi quét QR mã hồ sơ
   links: { type: mongoose.Schema.Types.Mixed, default: {} },
   // branding.heroImages: [url] — ảnh đầu trang chạy luân phiên (trống = ảnh có sẵn trong app)
+  // branding.logoWidth/logoHeight (px, đầu Trang chủ), branding.logoShape ("round"|"free") —
+  // kích thước + kiểu khung logo, đổi qua /api/site-logo (routes/siteLogo.js)
   updatedAt: { type: Date, default: Date.now },
 });
 

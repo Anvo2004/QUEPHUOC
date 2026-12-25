@@ -135,7 +135,7 @@ const HomeSearch = () => {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => setFocused(true)}
-          placeholder="Tìm dịch vụ, thủ tục, thông báo…"
+          placeholder="Tìm dịch vụ, thủ tục…"
         />
       </label>
       <button type="button" className="ns-qrb" aria-label="Quét mã QR" onClick={handleScanQR}>

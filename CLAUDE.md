@@ -86,11 +86,31 @@ Thêm module mới thì copy đúng 5 điểm chạm này.
     chỉ khi người dùng bấm nút liên quan, và hiện màn giải thích trước —
     dùng `usePermissionExplainer()` (`MiniApp/src/components/permission-explainer.jsx`).
     `getUserInfo({})` (không `autoRequestPermission`) chỉ lấy mã định danh, không hiện hộp xin quyền.
+- **Font chữ MiniApp:** chỉ Be Vietnam Pro 400–800, tự host WOFF2 (latin +
+  latin-ext + vietnamese) ở `MiniApp/src/static/fonts/` + `src/css/fonts.css`;
+  không gọi Google Fonts, không dùng 900/100–300, không thêm font thứ ba. Space
+  Grotesk (class `.qp-code`) chỉ cho mã ngắn không dấu. Thang chữ theo vai trò:
+  tên xã 26/800, tiêu đề trang 22/800, con số lớn 20–28/800 (`tabular-nums`),
+  tiêu đề mục 16/700, tiêu đề thẻ 14.5–15/700, nút 14–14.5/700, nhãn/tab/huy
+  hiệu 12–13/600, dòng phụ 13/500, nhãn icon tiện ích 12.5/500, nội dung
+  14/400 dòng 1.5; tối thiểu 12px; giãn chữ âm ≤ -0.5px, chữ in hoa +0.04em.
+  Ngoại lệ có chủ ý — form Phản ánh theo bản thiết kế riêng (`report-form.css`):
+  chữ trong ô nhập 14/600, nội dung dài dòng 1.6, nút vị trí 12.5/700, dòng GPS
+  và link "Xoá địa điểm" 11/400 (link gạch chân), hộp lỗi 12/600.
+  Chữ trên ảnh phải có lớp phủ tối (`.qp-photo__shade`, nền kính tối cho ô số
+  liệu) — đạt WCAG AA. Chữ dài quá khung thì rút gọn câu chữ, không thu nhỏ chữ.
 - Ảnh banner Trang chủ (`SiteInfo.branding.heroImages`) chỉ đổi qua
   `/api/hero-images` (`Backend/src/routes/heroImages.js`, khung quản lý ở
   `Frontend/AdminWeb/src/components/site/HeroBannerManager.jsx`). `PUT /api/site-info`
   giữ nguyên danh sách này. Ảnh tải lên nằm ở `Backend/public/images/banner/`
   (ngoài git), bộ mặc định ở `Backend/public/brand/hero/`.
+- Logo MiniApp (`branding.logoUrl/logoWidth/logoHeight/logoShape`) cũng vậy: chỉ
+  đổi qua `/api/site-logo` (`Backend/src/routes/siteLogo.js`, khung quản lý
+  `Frontend/AdminWeb/src/components/site/LogoManager.jsx`), `PUT /api/site-info`
+  giữ nguyên (`MANAGED_BRANDING_KEYS` trong `routes/siteContent.js`). MiniApp vẽ
+  logo qua `MiniApp/src/components/site-logo.jsx`; ảnh tải lên ở
+  `Backend/public/images/logo/` (ngoài git), logo mặc định
+  `Backend/public/brand/logo-quephuoc.png` (+ bản đóng gói `MiniApp/src/static/`).
 - **`Frontend/AdminWeb/.env` (`VITE_API_URL`) được Vite build vào bundle tĩnh
   lúc `npm run build`, không đọc lại lúc chạy.** Trên VPS, file này PHẢI là
   domain API thật (`https://quephuocapi.dxvtech.vn` — Backend PM2 `quephuoc-backend`, cổng 4003

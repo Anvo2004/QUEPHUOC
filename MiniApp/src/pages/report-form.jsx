@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Page } from "zmp-ui";
 import { getUserInfo, getUserID, chooseImage, getLocation, getAccessToken, authorize } from "zmp-sdk/apis";
@@ -149,6 +149,83 @@ const CATEGORY_ICONS = [
 ];
 const ICON_OTHER = <><circle cx="12" cy="12" r="9" /><path d="M8 12h.01M12 12h.01M16 12h.01" /></>;
 const categoryIcon = (name = "") => (CATEGORY_ICONS.find(([re]) => re.test(name)) || [null, ICON_OTHER])[1];
+
+// Ô chọn lĩnh vực dạng listbox: bấm để xổ danh sách ngay bên dưới (đẩy nội dung xuống,
+// không nổi đè — tránh bị cắt trong khung cuộn của WebView Zalo). Mỗi lựa chọn có icon.
+function CategoryListbox({ categories, loaded, value, onChange, labelId }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+  const selected = categories.find((cat) => cat._id === value);
+  const disabled = !loaded || categories.length === 0;
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => {
+      if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div className={`qp-rf__select${open ? " is-open" : ""}`} ref={rootRef}>
+      <button
+        type="button"
+        className="qp-rf__select-btn"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-labelledby={labelId}
+        disabled={disabled}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span className="qp-rf__select-ic" aria-hidden="true">
+          <Svg>{selected ? categoryIcon(selected.name) : <path d="M4 6h16M4 12h16M4 18h10" />}</Svg>
+        </span>
+        <span className={`qp-rf__select-val${selected ? "" : " is-empty"}`}>
+          {selected ? selected.name : !loaded ? "Đang tải lĩnh vực…" : "Chọn lĩnh vực phản ánh"}
+        </span>
+        <span className="qp-rf__select-caret" aria-hidden="true">
+          <Svg stroke="#5B6B4C" width={2.4}><path d="m6 9 6 6 6-6" /></Svg>
+        </span>
+      </button>
+      {open && (
+        <div className="qp-rf__select-list" role="listbox" aria-labelledby={labelId}>
+          {categories.map((cat) => {
+            const on = cat._id === value;
+            return (
+              <button
+                key={cat._id}
+                type="button"
+                role="option"
+                aria-selected={on}
+                className={`qp-rf__select-opt${on ? " is-on" : ""}`}
+                onClick={() => {
+                  onChange(cat._id);
+                  setOpen(false);
+                }}
+              >
+                <span className="qp-rf__select-ic" aria-hidden="true">
+                  <Svg stroke={on ? "#B44A06" : "#3E6B10"}>{categoryIcon(cat.name)}</Svg>
+                </span>
+                <span className="qp-rf__select-name">{cat.name}</span>
+                {on && (
+                  <Svg stroke="#B44A06" width={2.6}><path d="m5 12 5 5 9-10" /></Svg>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 const STEPS = ["Chủ đề", "Nội dung", "Gửi"];
 
@@ -310,7 +387,7 @@ const ReportFormPage = () => {
       reason: `${n.appName || "Ứng dụng"} cần truy cập họ và tên Zalo của bạn để hỗ trợ tiếp nhận và xử lý phản ánh: cán bộ xã biết ai là người gửi để liên hệ và phản hồi kết quả.`,
       items: [{ icon: "user", tone: "green", label: "Tên và ảnh đại diện Zalo", desc: "Gắn tên người gửi vào phản ánh này." }],
       okText: "Đồng ý và gửi",
-      cancelText: "Gửi không kèm tên",
+      cancelText: "Không kèm tên",
     });
     if (agreed) {
       try {
@@ -467,28 +544,17 @@ const ReportFormPage = () => {
       {head}
       <form className="qp-rf__body" onSubmit={handleSubmit} noValidate>
         <section className="qp-rf__section">
-          <h2 className="qp-rf__h2">Lĩnh vực phản ánh</h2>
-          <div className="qp-rf__chips" role="radiogroup" aria-label="Lĩnh vực phản ánh">
-            {categories.map((cat) => {
-              const on = cat._id === categoryId;
-              return (
-                <button
-                  key={cat._id}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  className={`qp-rf__chip${on ? " is-on" : ""}`}
-                  onClick={() => setCategoryId(on ? "" : cat._id)}
-                >
-                  <Svg>{categoryIcon(cat.name)}</Svg>
-                  {cat.name}
-                </button>
-              );
-            })}
-            {categoriesLoaded && categories.length === 0 && (
-              <span className="qp-rf__chips-empty">Chưa tải được danh sách lĩnh vực — bạn vẫn gửi được phản ánh.</span>
-            )}
-          </div>
+          <h2 className="qp-rf__h2" id="qp-cat-label">Lĩnh vực phản ánh</h2>
+          <CategoryListbox
+            categories={categories}
+            loaded={categoriesLoaded}
+            value={categoryId}
+            onChange={setCategoryId}
+            labelId="qp-cat-label"
+          />
+          {categoriesLoaded && categories.length === 0 && (
+            <span className="qp-rf__chips-empty">Chưa tải được danh sách lĩnh vực — bạn vẫn gửi được phản ánh.</span>
+          )}
         </section>
 
         <section className="qp-rf__section" style={{ gap: 14 }}>
