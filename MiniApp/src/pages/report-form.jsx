@@ -6,7 +6,8 @@ import API_BASE_URL from "../data/api-config.js";
 import { isLinked, openCitizen } from "../data/citizen.js";
 import { useSite } from "../data/site-context.jsx";
 import "../css/report-form.css";
-import { QpPhotoScene } from "../components/ns/ns-scenes.jsx";
+import Icon3D from "../components/st/icon3d.jsx";
+import { StHero } from "../components/st/st-ui.jsx";
 import { usePermissionExplainer } from "../components/permission-explainer.jsx";
 
 // Mã định danh Zalo của người gửi — KHÔNG cần người dùng cấp quyền (getUserInfo không kèm
@@ -136,19 +137,22 @@ const Svg = ({ size = 18, stroke = "#3E6B10", width = 2, children }) => (
     strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 );
 
-// Icon cho lĩnh vực — chọn theo TÊN lĩnh vực thật trong database (AdminWeb → Danh mục),
-// không có danh sách cứng: lĩnh vực mới thêm mà không khớp từ khoá nào dùng icon chung.
-const CATEGORY_ICONS = [
-  [/giao thông|hạ tầng|đường/i, <><path d="M10 3h4l4 16H6Z" /><path d="M8.2 10h7.6M7.2 14h9.6M4 21h16" /></>],
-  [/môi trường|rác|cây/i, <><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z" /><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12" /></>],
-  [/điện|chiếu sáng/i, <path d="M13 2 4 14h7l-1 8 9-12h-7Z" />],
-  [/an ninh|trật tự/i, <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />],
-  [/y tế|sức khỏe|sức khoẻ/i, <><rect x="3" y="3" width="18" height="18" rx="5" /><path d="M12 8v8M8 12h8" /></>],
-  [/giáo dục|trường|học/i, <><path d="M22 10 12 5 2 10l10 5 10-5Z" /><path d="M6 12v5c3 2 9 2 12 0v-5" /></>],
-  [/đất đai|địa chính/i, <><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z" /><path d="M9 3v15M15 6v15" /></>],
+// Icon 3D + dòng gợi ý cho lĩnh vực — chọn theo TÊN lĩnh vực thật trong database (AdminWeb →
+// Danh mục), không có danh sách cứng: lĩnh vực mới không khớp từ khoá nào dùng icon "Khác".
+const CATEGORY_3D = [
+  [/giao thông|hạ tầng|đường/i, "road", "Đường sá, cầu cống, đèn chiếu sáng"],
+  [/môi trường|rác|cây/i, "env", "Rác thải, ô nhiễm, cây xanh"],
+  [/điện|chiếu sáng/i, "power", ""],
+  [/an ninh|trật tự/i, "security", "Trật tự, an toàn khu dân cư"],
+  [/y tế|sức khỏe|sức khoẻ/i, "medical", "Trạm y tế, dịch bệnh, vệ sinh"],
+  [/giáo dục|trường|học/i, "edu", "Trường lớp, học tập"],
+  [/đất đai|địa chính/i, "map", ""],
 ];
-const ICON_OTHER = <><circle cx="12" cy="12" r="9" /><path d="M8 12h.01M12 12h.01M16 12h.01" /></>;
-const categoryIcon = (name = "") => (CATEGORY_ICONS.find(([re]) => re.test(name)) || [null, ICON_OTHER])[1];
+const categoryLook = (name = "") => {
+  const hit = CATEGORY_3D.find(([re]) => re.test(name));
+  if (hit) return { icon: hit[1], hint: hit[2] };
+  return { icon: "other", hint: /khác/i.test(name) ? "Các vấn đề khác" : "" };
+};
 
 // Ô chọn lĩnh vực dạng listbox: bấm để xổ danh sách ngay bên dưới (đẩy nội dung xuống,
 // không nổi đè — tránh bị cắt trong khung cuộn của WebView Zalo). Mỗi lựa chọn có icon.
@@ -185,20 +189,25 @@ function CategoryListbox({ categories, loaded, value, onChange, labelId }) {
         disabled={disabled}
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="qp-rf__select-ic" aria-hidden="true">
-          <Svg>{selected ? categoryIcon(selected.name) : <path d="M4 6h16M4 12h16M4 18h10" />}</Svg>
-        </span>
+        {selected ? (
+          <Icon3D name={categoryLook(selected.name).icon} size={40} />
+        ) : (
+          <span className="qp-rf__select-ic" aria-hidden="true">
+            <Svg><path d="M5 7h14M5 12h14M5 17h9" /></Svg>
+          </span>
+        )}
         <span className={`qp-rf__select-val${selected ? "" : " is-empty"}`}>
           {selected ? selected.name : !loaded ? "Đang tải lĩnh vực…" : "Chọn lĩnh vực phản ánh"}
         </span>
         <span className="qp-rf__select-caret" aria-hidden="true">
-          <Svg stroke="#5B6B4C" width={2.4}><path d="m6 9 6 6 6-6" /></Svg>
+          <Svg stroke="#4F604C" width={2.4} size={20}><path d="m6 9 6 6 6-6" /></Svg>
         </span>
       </button>
       {open && (
         <div className="qp-rf__select-list" role="listbox" aria-labelledby={labelId}>
           {categories.map((cat) => {
             const on = cat._id === value;
+            const look = categoryLook(cat.name);
             return (
               <button
                 key={cat._id}
@@ -211,12 +220,13 @@ function CategoryListbox({ categories, loaded, value, onChange, labelId }) {
                   setOpen(false);
                 }}
               >
-                <span className="qp-rf__select-ic" aria-hidden="true">
-                  <Svg stroke={on ? "#B44A06" : "#3E6B10"}>{categoryIcon(cat.name)}</Svg>
+                <Icon3D name={look.icon} size={44} />
+                <span className="qp-rf__select-text">
+                  <span className="qp-rf__select-name">{cat.name}</span>
+                  {look.hint && <span className="qp-rf__select-hint">{look.hint}</span>}
                 </span>
-                <span className="qp-rf__select-name">{cat.name}</span>
                 {on && (
-                  <Svg stroke="#B44A06" width={2.6}><path d="m5 12 5 5 9-10" /></Svg>
+                  <Svg stroke="#C2550A" width={2.8} size={20}><path d="m5 12 5 5 9-10" /></Svg>
                 )}
               </button>
             );
@@ -451,8 +461,7 @@ const ReportFormPage = () => {
   const currentStep = submitted ? 4 : !categoryId ? 1 : contentReady ? 3 : 2;
 
   const head = (
-    <header className="qp-rf__head">
-      <QpPhotoScene start={0} edgeFill="#FFFFFF" />
+    <StHero start={0} minHeight={262} dots={30} className="qp-rf__head">
       <div className="qp-rf__bar">
         <button type="button" className="qp-rf__back" aria-label="Quay lại" onClick={goBack}>
           <Svg size={22} stroke="#FFFFFF" width={2.4}><path d="M15 18l-6-6 6-6" /></Svg>
@@ -471,13 +480,13 @@ const ReportFormPage = () => {
         <p className="qp-rf__sub">Gửi ý kiến tới chính quyền xã nhanh chóng.</p>
       </div>
       <Steps current={currentStep} />
-    </header>
+    </StHero>
   );
 
   if (submitted) {
     const selectedCategory = categories.find((cat) => cat._id === categoryId);
     return (
-      <Page className="qp-rf">
+      <Page className="qp-rf st-page">
         {head}
         <div className="qp-rf__body">
           <div className="qp-rf__done">
@@ -540,7 +549,7 @@ const ReportFormPage = () => {
   }
 
   return (
-    <Page className="qp-rf">
+    <Page className="qp-rf st-page">
       {head}
       <form className="qp-rf__body" onSubmit={handleSubmit} noValidate>
         <section className="qp-rf__section">
@@ -633,11 +642,7 @@ const ReportFormPage = () => {
           </h2>
           <div className="qp-rf__place">
             <div className="qp-rf__place-row">
-              <span className="qp-rf__place-pin" aria-hidden="true">
-                <Svg size={22} stroke="#16300A" width={2.2}>
-                  <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" />
-                </Svg>
-              </span>
+              <Icon3D name="map" size={48} />
               <div className="qp-rf__place-text">
                 <span className="qp-rf__place-title">
                   {locationLoading

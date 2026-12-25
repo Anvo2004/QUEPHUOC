@@ -2,22 +2,21 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Page } from "zmp-ui";
 import { openChat } from "zmp-sdk/apis";
-import Glyph from "../components/ns/ns-glyph.jsx";
-import { QpHero, QpBody, QpLoading } from "../components/qp/qp.jsx";
-import { css } from "../components/ns/ns-util.js";
+import { QpBody, QpLoading } from "../components/qp/qp.jsx";
+import Icon3D from "../components/st/icon3d.jsx";
+import { StHero, StHeroText, StSection } from "../components/st/st-ui.jsx";
 import API_BASE_URL from "../data/api-config.js";
 import { openExternal, isAllowedUrl } from "../utils/open-external.js";
 import SiteLogo from "../components/site-logo.jsx";
 import { useSite } from "../data/site-context.jsx";
 import { fmtInt, fmtDec } from "../components/ns/ns-util.js";
 
-const Svg = ({ size = 24, children, style }) => (
-  <svg className="ns-sv" viewBox="0 0 24 24" width={size} height={size} style={style} aria-hidden="true">
-    {children}
+const PHONE = "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2";
+const Line = ({ d, size = 18, color = "currentColor", width = 2.2 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
   </svg>
 );
-const PHONE = "M6.6 3.5h2.7l1.4 3.9-1.8 1.2a11 11 0 0 0 5.5 5.5l1.2-1.8 3.9 1.4v2.7a1.8 1.8 0 0 1-2 1.8A15.5 15.5 0 0 1 4.8 5.5a1.8 1.8 0 0 1 1.8-2z";
-const GREY = css("color:#8A9A7A");
 
 const ContactPage = () => {
   const navigate = useNavigate();
@@ -82,10 +81,22 @@ const ContactPage = () => {
     else navigate(aiLink?.path || "/tro-ly-so");
   }
 
+  const hero = (
+    <StHero start={4} minHeight={230} dots={70}>
+      <div className="st-hero__pad">
+        <StHeroText
+          eyebrow="Luôn sẵn sàng hỗ trợ"
+          title="Liên hệ & Hỗ trợ"
+          desc={loading ? "" : [c.officeName || n.office, n.province].filter(Boolean).join(" · ")}
+        />
+      </div>
+    </StHero>
+  );
+
   if (loading) {
     return (
-      <Page className="qp-page">
-        <QpHero back={false} eyebrow="Luôn sẵn sàng hỗ trợ" title="Liên hệ & Hỗ trợ" photo={4} />
+      <Page className="qp-page st-page">
+        {hero}
         <QpBody>
           <QpLoading />
         </QpBody>
@@ -94,148 +105,133 @@ const ContactPage = () => {
   }
 
   return (
-    <Page className="qp-page">
-      <QpHero
-        back={false}
-        eyebrow="Luôn sẵn sàng hỗ trợ"
-        title="Liên hệ & Hỗ trợ"
-        desc={[c.officeName || n.office, n.province].filter(Boolean).join(" · ")}
-        photo={4}
-        className="qp-hero--float"
-      />
-      <div className="ns-root qp-nsbody">
-        <div className="ns-scr">
-          <div className="ns-card ns-rs" style={css("position:relative;z-index:2;margin:14px 16px 0;padding:18px 18px 18px")}>
-            <div style={css("display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid #EEF3E6")}>
-              <SiteLogo variant="card" />
-              <div>
-                <h2 style={css("margin:0;font-size:16px;font-weight:700;line-height:1.3")}>{c.officeName || n.office}</h2>
-              </div>
-            </div>
+    <Page className="qp-page st-page">
+      {hero}
+      <main className="st-main st-main--tight">
+        <section className="st-card st-info st-lift st-lift--40">
+          <div className="st-info__head">
+            <SiteLogo variant="card" />
+            <h2 className="st-info__name">{c.officeName || n.office}</h2>
+          </div>
 
-            <div className="ns-cr ns-tn-coral">
-              <Glyph name="map" sm />
-              <span style={css("flex:1")}>
-                <span className="ns-lab">Địa chỉ</span><br />
-                <span className="ns-val">{c.address || "Đang cập nhật"}</span>
+          <div className="st-info__row">
+            <Icon3D name="map" size={48} />
+            <span className="st-info__text">
+              <span className="st-lab">Địa chỉ</span>
+              <span className="st-val">{c.address || "Đang cập nhật"}</span>
+            </span>
+          </div>
+
+          <button type="button" className="st-info__row" onClick={() => c.website && openExternal(`https://${c.website}`)} disabled={!c.website}>
+            <Icon3D name="web" size={48} />
+            <span className="st-info__text">
+              <span className="st-lab">Website</span>
+              <span className="st-val">{c.website || "Đang cập nhật"}</span>
+            </span>
+            {c.website && <Line d="M7 17 17 7M8 7h9v9" color="#6B7B66" />}
+          </button>
+
+          <div className="st-info__row">
+            <Icon3D name="mail" size={48} />
+            <span className="st-info__text">
+              <span className="st-lab">Email</span>
+              <span className="st-val st-val--wrap">
+                {copied ? "Đã sao chép email" : c.email || "Đang cập nhật"}
               </span>
-            </div>
-
-            <button type="button" className="ns-cr ns-tn-blue" style={css("width:100%")} onClick={() => c.website && openExternal(`https://${c.website}`)}>
-              <Glyph name="language" sm />
-              <span style={css("flex:1")}>
-                <span className="ns-lab">Website</span><br />
-                <span className="ns-val">{c.website || "Đang cập nhật"}</span>
-              </span>
-              <Svg size={20} style={GREY}><path d="M8 16L16 8M9.5 8H16v6.5" /></Svg>
-            </button>
-
-            <button type="button" className="ns-cr ns-tn-green" style={css("width:100%")} onClick={copyEmail}>
-              <Glyph name="mail" sm />
-              <span style={css("flex:1")}>
-                <span className="ns-lab">Email</span><br />
-                <span className="ns-val" style={c.email ? undefined : css("color:#5B6B4C")}>
-                  {copied
-                    ? "Đã sao chép email"
-                    : c.email
-                      ? c.email.split("@").map((part, i) => (i ? <React.Fragment key={i}>@<wbr />{part}</React.Fragment> : part))
-                      : "Đang cập nhật"}
-                </span>
-              </span>
-              {c.email && (
-                <Svg size={20} style={GREY}>
-                  <rect x="8.5" y="8.5" width="11" height="11" rx="2.2" />
-                  <path d="M15.5 8.5V6.7a2.2 2.2 0 0 0-2.2-2.2H6.7a2.2 2.2 0 0 0-2.2 2.2v6.6a2.2 2.2 0 0 0 2.2 2.2h1.8" />
-                </Svg>
-              )}
-            </button>
-
-            {phone && (
-              <div style={css("padding-top:8px")}>
-                <a className="ns-call" href={`tel:${tel}`}>
-                  <span className="ns-ring" />
-                  <Svg size={22}><path className="ns-t" d={PHONE} /></Svg>
-                  Gọi ngay {phone}
-                </a>
-              </div>
+            </span>
+            {c.email && (
+              <button type="button" className="st-icbtn" aria-label="Sao chép email" onClick={copyEmail}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3D7514" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="8" y="8" width="12" height="12" rx="2" />
+                  <path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
+                </svg>
+              </button>
             )}
           </div>
 
-          {c.policeStation?.address && (
-            <div className="ns-card ns-rs" style={css("margin:14px 16px 0;padding:6px 18px;animation-delay:.1s")}>
-              <div className="ns-cr ns-tn-blue">
-                <Glyph name="local_police" sm />
-                <span style={css("flex:1")}>
-                  <span className="ns-lab">{c.policeStation.name || "Công an xã"}</span><br />
-                  <span className="ns-val">{c.policeStation.address}</span>
-                </span>
-              </div>
-              {c.policeStation.phone && (
-                <div className="ns-cr ns-tn-coral">
-                  <Glyph name="call" sm />
-                  <span style={css("flex:1")}>
-                    <span className="ns-lab">Điện thoại trực ban</span><br />
-                    <span className="ns-val" style={css("font-size:16px;font-weight:700;font-variant-numeric:tabular-nums")}>
-                      {c.policeStation.phone}
-                    </span>
-                  </span>
-                  <a
-                    aria-label="Gọi trực ban"
-                    href={`tel:${c.policeStation.phone.replace(/[^\d+]/g, "")}`}
-                    style={css("width:44px;height:44px;border-radius:16px;background:#DCF3E6;color:#18633F;display:grid;place-items:center")}
-                  >
-                    <Svg size={20}><path d={PHONE} /></Svg>
-                  </a>
-                </div>
-              )}
-            </div>
+          {phone && (
+            <a className="st-btn st-btn--call" href={`tel:${tel}`}>
+              <Line d={PHONE} size={20} />
+              Gọi ngay {phone}
+            </a>
           )}
+        </section>
 
-          <div style={css("display:flex;align-items:center;gap:10px;padding:26px 20px 12px")}>
-            <span className="ns-ic ns-xs ns-tn-teal">
-              <Svg size={18}><path className="ns-t" d="M4 13a8 8 0 0 1 16 0v3.5a1.5 1.5 0 0 1-1.5 1.5H17v-5h3M4 13h3v5H5.5A1.5 1.5 0 0 1 4 16.5z" /></Svg>
-            </span>
-            <h2 style={css("margin:0;font-size:16px;font-weight:700;line-height:1.3")}>Kênh hỗ trợ nhanh</h2>
-          </div>
-          <div className="ns-st" style={css("display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 16px")}>
-            <button type="button" className="ns-svc ns-rs ns-tn-blue" onClick={openZaloOA}>
-              <Glyph name="forum" sm />
-              <span><span className="ns-nm">Zalo OA</span><br /><span className="ns-sb">Chat trực tiếp với cán bộ xã</span></span>
-            </button>
-            <button type="button" className="ns-svc ns-rs ns-tn-coral" onClick={() => navigate("/phan-anh")}>
-              <Glyph name="campaign" sm />
-              <span><span className="ns-nm">Gửi phản ánh</span><br /><span className="ns-sb">Kèm ảnh, vị trí hiện tại</span></span>
-            </button>
-            <button type="button" className="ns-svc ns-rs ns-tn-violet" onClick={openAI}>
-              <Glyph name="smart_toy" sm />
-              <span><span className="ns-nm">Hỏi đáp AI</span><br /><span className="ns-sb">Giải đáp thủ tục 24/7</span></span>
-            </button>
-          </div>
-
-          <div style={css("padding:14px 16px 110px")}>
-            <div style={css("position:relative;overflow:hidden;border-radius:26px;padding:20px;background:#2C4E0A;color:#fff")}>
-              <svg viewBox="0 0 340 120" width="340" height="120" style={css("position:absolute;right:0;top:0;opacity:.5")} aria-hidden="true">
-                <path d="M20 100 C80 40 140 120 200 60 S300 30 340 50" fill="none" stroke="#8CC63F" strokeWidth="1.5" strokeDasharray="2 8" strokeLinecap="round" />
-                <path d="M0 70 C60 20 130 100 190 40 S300 10 340 30" fill="none" stroke="#F6B93B" strokeWidth="1.2" strokeOpacity=".6" />
-              </svg>
-              <div style={css("position:relative;font-size:13px;font-weight:500;line-height:1.4;color:#DCEBFA")}>{[n.title, n.province].filter(Boolean).join(" · ")}</div>
-              <div style={css("position:relative;margin-top:4px;font-size:28px;font-weight:800;line-height:1.2;letter-spacing:-0.5px;font-variant-numeric:tabular-nums")}>
-                {danSo.tongDanSo != null ? fmtInt(danSo.tongDanSo) : "—"}
-              </div>
-              <div style={css("position:relative;font-size:13px;font-weight:500;line-height:1.4;color:#DCEBFA")}>
-                dân số (người){danSo.dienTichKm2 != null ? ` · ${fmtDec(danSo.dienTichKm2)} km²` : ""}
-              </div>
-              <div style={css("position:relative;margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px")}>
-                <span style={css("font-size:14px;font-weight:500;line-height:1.4;flex:1")}>Xem vị trí trên Bản đồ số</span>
-                <button type="button" className="ns-chip" style={css("color:#2C4E0A")} onClick={() => mapsHref && openExternal(mapsHref)} disabled={!mapsHref}>
-                  <Svg size={16}><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0c0 5.4 6.5 11 6.5 11z" /><circle cx="12" cy="10" r="2.3" /></Svg>
-                  Chỉ đường
-                </button>
-              </div>
+        {c.policeStation?.address && (
+          <section className="st-card st-info">
+            <div className="st-info__row">
+              <Icon3D name="security" size={48} />
+              <span className="st-info__text">
+                <span className="st-lab">{c.policeStation.name || "Công an xã"}</span>
+                <span className="st-val">{c.policeStation.address}</span>
+              </span>
             </div>
+            {c.policeStation.phone && (
+              <div className="st-info__row">
+                <Icon3D name="contact" size={48} />
+                <span className="st-info__text">
+                  <span className="st-lab">Điện thoại trực ban</span>
+                  <span className="st-val st-num">{c.policeStation.phone}</span>
+                </span>
+                <a className="st-icbtn" aria-label="Gọi trực ban" href={`tel:${c.policeStation.phone.replace(/[^\d+]/g, "")}`}>
+                  <Line d={PHONE} color="#3D7514" width={2} />
+                </a>
+              </div>
+            )}
+          </section>
+        )}
+
+        <section>
+          <StSection icon="support">Kênh hỗ trợ nhanh</StSection>
+          <div className="st-ch-grid">
+            <button type="button" className="st-card st-ch" onClick={openZaloOA} disabled={!oa.id}>
+              <Icon3D name="zalo" size={54} />
+              <span className="st-ch__text">
+                <span className="st-ch__t">Zalo OA</span>
+                <span className="st-ch__s">Chat trực tiếp với cán bộ xã</span>
+              </span>
+            </button>
+            <button type="button" className="st-card st-ch" onClick={() => navigate("/phan-anh")}>
+              <Icon3D name="report" size={54} />
+              <span className="st-ch__text">
+                <span className="st-ch__t">Gửi phản ánh</span>
+                <span className="st-ch__s">Kèm ảnh, vị trí hiện tại</span>
+              </span>
+            </button>
+            <button type="button" className="st-card st-ch" onClick={openAI}>
+              <Icon3D name="ai" size={54} />
+              <span className="st-ch__text">
+                <span className="st-ch__t">Hỏi đáp AI</span>
+                <span className="st-ch__s">Giải đáp thủ tục 24/7</span>
+              </span>
+            </button>
           </div>
-        </div>
-      </div>
+        </section>
+
+        <section className="st-place">
+          <svg className="st-place__bg" viewBox="0 0 343 200" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M230 0C200 50 280 80 240 120C210 150 250 180 230 200" stroke="#7FD3E6" strokeOpacity=".45" strokeWidth="10" fill="none" strokeLinecap="round" />
+            <path d="M0 170C80 150 170 190 343 160V200H0Z" fill="#8CC63F" fillOpacity=".22" />
+            <circle cx="286" cy="70" r="6" fill="#FFD23F" />
+            <circle cx="286" cy="70" r="14" fill="#FFD23F" fillOpacity=".25" />
+          </svg>
+          <span className="st-place__lab">{[n.title, n.province].filter(Boolean).join(" · ")}</span>
+          <span className="st-place__num">{danSo.tongDanSo != null ? fmtInt(danSo.tongDanSo) : "—"}</span>
+          <span className="st-place__sub">
+            dân số (người){danSo.dienTichKm2 != null ? ` · ${fmtDec(danSo.dienTichKm2)} km²` : ""}
+          </span>
+          <div className="st-place__foot">
+            <span className="st-place__cta">Xem vị trí trên Bản đồ số</span>
+            <button type="button" className="st-pill-btn" onClick={() => mapsHref && openExternal(mapsHref)} disabled={!mapsHref}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21Z" />
+                <circle cx="12" cy="10" r="2.5" />
+              </svg>
+              Chỉ đường
+            </button>
+          </div>
+        </section>
+      </main>
     </Page>
   );
 };

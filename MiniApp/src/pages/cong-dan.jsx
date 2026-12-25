@@ -12,7 +12,9 @@ import {
 import API_BASE_URL from "../data/api-config.js";
 import SiteLogo from "../components/site-logo.jsx";
 import { useSite } from "../data/site-context.jsx";
-import { QpHero, QpBody, QpButton, QpIcon, QpLoading, QpPng, QpTile, QP } from "../components/qp/qp.jsx";
+import { QpButton, QpIcon, QpLoading, QpTile, QP } from "../components/qp/qp.jsx";
+import Icon3D from "../components/st/icon3d.jsx";
+import { StHero, StHeroText, StRow, StArrow } from "../components/st/st-ui.jsx";
 import { css } from "../components/ns/ns-util.js";
 import {
   clearPendingReferral,
@@ -246,75 +248,77 @@ const CitizenPage = () => {
   const referrerPoints = program?.rules?.referrer?.points ?? 2;
 
   const hero = (sub) => (
-    <QpHero back={false} eyebrow={n.appName} title="Cá nhân" desc={sub} photo={2} className="qp-hero--float" />
+    <StHero start={2} minHeight={230} dots={70}>
+      <div className="st-hero__pad">
+        <StHeroText eyebrow={n.appName} title="Cá nhân" desc={sub} />
+      </div>
+    </StHero>
   );
 
   if (loading) {
     return (
-      <Page className="qp-page">
+      <Page className="qp-page st-page">
         {hero("Quản lý thông tin và điểm thưởng")}
-        <QpBody className="qp-body--float">
-          <QpLoading text="Đang tải thông tin…" />
-        </QpBody>
+        <main className="st-main st-main--tight">
+          <div className="st-lift st-lift--40">
+            <QpLoading text="Đang tải thông tin…" />
+          </div>
+        </main>
       </Page>
     );
   }
 
   // ---- Chưa liên kết: màn xin phép
   if (!citizen) {
+    const perms = [
+      ["citizen", "Tên và ảnh đại diện Zalo", "Hiển thị trong hồ sơ công dân của bạn."],
+      ["contact", "Số điện thoại", "Để cán bộ liên hệ khi xử lý phản ánh và xác minh tài khoản tích điểm."],
+      ["map", "Thôn/Tổ bạn sinh sống", "Bạn sẽ chọn ngay sau khi liên kết."],
+    ];
     return (
-      <Page className="qp-page">
+      <Page className="qp-page st-page">
         {hero("Liên kết tài khoản Zalo để tích điểm")}
-        <QpBody className="qp-body--float">
-          <div className="qp-card qp-profile">
-            <div className="qp-profile__head">
+        <main className="st-main st-main--tight">
+          <section className="st-card st-link-card st-lift st-lift--40">
+            <div className="st-link-card__head">
               <SiteLogo variant="card" />
-              <div>
-                <h2 className="qp-profile__name">Liên kết tài khoản Zalo</h2>
-                <span className="qp-row__sub">{n.appName} cần bạn cho phép:</span>
+              <div className="st-link-card__text">
+                <h2 className="st-link-card__t">Liên kết tài khoản Zalo</h2>
+                <span className="st-row__s">{n.appName} cần bạn cho phép:</span>
               </div>
             </div>
-            <div className="qp-perm">
-              <QpTile icon="user" tone="green" size={40} />
-              <span>
-                <b>Tên và ảnh đại diện Zalo</b>
-                <small>Hiển thị trong hồ sơ công dân của bạn.</small>
-              </span>
-            </div>
-            <div className="qp-perm">
-              <QpTile icon="phone" tone="orange" size={40} />
-              <span>
-                <b>Số điện thoại</b>
-                <small>Để cán bộ liên hệ khi xử lý phản ánh và xác minh tài khoản tích điểm.</small>
-              </span>
-            </div>
-            <div className="qp-perm">
-              <QpTile icon="pin" tone="leaf" size={40} />
-              <span>
-                <b>Thôn/Tổ bạn sinh sống</b>
-                <small>Bạn sẽ chọn ngay sau khi liên kết.</small>
-              </span>
-            </div>
+            <ul className="st-perms">
+              {perms.map(([icon, title, desc]) => (
+                <li key={icon}>
+                  <Icon3D name={icon} size={48} />
+                  <span className="st-perms__text">
+                    <span className="st-row__t">{title}</span>
+                    <span className="st-row__s">{desc}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
             {error && <p className="ns-error">{error}</p>}
-            <QpButton onClick={link} disabled={busy} icon="arrow">
+            <button type="button" className="st-btn st-btn--lg" onClick={link} disabled={busy}>
               Cho phép &amp; liên kết
-            </QpButton>
-            <p className="qp-note" style={{ margin: 0 }}>
+              <StArrow />
+            </button>
+            <p className="st-note">
               Thông tin chỉ dùng cho dịch vụ của {n.office}. Bạn có thể từ chối cấp số điện thoại và vẫn sử
               dụng ứng dụng. Liên kết lần đầu nhận +{program?.rules?.register?.points ?? 5} điểm.
             </p>
-          </div>
-        </QpBody>
+          </section>
+        </main>
       </Page>
     );
   }
 
   // ---- Đã liên kết: hồ sơ công dân
   return (
-    <Page className="qp-page">
+    <Page className="qp-page st-page">
       {hero("Quản lý thông tin và điểm thưởng")}
-      <QpBody className="qp-body--float">
-        <div className="qp-card qp-profile">
+      <main className="st-main st-main--tight">
+        <div className="st-card qp-profile st-lift st-lift--40">
           <div className="qp-profile__head qp-profile__head--line">
             <span className="qp-avatar">
               {citizen.avatar ? <img src={citizen.avatar} alt="" /> : <QpIcon name="user" size={30} color={QP.deep} />}
@@ -342,7 +346,7 @@ const CitizenPage = () => {
 
         {oaId && (
           <div className="qp-oabar">
-            <QpPng name="chat" size={44} radius={12} />
+            <Icon3D name="zalo" size={44} />
             <span className="qp-oabar__t">
               {citizen.followedOA ? "Đã quan tâm" : "Chưa quan tâm"} Zalo OA {n.office}
             </span>
@@ -352,7 +356,7 @@ const CitizenPage = () => {
           </div>
         )}
 
-        <div className="qp-card qp-pad qp-refcode">
+        <div className="st-card qp-pad qp-refcode">
           <span className="qp-refcode__lab">Mã giới thiệu của tôi</span>
           <div className="qp-refcode__row">
             <b className="qp-refcode__code">{citizen.referralCode}</b>
@@ -364,58 +368,37 @@ const CitizenPage = () => {
           <span className="qp-row__sub">Mời người thân dùng {n.appName} để cùng nhận điểm thưởng.</span>
         </div>
 
-        <div className="qp-card qp-list">
-          <button type="button" className="qp-row" onClick={share}>
-            <QpTile icon="share" tone="orange" size={44} />
-            <span className="qp-row__text">
-              <span className="qp-row__title">Chia sẻ Mini App</span>
-              <span className="qp-row__sub">Mời người thân cùng sử dụng</span>
-            </span>
-            <span className="qp-pill qp-pill--orange">+{referrerPoints} điểm</span>
-          </button>
-          <button
-            type="button"
-            className="qp-row"
+        <div className="st-card st-list">
+          <StRow
+            iconNode={<QpTile icon="share" tone="orange" size={48} />}
+            title="Chia sẻ Mini App"
+            sub="Mời người thân cùng sử dụng"
+            onClick={share}
+            right={<span className="st-badge st-badge--o">+{referrerPoints} điểm</span>}
+          />
+          <StRow
+            iconNode={<QpTile icon="userplus" tone="green" size={48} />}
+            title="Nhập mã giới thiệu ứng dụng"
+            sub={citizen.referredBy ? "Bạn đã nhập mã giới thiệu" : null}
             onClick={() => {
               setReferralError("");
               setReferralSheet(true);
             }}
-          >
-            <QpTile icon="userplus" tone="green" size={44} />
-            <span className="qp-row__text">
-              <span className="qp-row__title">Nhập mã giới thiệu ứng dụng</span>
-              {citizen.referredBy && <span className="qp-row__sub">Bạn đã nhập mã giới thiệu</span>}
-            </span>
-            <QpIcon name="chevron" size={20} color="#8A9A7A" sw={2.2} />
-          </button>
-          <button type="button" className="qp-row" onClick={() => navigate("/phan-anh-cua-toi")}>
-            <QpPng name="megaphone" size={44} radius={14} />
-            <span className="qp-row__text">
-              <span className="qp-row__title">Phản ánh của bạn</span>
-            </span>
-            <QpIcon name="chevron" size={20} color="#8A9A7A" sw={2.2} />
-          </button>
-          <button type="button" className="qp-row" onClick={pin}>
-            <QpTile icon="pushpin" tone="green" size={44} />
-            <span className="qp-row__text">
-              <span className="qp-row__title">Ghim ứng dụng ra màn hình</span>
-              <span className="qp-row__sub">Thêm lối tắt vào màn hình chính</span>
-            </span>
-            <QpIcon name="chevron" size={20} color="#8A9A7A" sw={2.2} />
-          </button>
-          <button type="button" className="qp-row" onClick={() => navigate("/tich-diem", { state: { tab: "the-le" } })}>
-            <QpTile icon="info" tone="leaf" size={44} />
-            <span className="qp-row__text">
-              <span className="qp-row__title">Giới thiệu chung</span>
-            </span>
-            <QpIcon name="chevron" size={20} color="#8A9A7A" sw={2.2} />
-          </button>
+          />
+          <StRow icon="myreport" title="Phản ánh của bạn" onClick={() => navigate("/phan-anh-cua-toi")} />
+          <StRow
+            iconNode={<QpTile icon="pushpin" tone="green" size={48} />}
+            title="Ghim ứng dụng ra màn hình"
+            sub="Thêm lối tắt vào màn hình chính"
+            onClick={pin}
+          />
+          <StRow icon="guide" title="Giới thiệu chung" onClick={() => navigate("/tich-diem", { state: { tab: "the-le" } })} />
         </div>
 
         <QpButton variant="ghost" icon="refresh" onClick={relink} disabled={busy}>
           Liên kết lại
         </QpButton>
-      </QpBody>
+      </main>
 
       {toast && <div className="ns-toast">{toast}</div>}
 

@@ -99,6 +99,19 @@ Thêm module mới thì copy đúng 5 điểm chạm này.
   và link "Xoá địa điểm" 11/400 (link gạch chân), hộp lỗi 12/600.
   Chữ trên ảnh phải có lớp phủ tối (`.qp-photo__shade`, nền kính tối cho ô số
   liệu) — đạt WCAG AA. Chữ dài quá khung thì rút gọn câu chữ, không thu nhỏ chữ.
+- **Giao diện "Sơn thủy" (2026-12-25) cho 5 tab chính + thanh tab dưới** (Trang
+  chủ, Dịch vụ, Phản ánh, Liên hệ, Công dân): CSS ở `MiniApp/src/css/sonthuy.css`
+  (nạp sau `qp.css` trong `main.jsx`, cũng đổi biến màu `--qp-*` nên trang con
+  theo bộ màu mới), khối dùng chung ở `MiniApp/src/components/st/st-ui.jsx`
+  (`StHero` — phần đầu giữ ảnh banner chạy luân phiên `heroImages`, lớp phủ tối
+  trung tính, chấm vị trí ảnh, mép sóng; `StSection`, `StRow`…), icon 3D SVG ở
+  `components/st/icon3d.jsx` (`AppIcon3D` đổi tên icon Material của AppLink sang
+  icon 3D qua `APP_ICON_TO_3D`, không có thì dùng icon cũ). Bộ màu: xanh lúa
+  #6DB12E, xanh rừng #1F5A3C, xanh sông #1C7FA6, cam #C2550A, nền #F3F7F0, chữ
+  #15291C/#4F604C. Thang chữ riêng trên 5 tab này: tiêu đề phần đầu 26/800, tiêu
+  đề mục 17/800, nhãn icon tiện ích 12.5/500, chữ trong ô nhập Phản ánh 15/500,
+  nhãn ô nhập 14/600, con số lớn thẻ Liên hệ 36/800. Trang con (Văn hoá, Lịch y
+  tế…) vẫn giữ bố cục cũ.
 - Ảnh banner Trang chủ (`SiteInfo.branding.heroImages`) chỉ đổi qua
   `/api/hero-images` (`Backend/src/routes/heroImages.js`, khung quản lý ở
   `Frontend/AdminWeb/src/components/site/HeroBannerManager.jsx`). `PUT /api/site-info`

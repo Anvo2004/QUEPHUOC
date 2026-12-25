@@ -22,7 +22,8 @@ function usePhotos() {
 }
 
 // Trình chiếu dùng chung: chỉ số ảnh đang hiện, chạy lại khi danh sách ảnh đổi (tải xong backend).
-function useSlideshow(start) {
+// Dùng cả ở phần đầu giao diện Sơn thủy (components/st/st-ui.jsx → StHero).
+export function useSlideshow(start) {
   const photos = usePhotos();
   const [active, setActive] = useState(start % photos.length);
   useEffect(() => {

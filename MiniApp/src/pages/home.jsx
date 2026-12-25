@@ -3,11 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { Page } from "zmp-ui";
 import { followOA, getUserInfo } from "zmp-sdk/apis";
 import { isLinked, updateProfile } from "../data/citizen.js";
-import Icon from "../components/icon.jsx";
 import HomeSearch from "../components/home-search.jsx";
-import { HeroScene } from "../components/ns/ns-scenes.jsx";
-import { css, useCountUp, fmtInt, fmtDec } from "../components/ns/ns-util.js";
-import { QpIcon, QpPng, QpTile, QpSectionTitle, QP, pngForAppIcon } from "../components/qp/qp.jsx";
+import { useCountUp, fmtInt, fmtDec } from "../components/ns/ns-util.js";
+import Icon3D, { AppIcon3D } from "../components/st/icon3d.jsx";
+import { StHero, StSection, StChevron, StRow } from "../components/st/st-ui.jsx";
 import API_BASE_URL from "../data/api-config.js";
 import { openExternal, filterAllowedLinks, isAllowedUrl } from "../utils/open-external.js";
 import useNews from "../data/use-news.js";
@@ -33,23 +32,14 @@ const writeFollowed = (v) => {
     /* WebView chặn localStorage — bỏ qua */
   }
 };
-// Ô tiện ích: icon 3D (PNG) của bộ giao diện mới theo tên icon AppLink; tên lạ do cán bộ
-// tự thêm thì rơi về icon Material trong ô trắng cùng cỡ.
-const Tile = ({ item, onOpen }) => {
-  const png = pngForAppIcon(item.icon);
-  return (
-    <button type="button" className="qp-qtile" onClick={() => onOpen(item)}>
-      {png ? (
-        <QpPng src={png} size={56} radius={16} />
-      ) : (
-        <span className="qp-qtile__fb">
-          <Icon name={item.icon} className="i24" />
-        </span>
-      )}
-      <span className="qp-qtile__lb">{item.label}</span>
-    </button>
-  );
-};
+// Ô tiện ích: icon 3D (giao diện Sơn thủy) theo tên icon AppLink; tên lạ do cán bộ tự thêm
+// thì rơi về icon Material trong ô cùng cỡ.
+const Tile = ({ item, onOpen }) => (
+  <button type="button" className="st-qtile" onClick={() => onOpen(item)}>
+    <AppIcon3D icon={item.icon} size={54} />
+    <span className="st-qtile__lb">{item.label}</span>
+  </button>
+);
 
 const HomePage = () => {
   const navigate = useNavigate();
@@ -103,45 +93,37 @@ const HomePage = () => {
     }
   }
 
+  const links = filterAllowedLinks(quickLinks);
+  const hotline = contact.hotline || contact.phone;
+
   return (
-    <Page className="qp-page">
-      {/* Phần đầu giữ kiểu cũ (theo yêu cầu xã): ảnh xã chạy luân phiên hiện rõ, KHÔNG phủ
-          lớp xanh lá / viền đồi của bộ giao diện mới. Bọc .ns-root để dùng lại CSS cũ trong ns.css. */}
-      <div className="ns-root qp-home-top">
-        <header
-          className="ns-hero"
-          style={css("height:300px;padding:22px 20px 0;background:linear-gradient(180deg,#124A94 0%,#1A6AB9 52%,#5AB3E8 100%)")}
-        >
-          <div className="ns-dots" />
-          <HeroScene />
-          <div style={css("position:relative;display:flex;align-items:center;gap:14px")}>
+    <Page className="qp-page st-page">
+      {/* Phần đầu: ảnh xã chạy luân phiên như cũ (AdminWeb → Nội dung MiniApp → ảnh banner). */}
+      <StHero start={0} minHeight={262} dots={80}>
+        <div className="st-home-head">
+          <div className="st-brand">
             <SiteLogo variant="home" />
-            <div style={css("display:flex;flex-direction:column;gap:5px")}>
-              <h1 className="qp-home-title" style={css("margin:0;color:#fff")}>
-                {n.title}
-              </h1>
-              <div style={css("display:flex;align-items:center;gap:8px;color:#DCEBFA;font-size:13px;font-weight:500;line-height:1.4")}>
-                <span className="ns-live" />
-                {[n.province, n.badge].filter(Boolean).join(" · ")}
-              </div>
+            <div className="st-brand__text">
+              <h1 className="st-brand__t">{n.title}</h1>
+              <span className="st-brand__s">{[n.province, n.badge].filter(Boolean).join(" · ")}</span>
             </div>
           </div>
           <HomeSearch />
-        </header>
+        </div>
+      </StHero>
+
+      <div className="st-stats">
+        <div><b style={{ color: "#1F5A3C" }}>{fmtInt(pop)}</b><span>Dân số</span></div>
+        <div><b style={{ color: "#1C7FA6" }}>{danSo.soThon != null ? fmtInt(danSo.soThon) : "—"}</b><span>Thôn</span></div>
+        <div><b style={{ color: "#5E8F1E" }}>{fmtDec(area)}</b><span>Diện tích (km²)</span></div>
       </div>
 
-      <div className="qp-stats qp-stats--below">
-        <div><b>{fmtInt(pop)}</b><span>Dân số</span></div>
-        <div><b>{danSo.soThon != null ? fmtInt(danSo.soThon) : "—"}</b><span>Thôn</span></div>
-        <div><b>{fmtDec(area)}</b><span>Diện tích (km²)</span></div>
-      </div>
-
-      <main className="qp-home-main">
+      <main className="st-main">
         <section>
-          <QpSectionTitle icon="zap" tone="orange">Tiện ích nhanh</QpSectionTitle>
-          {filterAllowedLinks(quickLinks).length > 0 && (
-            <div className="qp-qgrid">
-              {filterAllowedLinks(quickLinks).map((item) => (
+          <StSection icon="quick">Tiện ích nhanh</StSection>
+          {links.length > 0 && (
+            <div className="st-card st-qgrid">
+              {links.map((item) => (
                 <Tile key={item._id} item={item} onOpen={openLink} />
               ))}
             </div>
@@ -151,107 +133,99 @@ const HomePage = () => {
         {(digitalTransform.title || digitalTransform.tags) && (
           <button
             type="button"
-            className="qp-banner"
+            className="st-promo"
             onClick={() => (digitalTransform.href && isAllowedUrl(digitalTransform.href) ? openExternal(digitalTransform.href) : navigate("/tro-ly-so"))}
           >
-            <QpTile icon="network" tone="amber" size={48} />
-            <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }}>
-              <span className="qp-banner__t">{digitalTransform.title}</span>
-              <span className="qp-banner__s">{(digitalTransform.tags || []).join(" · ")}</span>
+            <svg className="st-promo__bg" viewBox="0 0 343 84" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M150 84L210 40L245 62L290 24L343 58V84Z" fill="#fff" fillOpacity=".07" />
+              <path d="M0 70C80 60 160 78 343 64V84H0Z" fill="#8CC63F" fillOpacity=".25" />
+            </svg>
+            <Icon3D name="transform" size={50} />
+            <span className="st-promo__text">
+              <span className="st-promo__t">{digitalTransform.title}</span>
+              <span className="st-promo__s">{(digitalTransform.tags || []).join(" · ")}</span>
             </span>
-            <QpIcon name="chevron" size={20} color="#FFFFFF" sw={2.4} />
+            <StChevron color="#FFFFFF" size={20} />
           </button>
         )}
 
         <section>
-          <QpSectionTitle
+          <StSection
             icon="news"
-            tone="green"
             action={
-              <button type="button" className="qp-link" onClick={() => navigate("/tin-tuc")}>
+              <button type="button" className="st-link" onClick={() => navigate("/tin-tuc")}>
                 Xem thêm
               </button>
             }
           >
             Tin tức mới nhất
-          </QpSectionTitle>
-          <div className="qp-news">
+          </StSection>
+          <div className="st-news">
             {news.slice(0, 6).map((item, i) => (
               <article
-                className="qp-nc"
+                className="st-card st-nc"
                 key={item.id}
                 onClick={item.link ? () => openExternal(item.link) : undefined}
                 role={item.link ? "button" : undefined}
                 tabIndex={item.link ? 0 : undefined}
                 style={item.link ? { cursor: "pointer" } : undefined}
               >
-                <div className="qp-nc__img">
+                <div className={`st-nc__img${i % 2 ? " st-nc__img--b" : ""}`}>
                   {item.image && <img src={item.image} alt={item.title} loading="lazy" />}
                 </div>
-                <div className="qp-nc__body">
-                  {item.tag && <span className={`qp-nc__tag${i % 2 ? " qp-nc__tag--g" : ""}`}>{item.tag}</span>}
-                  <h3 className="qp-nc__title">{item.title}</h3>
-                  <span className="qp-meta">
-                    <QpIcon name="clock" size={14} color={QP.muted} />
-                    {item.date || "—"}
-                  </span>
+                <div className="st-nc__body">
+                  {item.tag && <span className={`st-tag${i % 2 ? " st-tag--g" : ""}`}>{item.tag}</span>}
+                  <h3 className="st-nc__t">{item.title}</h3>
+                  <span className="st-nc__d">{item.date || "—"}</span>
                 </div>
               </article>
             ))}
           </div>
         </section>
 
-        <div className="qp-oa">
-          <div className="qp-oa__head">
-            <QpPng name="chat" size={48} radius={13} />
-            <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              <span className="qp-oa__t">Theo dõi {oa.name || "Zalo OA"}</span>
-              {oa.description && <span className="qp-oa__s">{oa.description}</span>}
+        <div className="st-oa">
+          <div className="st-oa__head">
+            <Icon3D name="zalo" size={54} />
+            <div className="st-oa__text">
+              <h3 className="st-oa__t">Theo dõi {oa.name || "Zalo OA"}</h3>
+              {oa.description && <p className="st-oa__s">{oa.description}</p>}
             </div>
           </div>
           <button
             type="button"
-            className={`qp-oa__btn${followed ? "" : " qp-oa__btn--follow"}`}
+            className={`st-btn${followed ? " st-btn--done" : ""}`}
             onClick={followed ? undefined : handleFollowOA}
             disabled={followed}
           >
-            {followed && <QpIcon name="check" size={18} color={QP.deep} sw={2.6} />}
+            {followed && (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m5 12 5 5 9-10" />
+              </svg>
+            )}
             {followed ? "Đã quan tâm" : "Quan tâm"}
           </button>
         </div>
 
         <section>
-          <QpSectionTitle icon="alert" tone="orange">Thông báo quan trọng</QpSectionTitle>
-          <div className="qp-card qp-list">
-            <button type="button" className="qp-row" onClick={() => navigate("/lien-he")}>
-              <QpTile icon="headset" tone="green" size={44} />
-              <span className="qp-row__text">
-                <span className="qp-row__title">Cần hỗ trợ từ UBND xã?</span>
-                <span className="qp-row__sub">
-                  {contact.hotline || contact.phone ? `Hotline: ${contact.hotline || contact.phone}` : "Nhấn để xem thông tin liên hệ"}
-                </span>
-              </span>
-              <QpIcon name="chevron" size={20} color="#8A9A7A" sw={2.2} />
-            </button>
+          <StSection icon="alert">Thông báo quan trọng</StSection>
+          <div className="st-card st-list">
+            <StRow
+              icon="support"
+              title="Cần hỗ trợ từ UBND xã?"
+              sub={hotline ? `Hotline: ${hotline}` : "Nhấn để xem thông tin liên hệ"}
+              onClick={() => navigate("/lien-he")}
+            />
             {notices.length === 0 && (
-              <button type="button" className="qp-row" onClick={() => navigate("/thong-bao")}>
-                <QpTile icon="bell" tone="orange" size={44} />
-                <span className="qp-row__text">
-                  <span className="qp-row__title">Thông báo của xã</span>
-                  <span className="qp-row__sub">Trợ cấp xã hội và các thông báo khác</span>
-                </span>
-                <QpIcon name="chevron" size={20} color="#8A9A7A" sw={2.2} />
-              </button>
+              <StRow icon="bell" title="Thông báo của xã" sub="Trợ cấp xã hội và các thông báo khác" onClick={() => navigate("/thong-bao")} />
             )}
             {notices.map((it) => (
-              <button type="button" className="qp-row" key={it._id} onClick={() => navigate("/thong-bao")}>
-                <QpTile icon="bell" tone="orange" size={44} />
-                <span className="qp-row__text">
-                  <span className="qp-row__title qp-clamp2">{it.title}</span>
-                  {it.content && <span className="qp-row__sub qp-clamp2">{it.content}</span>}
-                </span>
-                <QpIcon name="chevron" size={20} color="#8A9A7A" sw={2.2} />
-              </button>
+              <StRow
+                key={it._id}
+                icon="bell"
+                title={<span className="qp-clamp2">{it.title}</span>}
+                sub={it.content ? <span className="qp-clamp2">{it.content}</span> : null}
+                onClick={() => navigate("/thong-bao")}
+              />
             ))}
           </div>
         </section>
